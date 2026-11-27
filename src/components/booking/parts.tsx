@@ -4,7 +4,7 @@ import { EmptyState, Skeleton, Text } from "@/components/core";
 import { BottomBar as KitBottomBar } from "@/components/core/bottom-bar";
 import { StatusPill } from "@/components/core/status-pill";
 import { apiError } from "@/lib/api-error";
-import { MIN_TOUCH_TARGET, SCREEN_GUTTER, radius, space } from "@/lib/design-tokens";
+import { SCREEN_GUTTER, radius, space } from "@/lib/design-tokens";
 import { useTheme } from "@/lib/theme";
 import { Image } from "expo-image";
 import React from "react";
@@ -24,7 +24,7 @@ import {
  * the price screen, the wait and the booking screen cannot drift apart.
  */
 
-/** The frames' card: a hairline, the card radius, the surface. */
+/** The frames' card: a hairline, r12 (every 2.1 Summary card, Price panel and Payments card), the surface. */
 export function Panel({ children, style }: { children: React.ReactNode; style?: StyleProp<ViewStyle> }) {
   const { color } = useTheme();
   return (
@@ -33,7 +33,7 @@ export function Panel({ children, style }: { children: React.ReactNode; style?: 
         {
           borderWidth: 1,
           borderColor: color.line,
-          borderRadius: radius.card,
+          borderRadius: 12,
           backgroundColor: color.surface,
           overflow: "hidden",
         },
@@ -198,7 +198,8 @@ export function MoneyLine({
         </Text>
       </View>
       {note ? (
-        <Text fontSize="text-xs" tone="body">
+        // Every 2.1 "Includes GST" note is 12/16 at 60% (05 2089:27091 and the other price panels).
+        <Text fontSize="text-xs" tone="dim">
           {note}
         </Text>
       ) : null}
@@ -283,28 +284,49 @@ export function Pill({ label, tone }: { label: string; tone: PillTone }) {
   return <StatusPill label={label} tone={tone === "brand" ? "info" : tone} />;
 }
 
-/** A quiet action written as words: "Cancel request · ₹99 comes back", "No thanks, refund my ₹99". */
+/**
+ * A quiet action written as words: "Cancel request · ₹99 comes back", "No thanks, refund my ₹99". The 2.1 text link
+ * (05 2089:24858, 32732): SemiBold 14/20 in its 20pt line, the 44pt target made up in hitSlop; `danger` is the kit's
+ * dangerStrong. `align="start"` is the left-aligned body link (KYC status). `loading` holds it, still, at 60% (no
+ * spinner in any frame).
+ */
 export function TextButton({
   label,
   onPress,
   tone = "brand",
   disabled = false,
+  align = "center",
+  loading = false,
+  accessibilityHint,
 }: {
   label: string;
   onPress: () => void;
   tone?: "brand" | "danger";
   disabled?: boolean;
+  align?: "center" | "start";
+  loading?: boolean;
+  accessibilityHint?: string;
 }) {
+  const { color } = useTheme();
+  const held = disabled || loading;
+  const ink = held ? color.textDim : tone === "danger" ? color.dangerStrong : color.brandText;
   return (
     <TouchableOpacity
       accessibilityRole="button"
-      accessibilityState={{ disabled }}
+      accessibilityState={{ disabled: held, busy: loading }}
+      accessibilityHint={accessibilityHint}
       activeOpacity={0.6}
-      disabled={disabled}
+      disabled={held}
       onPress={onPress}
-      style={{ minHeight: MIN_TOUCH_TARGET, alignItems: "center", justifyContent: "center", opacity: disabled ? 0.5 : 1 }}
+      hitSlop={{ top: 12, bottom: 12 }}
+      style={{ alignSelf: align === "start" ? "flex-start" : "stretch", alignItems: align === "start" ? "flex-start" : "center" }}
     >
-      <Text fontSize="text-md" fontWeight="font-bold" tone={tone} style={{ textAlign: "center" }}>
+      <Text
+        fontSize="text-sm"
+        lineHeight={20}
+        fontWeight="font-semibold"
+        style={{ color: ink, textAlign: align === "start" ? "left" : "center" }}
+      >
         {label}
       </Text>
     </TouchableOpacity>

@@ -1,7 +1,9 @@
 import { Panel } from "@/components/booking/parts";
 import { Text } from "@/components/core";
+// By path, not the barrel: tests mock the barrel, and these kit pieces are not in their mocks.
+import { SectionHeader } from "@/components/core/section-header";
+import { StatusPill } from "@/components/core/status-pill";
 import { BookingCustomer, paymentRows } from "@/lib/booking";
-import { space } from "@/lib/design-tokens";
 import { useTheme } from "@/lib/theme";
 import React from "react";
 import { View } from "react-native";
@@ -10,24 +12,19 @@ import { View } from "react-native";
  * Every payment and refund on a booking with its status (N16). A refund's row
  * carries the amount, where it is going and how many days to expect. Draws
  * nothing when no money has moved and none is due.
+ *
+ * The 2.1 "Section · Payments" (05 2089:32732, 32824): the kit Section header 8 below the section's top and 12 above
+ * the card; each row 12/16, the amount SemiBold 16/24 beside its status as a semantic pill (REVIEW b3-09), the line
+ * under it 12/16 at 60%.
  */
 export function PaymentsList({ booking }: { booking: BookingCustomer }) {
   const { color } = useTheme();
   const rows = paymentRows(booking);
   if (rows.length === 0) return null;
 
-  const tint = {
-    success: color.success,
-    warning: color.warning,
-    danger: color.danger,
-    neutral: color.textBody,
-  };
-
   return (
-    <View style={{ gap: space.sm }}>
-      <Text role="sectionTitle" accessibilityRole="header">
-        Payments
-      </Text>
+    <View style={{ paddingTop: 8, gap: 12 }}>
+      <SectionHeader title="Payments" gutter={false} flush />
       <Panel>
         {rows.map((row, index) => (
           <View
@@ -35,24 +32,21 @@ export function PaymentsList({ booking }: { booking: BookingCustomer }) {
             accessible
             accessibilityLabel={`${row.title}. ${row.sub}. ${row.status}`}
             style={{
-              flexDirection: "row",
-              alignItems: "center",
-              gap: space.md,
-              padding: space.md,
+              gap: 2,
+              paddingVertical: 12,
+              paddingHorizontal: 16,
               borderTopWidth: index === 0 ? 0 : 1,
               borderTopColor: color.line,
             }}
           >
-            <View style={{ flex: 1, gap: 2 }}>
-              <Text fontSize="text-md" fontWeight="font-bold">
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+              <Text fontSize="text-md" fontWeight="font-semibold" style={{ flex: 1 }}>
                 {row.title}
               </Text>
-              <Text fontSize="text-sm" tone="body">
-                {row.sub}
-              </Text>
+              <StatusPill label={row.status} tone={row.tone} />
             </View>
-            <Text fontSize="text-sm" fontWeight="font-bold" style={{ color: tint[row.tone], maxWidth: "40%", textAlign: "right" }}>
-              {row.status}
+            <Text fontSize="text-xs" tone="dim">
+              {row.sub}
             </Text>
           </View>
         ))}

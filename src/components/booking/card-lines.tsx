@@ -1,5 +1,7 @@
 import { Thumb } from "@/components/booking/parts";
 import { Text } from "@/components/core";
+// By path, not the barrel: tests mock the barrel.
+import { StatusPill } from "@/components/core/status-pill";
 import { ChipTone, LineChip } from "@/lib/card-checkout";
 import { radius, space } from "@/lib/design-tokens";
 import { useTheme } from "@/lib/theme";
@@ -18,6 +20,12 @@ const initials = (name: string) => {
   return words.length > 1 ? `${words[0][0]}${words[words.length - 1][0]}`.toUpperCase() : (words[0]?.[0] ?? "").toUpperCase();
 };
 
+/**
+ * `cart` draws the cart and dates frames (04); `review` the price screen's card (05 2089:27349 "Shop head"): a Bold 16/24
+ * monogram, a SemiBold name, the handover row 4 apart, and the dates inside the text column.
+ */
+export type CardLinesVariant = "cart" | "review";
+
 /** The card's top (2089:26744, 28848 "Shop head"): the shop, where it is, how it hands over, and (on the price screen) the dates. */
 export function ShopHead({
   name,
@@ -26,6 +34,7 @@ export function ShopHead({
   delivers,
   handover,
   dates,
+  variant = "cart",
 }: {
   name: string;
   verified?: boolean;
@@ -35,9 +44,16 @@ export function ShopHead({
   /** "Delivers", "Self pickup only", "Delivery to Home · ₹200". */
   handover: string;
   dates?: string | null;
+  variant?: CardLinesVariant;
 }) {
   const { color } = useTheme();
   const Icon = delivers ? TruckIcon : MapPinIcon;
+  const review = variant === "review";
+  const datesLine = dates ? (
+    <Text fontSize="text-sm" tone="body">
+      {dates}
+    </Text>
+  ) : null;
   return (
     <View style={{ gap: space.sm }}>
       <View style={{ flexDirection: "row", gap: 12 }}>
@@ -53,13 +69,13 @@ export function ShopHead({
             backgroundColor: color.brandPanel,
           }}
         >
-          <Text fontSize="text-sm" fontWeight="font-semibold" tone="brand">
+          <Text fontSize={review ? "text-md" : "text-sm"} fontWeight={review ? "font-bold" : "font-semibold"} tone="brand">
             {initials(name)}
           </Text>
         </View>
         <View style={{ flex: 1, gap: 2 }}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-            <Text fontSize="text-md" fontWeight="font-bold" numberOfLines={1} style={{ flexShrink: 1 }}>
+            <Text fontSize="text-md" fontWeight={review ? "font-semibold" : "font-bold"} numberOfLines={1} style={{ flexShrink: 1 }}>
               {name}
             </Text>
             {verified ? (
@@ -74,19 +90,16 @@ export function ShopHead({
               {sub}
             </Text>
           ) : null}
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: review ? 4 : 6 }}>
             <Icon size={16} color={color.textBody} />
             <Text fontSize="text-sm" tone="body" style={{ flex: 1 }}>
               {handover}
             </Text>
           </View>
+          {review ? datesLine : null}
         </View>
       </View>
-      {dates ? (
-        <Text fontSize="text-sm" tone="body">
-          {dates}
-        </Text>
-      ) : null}
+      {review ? null : datesLine}
     </View>
   );
 }
@@ -152,6 +165,8 @@ export function LineRow({
   action,
   extra,
   thumbSize,
+  variant = "cart",
+  blocked = false,
 }: {
   title: string;
   image?: string | null;
@@ -168,6 +183,13 @@ export function LineRow({
   extra?: React.ReactNode;
   /** The photo's side: 64 in the cart checkout (2089:28848); the price screen keeps `Thumb`'s 56. */
   thumbSize?: number;
+  /**
+   * `review`: the price screen's line (05 2089:27349, 27469 "Line"): SemiBold 14/20 title, meta and deposit on their own
+   * 12/16 lines at 60%, the chips as kit Status pills, the action under them in the text column, the amount on the right.
+   */
+  variant?: CardLinesVariant;
+  /** `review`: the item can't go on these dates; its amount draws at 60%. */
+  blocked?: boolean;
 }) {
   const strike = left ? ({ textDecorationLine: "line-through" } as const) : undefined;
   // Below 375pt (360dp Android) a one-line "Leave in cart" left the item's text
@@ -178,7 +200,63 @@ export function LineRow({
   // The frame puts the chips in the text column. At a large font or a narrow screen that column is too thin, and
   // they wrapped two letters a line (ENG-336): they then take the row's full width under the item.
   const chipsUnder = narrow || fontScale >= 1.3;
-  const chipList = chips.map(({ chip, onView }) => <Chip key={chip.text} chip={chip} onView={onView} />);
+  const review = variant === "review";
+  const chipList = chips.map(({ chip, onView }) =>
+    // A chip with an action (View) keeps the local chip: the kit pill has no slot for one.
+    review && !onView ? (
+      <StatusPill key={chip.text} label={chip.text} tone={chip.tone} style={{ alignSelf: "flex-start" }} />
+    ) : (
+      <Chip key={chip.text} chip={chip} onView={onView} />
+    )
+  );
+  if (review) {
+    return (
+      <View style={{ gap: space.xs, paddingVertical: 8 }}>
+        <View style={{ flexDirection: "row", gap: 12 }}>
+          <View style={{ opacity: left ? 0.5 : 1 }}>
+            <Thumb uri={image} size={thumbSize} />
+          </View>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text fontSize="text-sm" fontWeight="font-semibold" tone={left ? "dim" : "default"} numberOfLines={2}>
+              {title}
+            </Text>
+            <Text fontSize="text-xs" tone="dim">
+              {meta}
+            </Text>
+            {deposit ? (
+              <Text fontSize="text-xs" tone="dim" style={strike}>
+                {deposit}
+              </Text>
+            ) : null}
+            {chipsUnder || chipList.length === 0 ? null : chipList}
+            {action ? (
+              <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityLabel={`${action.label}: ${title}`}
+                accessibilityHint={action.hint}
+                accessibilityState={{ disabled: Boolean(action.disabled) }}
+                disabled={action.disabled}
+                onPress={action.onPress}
+                hitSlop={12}
+                style={{ alignSelf: "flex-start" }}
+              >
+                <Text fontSize="text-sm" fontWeight="font-semibold" tone={action.disabled ? "dim" : "brand"}>
+                  {action.label}
+                </Text>
+              </TouchableOpacity>
+            ) : null}
+          </View>
+          {amount ? (
+            <Text fontSize="text-sm" fontWeight="font-semibold" tone={blocked || left ? "dim" : "default"} style={strike}>
+              {amount}
+            </Text>
+          ) : null}
+        </View>
+        {chipsUnder ? chipList : null}
+        {extra}
+      </View>
+    );
+  }
   return (
     <View style={{ gap: space.xs, paddingVertical: 12 }}>
       <View style={{ flexDirection: "row", gap: 12 }}>

@@ -18,6 +18,7 @@ import { apiError } from "@/lib/api-error";
 import { SCREEN_GUTTER, space } from "@/lib/design-tokens";
 import { toast } from "@/lib/toast";
 import { useTypedNavigation } from "@/lib/types";
+import { useRoute } from "@react-navigation/native";
 import React, { useEffect, useRef } from "react";
 import { ScrollView, View } from "react-native";
 
@@ -46,12 +47,16 @@ export function PayBookingAmount({
   refresh: () => Promise<BookingCustomer | undefined>;
 }) {
   const navigation = useTypedNavigation();
+  // Dev builds only (a design fixture, 05 2089:32441): the words of a payment still waiting for the bank, without
+  // one. `usePay` is untouched and nothing is started; a release build constant-folds `__DEV__` and never reads it.
+  const route = useRoute();
+  const design = __DEV__ ? (route.params as { design?: { phase?: "pending" } } | undefined)?.design : undefined;
   const now = useServerNow(booking.server_time, receivedAt);
   // The payment settles minutes after the tap; it must see the booking as it is then.
   const latest = useRef(booking);
   latest.current = booking;
 
-  const { phase, pay } = usePay(booking.number, {
+  const { phase: livePhase, pay } = usePay(booking.number, {
     // Whatever the answer, the booking on the server is what the screen draws next.
     onResult: () => void refresh(),
     onError: (error) =>
@@ -82,6 +87,7 @@ export function PayBookingAmount({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const phase = design?.phase ?? livePhase;
   const amount = money(booking.money.booking_amount);
   // "Today" and "tomorrow" by the server's day, not this phone's (P3-17).
   const opens = booking.shop.opens_at ? timeAndDay(booking.shop.opens_at, now) : null;
@@ -92,18 +98,21 @@ export function PayBookingAmount({
 
   return (
     <View style={{ flex: 1 }}>
+      {/* 05 2089:24809: padding 16/24, 24 between blocks. */}
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingHorizontal: SCREEN_GUTTER, paddingVertical: space.md, gap: space.md }}
+        contentContainerStyle={{ paddingHorizontal: SCREEN_GUTTER, paddingTop: 16, paddingBottom: 24, gap: 24 }}
       >
-        <Text role="screenTitle" accessibilityRole="header">
-          {`Pay ${amount} to ask ${booking.shop.name}`}
-        </Text>
-        <Text fontSize="text-md" tone="body">
-          {opens
-            ? `It counts toward the rent. The owner is closed now and will be asked ${many}at ${opens.time} ${opens.day}.`
-            : `It counts toward the rent. The owner is asked ${many}the moment it is paid.`}
-        </Text>
+        <View style={{ gap: 8 }}>
+          <Text role="screenTitle" accessibilityRole="header">
+            {`Pay ${amount} to ask ${booking.shop.name}`}
+          </Text>
+          <Text fontSize="text-sm" lineHeight={20} tone="body">
+            {opens
+              ? `It counts toward the rent. The owner is closed now and will be asked ${many}at ${opens.time} ${opens.day}.`
+              : `It counts toward the rent. The owner is asked ${many}the moment it is paid.`}
+          </Text>
+        </View>
         {many ? (
           <>
             <Panel style={{ padding: space.md, gap: space.xs }}>
@@ -135,16 +144,21 @@ export function PayBookingAmount({
             lines={[datesLine(booking), `${bookingHow(booking)} · ${booking.shop.name}`]}
           />
         )}
-        <Panel>
-          <GetHelp booking={booking} />
-        </Panel>
-      </ScrollView>
-      <BottomBar>
+        <GetHelp booking={booking} layout="list" />
+        {/* 2089:32441: the payment's note sits in the body under Get help, still read out the moment it changes. */}
         {note ? (
-          <Text fontSize="text-sm" tone={phase === "failed" ? "danger" : "body"} accessibilityRole="alert">
+          <Text
+            fontSize="text-sm"
+            lineHeight={20}
+            tone={phase === "failed" ? "danger" : "body"}
+            accessibilityRole="alert"
+            accessibilityLiveRegion="polite"
+          >
             {note}
           </Text>
         ) : null}
+      </ScrollView>
+      <BottomBar>
         <Button onPress={open} loading={phase === "working"} disabled={phase === "working"}>
           {payButtonLabel(phase === "ended" ? "idle" : phase, `Pay ${amount}`)}
         </Button>
