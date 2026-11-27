@@ -1,6 +1,8 @@
 import type { Notification, NotificationUser } from "@/backend/useNotification";
 import type { DevFixture } from "./registry";
 import { riya } from "./14-common";
+import { fixtures as request } from "./14-request";
+import { fixtures as support } from "./14-support";
 
 // Every fixture here has a session (plan safety rule 1): each axiosInstance read is served or 404s and each unlisted
 // write gets a 409, so nothing reaches QA. Notifications' mark-all-read PATCHes are never listed, so opening the
@@ -38,6 +40,8 @@ const session = { user: riya };
 
 /** Design fixtures for Figma section 14, keyed by frame id (registry.ts). */
 export const fixtures: Record<string, DevFixture> = {
+  ...support,
+  ...request,
   "2097:31454": { route: "notification", responses: { "GET /notification/": { results: NOTIFICATIONS } }, session },
   "2097:31514": { route: "notification", responses: { "GET /notification/": { results: [] } }, session },
   "2097:31549": { route: "faq", params: { design: { open: 0 } }, responses: {}, session },
