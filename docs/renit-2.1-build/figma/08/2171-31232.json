@@ -8,7 +8,7 @@
    "y": 120,
    "width": 390,
    "height": 844,
-   "fill": "#ffffff",
+   "fill": "#FFFFFF",
    "children": [
     {
      "id": "2171:31233",
@@ -74,7 +74,11 @@
           "value": 0
          },
          "fills": [
-          "#000000"
+          {
+           "type": "SOLID",
+           "color": "#000000",
+           "opacity": 1
+          }
          ],
          "children": []
         },
@@ -86,7 +90,7 @@
          "y": 2,
          "width": 43,
          "height": 24,
-         "fill": "#eff8ff",
+         "fill": "#EFF8FF",
          "layout": {
           "mode": "HORIZONTAL",
           "paddingTop": 0,
@@ -98,8 +102,8 @@
           "counterAxisAlignItems": "CENTER"
          },
          "mainComponent": {
-          "id": "2073:14378",
-          "name": "Status pill/Tone=Info"
+          "name": "Tone=Info",
+          "componentSetName": "Status pill"
          },
          "componentProperties": {
           "Tone": {
@@ -116,7 +120,7 @@
            "y": 4,
            "width": 23,
            "height": 16,
-           "fill": "#175cd3",
+           "fill": "#175CD3",
            "characters": "Out",
            "fontSize": 12,
            "fontName": {
@@ -132,7 +136,11 @@
             "value": 0
            },
            "fills": [
-            "#175cd3"
+            {
+             "type": "SOLID",
+             "color": "#175CD3",
+             "opacity": 1
+            }
            ],
            "children": []
           }
@@ -148,7 +156,7 @@
        "y": 60,
        "width": 342,
        "height": 102,
-       "fill": "#ffffff",
+       "fill": "#FFFFFF",
        "layout": {
         "mode": "VERTICAL",
         "paddingTop": 0,
@@ -188,7 +196,7 @@
            "y": 16,
            "width": 64,
            "height": 64,
-           "fill": "#f2f2f2",
+           "fill": "#F2F2F2",
            "children": []
           },
           {
@@ -235,7 +243,11 @@
               "value": 0
              },
              "fills": [
-              "#000000"
+              {
+               "type": "SOLID",
+               "color": "#000000",
+               "opacity": 1
+              }
              ],
              "children": []
             },
@@ -247,7 +259,7 @@
              "y": 26,
              "width": 232,
              "height": 20,
-             "fill": "#000000b2",
+             "fill": "#000000",
              "characters": "Tue 24 – Thu 26 Nov · 3 days",
              "fontSize": 14,
              "fontName": {
@@ -263,7 +275,11 @@
               "value": 0
              },
              "fills": [
-              "#000000b2"
+              {
+               "type": "SOLID",
+               "color": "#000000",
+               "opacity": 0.7
+              }
              ],
              "children": []
             },
@@ -275,7 +291,7 @@
              "y": 48,
              "width": 232,
              "height": 20,
-             "fill": "#000000b2",
+             "fill": "#000000",
              "characters": "Renit courier",
              "fontSize": 14,
              "fontName": {
@@ -291,7 +307,11 @@
               "value": 0
              },
              "fills": [
-              "#000000b2"
+              {
+               "type": "SOLID",
+               "color": "#000000",
+               "opacity": 0.7
+              }
              ],
              "children": []
             }
@@ -345,7 +365,11 @@
           "value": 0
          },
          "fills": [
-          "#000000"
+          {
+           "type": "SOLID",
+           "color": "#000000",
+           "opacity": 1
+          }
          ],
          "children": []
         },
@@ -357,7 +381,7 @@
          "y": 32,
          "width": 342,
          "height": 80,
-         "fill": "#000000b2",
+         "fill": "#000000",
          "characters": "A rider would bring Sony A7 IV mirrorless camera back Tue 24 Nov, 2:00 – 3:00 pm (2 days early). Accept by 1:42 pm today. If you don't answer, it comes back Thu 26 Nov.",
          "fontSize": 14,
          "fontName": {
@@ -373,7 +397,11 @@
           "value": 0
          },
          "fills": [
-          "#000000b2"
+          {
+           "type": "SOLID",
+           "color": "#000000",
+           "opacity": 0.7
+          }
          ],
          "children": []
         },
@@ -405,7 +433,7 @@
            "y": 8,
            "width": 168,
            "height": 44,
-           "fill": "#ffffff",
+           "fill": "#FFFFFF",
            "layout": {
             "mode": "HORIZONTAL",
             "paddingTop": 0,
@@ -417,8 +445,8 @@
             "counterAxisAlignItems": "CENTER"
            },
            "mainComponent": {
-            "id": "1:141",
-            "name": "Button/Type=Secondary"
+            "name": "Type=Secondary",
+            "componentSetName": "Button"
            },
            "componentProperties": {
             "Left Icon#309:6": {
@@ -455,7 +483,7 @@
              "y": 12,
              "width": 52,
              "height": 20,
-             "fill": "#635be8",
+             "fill": "#635BE8",
              "characters": "Decline",
              "fontSize": 14,
              "fontName": {
@@ -471,7 +499,11 @@
               "value": 0
              },
              "fills": [
-              "#635be8"
+              {
+               "type": "SOLID",
+               "color": "#635BE8",
+               "opacity": 1
+              }
              ],
              "children": []
             }
@@ -485,7 +517,7 @@
            "y": 8,
            "width": 166,
            "height": 44,
-           "fill": "#635be8",
+           "fill": "#635BE8",
            "layout": {
             "mode": "HORIZONTAL",
             "paddingTop": 0,
@@ -497,8 +529,8 @@
             "counterAxisAlignItems": "CENTER"
            },
            "mainComponent": {
-            "id": "1:137",
-            "name": "Button/Type=Primary"
+            "name": "Type=Primary",
+            "componentSetName": "Button"
            },
            "componentProperties": {
             "Left Icon#309:6": {
@@ -535,7 +567,7 @@
              "y": 12,
              "width": 50,
              "height": 20,
-             "fill": "#ffffff",
+             "fill": "#FFFFFF",
              "characters": "Accept",
              "fontSize": 14,
              "fontName": {
@@ -551,7 +583,11 @@
               "value": 0
              },
              "fills": [
-              "#ffffff"
+              {
+               "type": "SOLID",
+               "color": "#FFFFFF",
+               "opacity": 1
+              }
              ],
              "children": []
             }
@@ -601,8 +637,8 @@
           "counterAxisAlignItems": "CENTER"
          },
          "mainComponent": {
-          "id": "2073:14341",
-          "name": "Section header"
+          "name": "Section header",
+          "componentSetName": null
          },
          "componentProperties": {
           "Link#2073:6": {
@@ -643,7 +679,11 @@
             "value": 0
            },
            "fills": [
-            "#000000"
+            {
+             "type": "SOLID",
+             "color": "#000000",
+             "opacity": 1
+            }
            ],
            "children": []
           }
@@ -689,8 +729,8 @@
             "counterAxisAlignItems": "MIN"
            },
            "mainComponent": {
-            "id": "2074:14332",
-            "name": "Timeline step/State=Done"
+            "name": "State=Done",
+            "componentSetName": "Timeline step"
            },
            "componentProperties": {
             "Show time#2074:15": {
@@ -735,7 +775,7 @@
                "y": 0,
                "width": 20,
                "height": 20,
-               "fill": "#635be8",
+               "fill": "#635BE8",
                "layout": {
                 "mode": "HORIZONTAL",
                 "paddingTop": 0,
@@ -757,8 +797,8 @@
                  "height": 12,
                  "fill": null,
                  "mainComponent": {
-                  "id": "1:127",
-                  "name": "heroicons-solid/check"
+                  "name": "heroicons-solid/check",
+                  "componentSetName": null
                  },
                  "componentProperties": {},
                  "children": [
@@ -770,7 +810,7 @@
                    "y": 2.25,
                    "width": 8.25,
                    "height": 7.5,
-                   "fill": "#ffffff",
+                   "fill": "#FFFFFF",
                    "children": []
                   }
                  ]
@@ -785,7 +825,7 @@
                "y": 24,
                "width": 2,
                "height": 34,
-               "fill": "#635be8",
+               "fill": "#635BE8",
                "children": []
               }
              ]
@@ -834,7 +874,11 @@
                 "value": 0
                },
                "fills": [
-                "#000000"
+                {
+                 "type": "SOLID",
+                 "color": "#000000",
+                 "opacity": 1
+                }
                ],
                "children": []
               },
@@ -846,7 +890,7 @@
                "y": 22,
                "width": 310,
                "height": 16,
-               "fill": "#00000099",
+               "fill": "#000000",
                "characters": "Sun 22 Nov, 9:41 am",
                "fontSize": 12,
                "fontName": {
@@ -862,7 +906,11 @@
                 "value": 0
                },
                "fills": [
-                "#00000099"
+                {
+                 "type": "SOLID",
+                 "color": "#000000",
+                 "opacity": 0.6
+                }
                ],
                "children": []
               }
@@ -890,8 +938,8 @@
             "counterAxisAlignItems": "MIN"
            },
            "mainComponent": {
-            "id": "2074:14332",
-            "name": "Timeline step/State=Done"
+            "name": "State=Done",
+            "componentSetName": "Timeline step"
            },
            "componentProperties": {
             "Show time#2074:15": {
@@ -936,7 +984,7 @@
                "y": 0,
                "width": 20,
                "height": 20,
-               "fill": "#635be8",
+               "fill": "#635BE8",
                "layout": {
                 "mode": "HORIZONTAL",
                 "paddingTop": 0,
@@ -958,8 +1006,8 @@
                  "height": 12,
                  "fill": null,
                  "mainComponent": {
-                  "id": "1:127",
-                  "name": "heroicons-solid/check"
+                  "name": "heroicons-solid/check",
+                  "componentSetName": null
                  },
                  "componentProperties": {},
                  "children": [
@@ -971,7 +1019,7 @@
                    "y": 2.25,
                    "width": 8.25,
                    "height": 7.5,
-                   "fill": "#ffffff",
+                   "fill": "#FFFFFF",
                    "children": []
                   }
                  ]
@@ -986,7 +1034,7 @@
                "y": 24,
                "width": 2,
                "height": 34,
-               "fill": "#635be8",
+               "fill": "#635BE8",
                "children": []
               }
              ]
@@ -1035,7 +1083,11 @@
                 "value": 0
                },
                "fills": [
-                "#000000"
+                {
+                 "type": "SOLID",
+                 "color": "#000000",
+                 "opacity": 1
+                }
                ],
                "children": []
               },
@@ -1047,7 +1099,7 @@
                "y": 22,
                "width": 310,
                "height": 16,
-               "fill": "#00000099",
+               "fill": "#000000",
                "characters": "Sun 22 Nov, 9:43 am on this phone",
                "fontSize": 12,
                "fontName": {
@@ -1063,7 +1115,11 @@
                 "value": 0
                },
                "fills": [
-                "#00000099"
+                {
+                 "type": "SOLID",
+                 "color": "#000000",
+                 "opacity": 0.6
+                }
                ],
                "children": []
               }
@@ -1091,8 +1147,8 @@
             "counterAxisAlignItems": "MIN"
            },
            "mainComponent": {
-            "id": "2074:14332",
-            "name": "Timeline step/State=Done"
+            "name": "State=Done",
+            "componentSetName": "Timeline step"
            },
            "componentProperties": {
             "Show time#2074:15": {
@@ -1137,7 +1193,7 @@
                "y": 0,
                "width": 20,
                "height": 20,
-               "fill": "#635be8",
+               "fill": "#635BE8",
                "layout": {
                 "mode": "HORIZONTAL",
                 "paddingTop": 0,
@@ -1159,8 +1215,8 @@
                  "height": 12,
                  "fill": null,
                  "mainComponent": {
-                  "id": "1:127",
-                  "name": "heroicons-solid/check"
+                  "name": "heroicons-solid/check",
+                  "componentSetName": null
                  },
                  "componentProperties": {},
                  "children": [
@@ -1172,7 +1228,7 @@
                    "y": 2.25,
                    "width": 8.25,
                    "height": 7.5,
-                   "fill": "#ffffff",
+                   "fill": "#FFFFFF",
                    "children": []
                   }
                  ]
@@ -1187,7 +1243,7 @@
                "y": 24,
                "width": 2,
                "height": 34,
-               "fill": "#635be8",
+               "fill": "#635BE8",
                "children": []
               }
              ]
@@ -1236,7 +1292,11 @@
                 "value": 0
                },
                "fills": [
-                "#000000"
+                {
+                 "type": "SOLID",
+                 "color": "#000000",
+                 "opacity": 1
+                }
                ],
                "children": []
               },
@@ -1248,7 +1308,7 @@
                "y": 22,
                "width": 310,
                "height": 16,
-               "fill": "#00000099",
+               "fill": "#000000",
                "characters": "Sun 22 Nov, 9:52 am",
                "fontSize": 12,
                "fontName": {
@@ -1264,7 +1324,11 @@
                 "value": 0
                },
                "fills": [
-                "#00000099"
+                {
+                 "type": "SOLID",
+                 "color": "#000000",
+                 "opacity": 0.6
+                }
                ],
                "children": []
               }
@@ -1292,8 +1356,8 @@
             "counterAxisAlignItems": "MIN"
            },
            "mainComponent": {
-            "id": "2074:14332",
-            "name": "Timeline step/State=Done"
+            "name": "State=Done",
+            "componentSetName": "Timeline step"
            },
            "componentProperties": {
             "Show time#2074:15": {
@@ -1338,7 +1402,7 @@
                "y": 0,
                "width": 20,
                "height": 20,
-               "fill": "#635be8",
+               "fill": "#635BE8",
                "layout": {
                 "mode": "HORIZONTAL",
                 "paddingTop": 0,
@@ -1360,8 +1424,8 @@
                  "height": 12,
                  "fill": null,
                  "mainComponent": {
-                  "id": "1:127",
-                  "name": "heroicons-solid/check"
+                  "name": "heroicons-solid/check",
+                  "componentSetName": null
                  },
                  "componentProperties": {},
                  "children": [
@@ -1373,7 +1437,7 @@
                    "y": 2.25,
                    "width": 8.25,
                    "height": 7.5,
-                   "fill": "#ffffff",
+                   "fill": "#FFFFFF",
                    "children": []
                   }
                  ]
@@ -1388,7 +1452,7 @@
                "y": 24,
                "width": 2,
                "height": 34,
-               "fill": "#635be8",
+               "fill": "#635BE8",
                "children": []
               }
              ]
@@ -1437,7 +1501,11 @@
                 "value": 0
                },
                "fills": [
-                "#000000"
+                {
+                 "type": "SOLID",
+                 "color": "#000000",
+                 "opacity": 1
+                }
                ],
                "children": []
               },
@@ -1449,7 +1517,7 @@
                "y": 22,
                "width": 310,
                "height": 16,
-               "fill": "#00000099",
+               "fill": "#000000",
                "characters": "Tue 24 Nov, 10:00 – 11:00 am",
                "fontSize": 12,
                "fontName": {
@@ -1465,7 +1533,11 @@
                 "value": 0
                },
                "fills": [
-                "#00000099"
+                {
+                 "type": "SOLID",
+                 "color": "#000000",
+                 "opacity": 0.6
+                }
                ],
                "children": []
               }
@@ -1493,8 +1565,8 @@
             "counterAxisAlignItems": "MIN"
            },
            "mainComponent": {
-            "id": "2074:14332",
-            "name": "Timeline step/State=Done"
+            "name": "State=Done",
+            "componentSetName": "Timeline step"
            },
            "componentProperties": {
             "Show time#2074:15": {
@@ -1539,7 +1611,7 @@
                "y": 0,
                "width": 20,
                "height": 20,
-               "fill": "#635be8",
+               "fill": "#635BE8",
                "layout": {
                 "mode": "HORIZONTAL",
                 "paddingTop": 0,
@@ -1561,8 +1633,8 @@
                  "height": 12,
                  "fill": null,
                  "mainComponent": {
-                  "id": "1:127",
-                  "name": "heroicons-solid/check"
+                  "name": "heroicons-solid/check",
+                  "componentSetName": null
                  },
                  "componentProperties": {},
                  "children": [
@@ -1574,7 +1646,7 @@
                    "y": 2.25,
                    "width": 8.25,
                    "height": 7.5,
-                   "fill": "#ffffff",
+                   "fill": "#FFFFFF",
                    "children": []
                   }
                  ]
@@ -1589,7 +1661,7 @@
                "y": 24,
                "width": 2,
                "height": 34,
-               "fill": "#635be8",
+               "fill": "#635BE8",
                "children": []
               }
              ]
@@ -1638,7 +1710,11 @@
                 "value": 0
                },
                "fills": [
-                "#000000"
+                {
+                 "type": "SOLID",
+                 "color": "#000000",
+                 "opacity": 1
+                }
                ],
                "children": []
               },
@@ -1650,7 +1726,7 @@
                "y": 22,
                "width": 310,
                "height": 16,
-               "fill": "#00000099",
+               "fill": "#000000",
                "characters": "Mon 23 Nov, 6:10 pm",
                "fontSize": 12,
                "fontName": {
@@ -1666,7 +1742,11 @@
                 "value": 0
                },
                "fills": [
-                "#00000099"
+                {
+                 "type": "SOLID",
+                 "color": "#000000",
+                 "opacity": 0.6
+                }
                ],
                "children": []
               }
@@ -1694,8 +1774,8 @@
             "counterAxisAlignItems": "MIN"
            },
            "mainComponent": {
-            "id": "2074:14332",
-            "name": "Timeline step/State=Done"
+            "name": "State=Done",
+            "componentSetName": "Timeline step"
            },
            "componentProperties": {
             "Show time#2074:15": {
@@ -1740,7 +1820,7 @@
                "y": 0,
                "width": 20,
                "height": 20,
-               "fill": "#635be8",
+               "fill": "#635BE8",
                "layout": {
                 "mode": "HORIZONTAL",
                 "paddingTop": 0,
@@ -1762,8 +1842,8 @@
                  "height": 12,
                  "fill": null,
                  "mainComponent": {
-                  "id": "1:127",
-                  "name": "heroicons-solid/check"
+                  "name": "heroicons-solid/check",
+                  "componentSetName": null
                  },
                  "componentProperties": {},
                  "children": [
@@ -1775,7 +1855,7 @@
                    "y": 2.25,
                    "width": 8.25,
                    "height": 7.5,
-                   "fill": "#ffffff",
+                   "fill": "#FFFFFF",
                    "children": []
                   }
                  ]
@@ -1790,7 +1870,7 @@
                "y": 24,
                "width": 2,
                "height": 34,
-               "fill": "#635be8",
+               "fill": "#635BE8",
                "children": []
               }
              ]
@@ -1839,7 +1919,11 @@
                 "value": 0
                },
                "fills": [
-                "#000000"
+                {
+                 "type": "SOLID",
+                 "color": "#000000",
+                 "opacity": 1
+                }
                ],
                "children": []
               },
@@ -1851,7 +1935,7 @@
                "y": 22,
                "width": 310,
                "height": 16,
-               "fill": "#00000099",
+               "fill": "#000000",
                "characters": "Tue 24 Nov, 10:42 am",
                "fontSize": 12,
                "fontName": {
@@ -1867,7 +1951,11 @@
                 "value": 0
                },
                "fills": [
-                "#00000099"
+                {
+                 "type": "SOLID",
+                 "color": "#000000",
+                 "opacity": 0.6
+                }
                ],
                "children": []
               }
@@ -1895,8 +1983,8 @@
             "counterAxisAlignItems": "MIN"
            },
            "mainComponent": {
-            "id": "2074:14341",
-            "name": "Timeline step/State=Current"
+            "name": "State=Current",
+            "componentSetName": "Timeline step"
            },
            "componentProperties": {
             "Show time#2074:15": {
@@ -1941,7 +2029,7 @@
                "y": 0,
                "width": 20,
                "height": 20,
-               "fill": "#ededfc",
+               "fill": "#EDEDFC",
                "layout": {
                 "mode": "HORIZONTAL",
                 "paddingTop": 0,
@@ -1961,7 +2049,7 @@
                  "y": 6,
                  "width": 8,
                  "height": 8,
-                 "fill": "#635be8",
+                 "fill": "#635BE8",
                  "children": []
                 }
                ]
@@ -2012,7 +2100,11 @@
                 "value": 0
                },
                "fills": [
-                "#000000"
+                {
+                 "type": "SOLID",
+                 "color": "#000000",
+                 "opacity": 1
+                }
                ],
                "children": []
               },
@@ -2024,7 +2116,7 @@
                "y": 22,
                "width": 310,
                "height": 16,
-               "fill": "#00000099",
+               "fill": "#000000",
                "characters": "Thu 26 Nov, 8:00 pm",
                "fontSize": 12,
                "fontName": {
@@ -2040,7 +2132,11 @@
                 "value": 0
                },
                "fills": [
-                "#00000099"
+                {
+                 "type": "SOLID",
+                 "color": "#000000",
+                 "opacity": 0.6
+                }
                ],
                "children": []
               }
@@ -2092,8 +2188,8 @@
           "counterAxisAlignItems": "CENTER"
          },
          "mainComponent": {
-          "id": "2073:14341",
-          "name": "Section header"
+          "name": "Section header",
+          "componentSetName": null
          },
          "componentProperties": {
           "Link#2073:6": {
@@ -2134,7 +2230,11 @@
             "value": 0
            },
            "fills": [
-            "#000000"
+            {
+             "type": "SOLID",
+             "color": "#000000",
+             "opacity": 1
+            }
            ],
            "children": []
           }
@@ -2148,7 +2248,7 @@
          "y": 44,
          "width": 342,
          "height": 112,
-         "fill": "#ffffff",
+         "fill": "#FFFFFF",
          "layout": {
           "mode": "VERTICAL",
           "paddingTop": 16,
@@ -2188,7 +2288,7 @@
              "y": 3,
              "width": 40,
              "height": 40,
-             "fill": "#ededfc",
+             "fill": "#EDEDFC",
              "layout": {
               "mode": "HORIZONTAL",
               "paddingTop": 0,
@@ -2208,7 +2308,7 @@
                "y": 8,
                "width": 12,
                "height": 24,
-               "fill": "#635be8",
+               "fill": "#635BE8",
                "characters": "A",
                "fontSize": 16,
                "fontName": {
@@ -2224,7 +2324,11 @@
                 "value": 0
                },
                "fills": [
-                "#635be8"
+                {
+                 "type": "SOLID",
+                 "color": "#635BE8",
+                 "opacity": 1
+                }
                ],
                "children": []
               }
@@ -2274,7 +2378,11 @@
                 "value": 0
                },
                "fills": [
-                "#000000"
+                {
+                 "type": "SOLID",
+                 "color": "#000000",
+                 "opacity": 1
+                }
                ],
                "children": []
               },
@@ -2308,8 +2416,8 @@
                  "height": 16,
                  "fill": null,
                  "mainComponent": {
-                  "id": "1:3795",
-                  "name": "heroicons-mini/check-circle"
+                  "name": "heroicons-mini/check-circle",
+                  "componentSetName": null
                  },
                  "componentProperties": {},
                  "children": [
@@ -2328,14 +2436,14 @@
                 },
                 {
                  "id": "2171:31264",
-                 "name": "ID checked · 3 rentals completed",
+                 "name": "KYC verified · 3 rentals completed",
                  "type": "TEXT",
                  "x": 20,
                  "y": 0,
                  "width": 232,
                  "height": 20,
-                 "fill": "#000000b2",
-                 "characters": "ID checked · 3 rentals completed",
+                 "fill": "#000000",
+                 "characters": "KYC verified · 3 rentals completed",
                  "fontSize": 14,
                  "fontName": {
                   "family": "Plus Jakarta Sans",
@@ -2350,7 +2458,11 @@
                   "value": 0
                  },
                  "fills": [
-                  "#000000b2"
+                  {
+                   "type": "SOLID",
+                   "color": "#000000",
+                   "opacity": 0.7
+                  }
                  ],
                  "children": []
                 }
@@ -2390,8 +2502,8 @@
              "height": 20,
              "fill": null,
              "mainComponent": {
-              "id": "1:1229",
-              "name": "heroicons-outline/map-pin"
+              "name": "heroicons-outline/map-pin",
+              "componentSetName": null
              },
              "componentProperties": {},
              "children": [
@@ -2416,7 +2528,7 @@
              "y": 0,
              "width": 280,
              "height": 20,
-             "fill": "#000000b2",
+             "fill": "#000000",
              "characters": "Andheri East · 3.2 km",
              "fontSize": 14,
              "fontName": {
@@ -2432,7 +2544,11 @@
               "value": 0
              },
              "fills": [
-              "#000000b2"
+              {
+               "type": "SOLID",
+               "color": "#000000",
+               "opacity": 0.7
+              }
              ],
              "children": []
             }
@@ -2482,8 +2598,8 @@
           "counterAxisAlignItems": "CENTER"
          },
          "mainComponent": {
-          "id": "2073:14341",
-          "name": "Section header"
+          "name": "Section header",
+          "componentSetName": null
          },
          "componentProperties": {
           "Link#2073:6": {
@@ -2524,7 +2640,11 @@
             "value": 0
            },
            "fills": [
-            "#000000"
+            {
+             "type": "SOLID",
+             "color": "#000000",
+             "opacity": 1
+            }
            ],
            "children": []
           }
@@ -2538,7 +2658,7 @@
          "y": 44,
          "width": 342,
          "height": 208,
-         "fill": "#ffffff",
+         "fill": "#FFFFFF",
          "layout": {
           "mode": "VERTICAL",
           "paddingTop": 16,
@@ -2570,8 +2690,8 @@
             "counterAxisAlignItems": "CENTER"
            },
            "mainComponent": {
-            "id": "2074:14410",
-            "name": "Price row/Type=Default"
+            "name": "Type=Default",
+            "componentSetName": "Price row"
            },
            "componentProperties": {
             "Type": {
@@ -2588,7 +2708,7 @@
              "y": 0,
              "width": 244,
              "height": 20,
-             "fill": "#000000b2",
+             "fill": "#000000",
              "characters": "Rent",
              "fontSize": 14,
              "fontName": {
@@ -2604,7 +2724,11 @@
               "value": 0
              },
              "fills": [
-              "#000000b2"
+              {
+               "type": "SOLID",
+               "color": "#000000",
+               "opacity": 0.7
+              }
              ],
              "children": []
             },
@@ -2632,7 +2756,11 @@
               "value": 0
              },
              "fills": [
-              "#000000"
+              {
+               "type": "SOLID",
+               "color": "#000000",
+               "opacity": 1
+              }
              ],
              "children": []
             }
@@ -2658,8 +2786,8 @@
             "counterAxisAlignItems": "CENTER"
            },
            "mainComponent": {
-            "id": "2074:14410",
-            "name": "Price row/Type=Default"
+            "name": "Type=Default",
+            "componentSetName": "Price row"
            },
            "componentProperties": {
             "Type": {
@@ -2676,7 +2804,7 @@
              "y": 0,
              "width": 262,
              "height": 20,
-             "fill": "#000000b2",
+             "fill": "#000000",
              "characters": "Renit's fee",
              "fontSize": 14,
              "fontName": {
@@ -2692,7 +2820,11 @@
               "value": 0
              },
              "fills": [
-              "#000000b2"
+              {
+               "type": "SOLID",
+               "color": "#000000",
+               "opacity": 0.7
+              }
              ],
              "children": []
             },
@@ -2720,7 +2852,11 @@
               "value": 0
              },
              "fills": [
-              "#000000"
+              {
+               "type": "SOLID",
+               "color": "#000000",
+               "opacity": 1
+              }
              ],
              "children": []
             }
@@ -2746,8 +2882,8 @@
             "counterAxisAlignItems": "CENTER"
            },
            "mainComponent": {
-            "id": "2074:14413",
-            "name": "Price row/Type=Total"
+            "name": "Type=Total",
+            "componentSetName": "Price row"
            },
            "componentProperties": {
             "Type": {
@@ -2780,7 +2916,11 @@
               "value": 0
              },
              "fills": [
-              "#000000"
+              {
+               "type": "SOLID",
+               "color": "#000000",
+               "opacity": 1
+              }
              ],
              "children": []
             },
@@ -2808,7 +2948,11 @@
               "value": 0
              },
              "fills": [
-              "#000000"
+              {
+               "type": "SOLID",
+               "color": "#000000",
+               "opacity": 1
+              }
              ],
              "children": []
             }
@@ -2822,7 +2966,7 @@
            "y": 130,
            "width": 308,
            "height": 16,
-           "fill": "#00000099",
+           "fill": "#000000",
            "characters": "Paid to your bank on the day of handover",
            "fontSize": 12,
            "fontName": {
@@ -2838,7 +2982,11 @@
             "value": 0
            },
            "fills": [
-            "#00000099"
+            {
+             "type": "SOLID",
+             "color": "#000000",
+             "opacity": 0.6
+            }
            ],
            "children": []
           },
@@ -2850,7 +2998,7 @@
            "y": 158,
            "width": 308,
            "height": 1,
-           "fill": "#e6e6e6",
+           "fill": "#E6E6E6",
            "children": []
           },
           {
@@ -2873,8 +3021,8 @@
             "counterAxisAlignItems": "CENTER"
            },
            "mainComponent": {
-            "id": "2074:14410",
-            "name": "Price row/Type=Default"
+            "name": "Type=Default",
+            "componentSetName": "Price row"
            },
            "componentProperties": {
             "Type": {
@@ -2891,7 +3039,7 @@
              "y": 0,
              "width": 237,
              "height": 20,
-             "fill": "#000000b2",
+             "fill": "#000000",
              "characters": "Deposit",
              "fontSize": 14,
              "fontName": {
@@ -2907,7 +3055,11 @@
               "value": 0
              },
              "fills": [
-              "#000000b2"
+              {
+               "type": "SOLID",
+               "color": "#000000",
+               "opacity": 0.7
+              }
              ],
              "children": []
             },
@@ -2935,7 +3087,11 @@
               "value": 0
              },
              "fills": [
-              "#000000"
+              {
+               "type": "SOLID",
+               "color": "#000000",
+               "opacity": 1
+              }
              ],
              "children": []
             }
@@ -2973,7 +3129,7 @@
          "y": 0,
          "width": 342,
          "height": 72,
-         "fill": "#ffffff",
+         "fill": "#FFFFFF",
          "layout": {
           "mode": "HORIZONTAL",
           "paddingTop": 0,
@@ -2985,8 +3141,8 @@
           "counterAxisAlignItems": "CENTER"
          },
          "mainComponent": {
-          "id": "2073:14355",
-          "name": "List row/Size=Two-line"
+          "name": "Size=Two-line",
+          "componentSetName": "List row"
          },
          "componentProperties": {
           "Leading icon#2073:26": {
@@ -3067,7 +3223,11 @@
               "value": 0
              },
              "fills": [
-              "#000000"
+              {
+               "type": "SOLID",
+               "color": "#000000",
+               "opacity": 1
+              }
              ],
              "children": []
             },
@@ -3079,7 +3239,7 @@
              "y": 26,
              "width": 306,
              "height": 20,
-             "fill": "#00000099",
+             "fill": "#000000",
              "characters": "Renit's desk: Every day, 8 am to midnight",
              "fontSize": 14,
              "fontName": {
@@ -3095,7 +3255,11 @@
               "value": 0
              },
              "fills": [
-              "#00000099"
+              {
+               "type": "SOLID",
+               "color": "#000000",
+               "opacity": 0.6
+              }
              ],
              "children": []
             }
@@ -3111,8 +3275,8 @@
            "height": 20,
            "fill": null,
            "mainComponent": {
-            "id": "1:125",
-            "name": "heroicons-mini/chevron-right"
+            "name": "heroicons-mini/chevron-right",
+            "componentSetName": null
            },
            "componentProperties": {},
            "children": [
@@ -3124,7 +3288,7 @@
              "y": 15,
              "width": 10,
              "height": 6,
-             "fill": "#00000099",
+             "fill": "#000000",
              "children": []
             }
            ]
@@ -3154,7 +3318,7 @@
      "y": 0,
      "width": 390,
      "height": 54,
-     "fill": "#ffffff",
+     "fill": "#FFFFFF",
      "children": [
       {
        "id": "2171:31281",
@@ -3187,7 +3351,11 @@
           "value": 0
          },
          "fills": [
-          "#000000"
+          {
+           "type": "SOLID",
+           "color": "#000000",
+           "opacity": 1
+          }
          ],
          "children": []
         }
@@ -3282,7 +3450,7 @@
      "y": 54,
      "width": 390,
      "height": 56,
-     "fill": "#ffffff",
+     "fill": "#FFFFFF",
      "layout": {
       "mode": "HORIZONTAL",
       "paddingTop": 0,
@@ -3294,8 +3462,8 @@
       "counterAxisAlignItems": "CENTER"
      },
      "mainComponent": {
-      "id": "2071:14397",
-      "name": "Top bar/Type=Back+Title"
+      "name": "Type=Back+Title",
+      "componentSetName": "Top bar"
      },
      "componentProperties": {
       "Show trailing#2071:5": {
@@ -3322,8 +3490,8 @@
        "height": 44,
        "fill": null,
        "mainComponent": {
-        "id": "1:17",
-        "name": "Icon Button/Type=Regular"
+        "name": "Type=Regular",
+        "componentSetName": "Icon Button"
        },
        "componentProperties": {
         "Icon#602:12": {
@@ -3346,8 +3514,8 @@
          "height": 24,
          "fill": null,
          "mainComponent": {
-          "id": "1:7",
-          "name": "heroicons-outline/arrow-left"
+          "name": "heroicons-outline/arrow-left",
+          "componentSetName": null
          },
          "componentProperties": {},
          "children": [
@@ -3390,7 +3558,11 @@
         "value": 0
        },
        "fills": [
-        "#000000"
+        {
+         "type": "SOLID",
+         "color": "#000000",
+         "opacity": 1
+        }
        ],
        "children": []
       }
@@ -3404,7 +3576,7 @@
      "y": 738,
      "width": 390,
      "height": 106,
-     "fill": "#ffffff",
+     "fill": "#FFFFFF",
      "layout": {
       "mode": "VERTICAL",
       "paddingTop": 0,
@@ -3416,8 +3588,8 @@
       "counterAxisAlignItems": "MIN"
      },
      "mainComponent": {
-      "id": "2071:14439",
-      "name": "Bottom bar/Layout=Full CTA"
+      "name": "Layout=Full CTA",
+      "componentSetName": "Bottom bar"
      },
      "componentProperties": {
       "Sub-line#2071:14": {
@@ -3470,7 +3642,7 @@
          "y": 16,
          "width": 342,
          "height": 52,
-         "fill": "#635be8",
+         "fill": "#635BE8",
          "layout": {
           "mode": "HORIZONTAL",
           "paddingTop": 0,
@@ -3482,8 +3654,8 @@
           "counterAxisAlignItems": "CENTER"
          },
          "mainComponent": {
-          "id": "1:137",
-          "name": "Button/Type=Primary"
+          "name": "Type=Primary",
+          "componentSetName": "Button"
          },
          "componentProperties": {
           "Left Icon#309:6": {
@@ -3520,7 +3692,7 @@
            "y": 14,
            "width": 122,
            "height": 24,
-           "fill": "#ffffff",
+           "fill": "#FFFFFF",
            "characters": "Open the return",
            "fontSize": 16,
            "fontName": {
@@ -3536,7 +3708,11 @@
             "value": 0
            },
            "fills": [
-            "#ffffff"
+            {
+             "type": "SOLID",
+             "color": "#FFFFFF",
+             "opacity": 1
+            }
            ],
            "children": []
           }

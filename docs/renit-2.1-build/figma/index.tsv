@@ -439,3 +439,14 @@ frameId	section	frameName	inventoryId	route	state	check
 2179:31895	02b	email · NEW (code only, no password)	email	Email	filled	fixture
 2179:31931	02b	verify · NEW (same screen for phone + email)	verify	Verify	phone code, resend countdown	fixture
 2179:31979	02b	your-name · NEW (only when the account has no name)	your-name	YourName	filled	fixture
+2190:32112	02b	verify · wrong code	verify	Verify	wrong code	fixture
+2190:32152	02b	your-name · code ran out	your-name	YourName	code ran out	fixture
+2190:32174	02b	your-name · account exists	your-name	YourName	account exists	fixture
+2190:32196	02b	sign-in · invalid number	sign-in	Welcome	invalid number	fixture
+2186:31869	05	review-and-book · ID check needed · KYC expired	review-and-book	ReviewAndBook	ID check needed · KYC expired	fixture
+2186:31960	05	review-and-book · ID check needed · KYC withdrawn	review-and-book	ReviewAndBook	ID check needed · KYC withdrawn	fixture
+2186:32051	05	kyc-status · verified (from booking) · continue your booking	kyc-status	KycStatus {justReturned?, source?: 'booking'}	verified (from booking) · continue your booking	fixture
+2186:32098	05	kyc-status · verified (from booking) · from listing	kyc-status	KycStatus {justReturned?, source?: 'booking'}	verified (from booking) · from listing	fixture
+2186:32141	05	kyc-status · withdrawn	kyc-status	KycStatus {justReturned?, source?: 'booking'}	withdrawn	fixture
+2188:31989	04	pdp · closed now (book for the morning) · Verified owner	pdp	ProductDetail	Verified owner	fixture
+2188:32210	03	owner-profile · New host · Verified owner	owner-profile	UserDetail {id}	Verified owner	fixture
