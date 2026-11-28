@@ -1,6 +1,6 @@
 import { describe, expect, it } from "@jest/globals";
 import { fixtures } from "@/dev/design-fixtures/05";
-import { bookingView } from "@/lib/booking";
+import { bookingView, idCheckCopy } from "@/lib/booking";
 
 // The one money and KYC safety check over every 05 fixture (ENG-430 plan, Safety rules). It reads the aggregator, so each
 // group's sub-file is covered once its line is in 05.ts. A listed write is served as a 200 (the success path), so the
@@ -78,6 +78,25 @@ describe("05 design fixtures: money and KYC safety", () => {
       const read = Object.entries(fixture.responses).find(([key]) => BOOKING_READ.test(key));
       expect([id, Boolean(read), VIEWS[frame(id)]]).toEqual([id, true, expect.any(String)]);
       expect([id, bookingView(read![1] as Parameters<typeof bookingView>[0])]).toEqual([id, VIEWS[frame(id)]]);
+    }
+  });
+
+  // The review screen's ID check card reads the quote and the KYC status read; each fixture must reach its frame's words.
+  it.each([
+    ["2089:27180", "Verify your ID to book", "Start ID check"],
+    ["2186:31869", "Your KYC has expired", "Re-verify"],
+    ["2186:31960", "Your KYC was withdrawn", "Verify again"],
+  ])("%s draws the frame's ID check card", (id, title, action) => {
+    for (const key of [id, `${id}.s851`]) {
+      const { responses } = fixtures[key];
+      const status = responses["GET /kyc/merchant/status/"] as { kyc_status: never; reason_code: string } | undefined;
+      const copy = idCheckCopy(
+        responses["POST /api/bookings/quote/"] as Parameters<typeof idCheckCopy>[0],
+        null,
+        status?.kyc_status,
+        status?.reason_code ?? null
+      );
+      expect([key, copy?.state, copy?.title, copy && "action" in copy ? copy.action : null]).toEqual([key, "needed", title, action]);
     }
   });
 

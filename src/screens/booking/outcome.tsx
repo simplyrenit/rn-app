@@ -32,6 +32,7 @@ import { useDistanceTo } from "@/lib/distance";
 import { useTheme } from "@/lib/theme";
 import { toast } from "@/lib/toast";
 import { BackendProduct, useTypedNavigation } from "@/lib/types";
+import { useRoute } from "@react-navigation/native";
 import React, { useRef, useState } from "react";
 import { ScrollView, TouchableOpacity, View } from "react-native";
 import { CalendarIcon, ChevronRightIcon, ClockIcon } from "react-native-heroicons/outline";
@@ -100,6 +101,11 @@ export function Outcome({ booking }: { booking: BookingCustomer }) {
   const copy = { ...outcomeCopy(booking), ...ownerCancelCopy(booking) };
   const Icon = copy.icon === "clock" ? ClockIcon : CalendarIcon;
   const basket = isBasket(booking);
+  // Dev builds only (a design fixture's crop of the long page, 05 2089:32732): where to scroll once laid out. A release
+  // build constant-folds `__DEV__` and never reads it.
+  const route = useRoute();
+  const scrollY = __DEV__ ? (route.params as { design?: { scrollY?: number } } | undefined)?.design?.scrollY : undefined;
+  const scroll = useRef<ScrollView>(null);
 
   const options = useQuery<Alternatives>(["booking-alternatives", booking.number], () =>
     fetchAlternatives(booking.number)
@@ -200,7 +206,9 @@ export function Outcome({ booking }: { booking: BookingCustomer }) {
 
   return (
     <ScrollView
+      ref={scroll}
       showsVerticalScrollIndicator={false}
+      onContentSizeChange={scrollY ? () => scroll.current?.scrollTo({ y: scrollY, animated: false }) : undefined}
       contentContainerStyle={{
         paddingHorizontal: SCREEN_GUTTER,
         paddingTop: 16,

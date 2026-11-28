@@ -283,6 +283,52 @@ describe("the status screen's bars (ENG-430)", () => {
     expect(texts(renderer).filter((t) => t === "Back to your booking")).toHaveLength(1);
   });
 
+  it("a check expiring soon: dates, ticks, Re-verify in the body, the way back outlined (2172:31760)", () => {
+    const until = new Date(Date.now() + 12 * 86_400_000 - 3_600_000).toISOString();
+    const renderer = shown(
+      { kyc_status: "verified", verified_at: "2025-11-09T06:30:00Z", valid_until: until, can_reverify: true },
+      { source: "booking" }
+    );
+    expect(bar(renderer)).toMatchObject({
+      layout: "cta-text",
+      primary: expect.objectContaining({ label: "Back to your booking", variant: "outline" }),
+    });
+    const words = texts(renderer);
+    expect(words).toContain("Re-verify");
+    expect(words).toEqual(expect.arrayContaining(["PAN", "Aadhaar, through DigiLocker"]));
+    // The mocked Text joins its parts with commas.
+    expect(words.some((t) => t.split(",").join("").startsWith("Expires in 12 days."))).toBe(true);
+    expect(remove(renderer).props.align).toBe("start");
+  });
+
+  it("opened by the approval push: Continue your booking from the kept booking, seeded only in dev (2186:32051)", async () => {
+    const resumeTo = { item: { name: "speaker", title: "Speaker", cover_image: null, shop_name: "SkyHire" } };
+    const seeded = shown({ kyc_status: "verified" }, { design: { resumeTo } });
+    await act(async () => undefined);
+    expect(bar(seeded).primary.label).toBe("Continue your booking");
+    act(() => bar(seeded).primary.onPress());
+    expect(mockNavigation.navigate).toHaveBeenCalledWith("ReviewAndBook", resumeTo);
+
+    (global as any).__DEV__ = false;
+    const release = shown({ kyc_status: "verified" }, { design: { resumeTo } });
+    await act(async () => undefined);
+    expect(texts(release)).not.toContain("Continue your booking");
+  });
+
+  it("verified from a listing goes back to the listing (2186:32098)", () => {
+    const renderer = shown({ kyc_status: "verified" }, { source: "listing" });
+    expect(bar(renderer).primary.label).toBe("Back to your listing");
+    expect(bar(renderer).secondary.label).toBe(SUPPORT);
+  });
+
+  it("withdrawn: Verify again in the bar, Remove in the body while the old case is on file (2186:32141)", () => {
+    const renderer = shown({ kyc_status: "none", case_ref: "kyc_01", reason_code: "duplicate_identity" });
+    expect(texts(renderer)).toContain("Your KYC was withdrawn");
+    expect(bar(renderer)).toMatchObject({ layout: "cta-text", primary: expect.objectContaining({ label: "Verify again" }) });
+    expect(bar(renderer).secondary.label).toBe(SUPPORT);
+    expect(remove(renderer).props.align).toBe("start");
+  });
+
   it("the `still` seed draws the live line still and keeps it past 30 s; unseeded, the timeout still fires", () => {
     jest.useFakeTimers();
     try {

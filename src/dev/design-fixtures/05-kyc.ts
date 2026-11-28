@@ -47,7 +47,8 @@ const kyc = (over: Partial<KycStatusResponse>): KycStatusResponse => ({
 });
 const STATUS = "GET /kyc/merchant/status/";
 
-// The intro's 1734pt scroll (30670): the first screen, then two crops covering content 734 to 1734 (max scroll 1112).
+// The intro's 1714pt scroll (30670, edited 2026-11-28: a two-line body): the first screen, then two crops covering
+// content 734 to 1714 (max scroll 1714 − 622 = 1092).
 const intro = (scrollY?: number): DevFixture => ({
   route: "KycIntro",
   params: { source: "booking", ...(scrollY ? { design: { scrollY } } : {}) },
@@ -55,12 +56,35 @@ const intro = (scrollY?: number): DevFixture => ({
   session,
 });
 
+const DAY_MS = 86_400_000;
+/**
+ * 2172:31760's check in force: 12 days left ("Expires in 12 days", Re-verify offered), verified a year before. Counted
+ * from the device clock, as `kycValidity` is, so the two dates print relative to today, not the frame's 9 Nov.
+ */
+const expiringSoon = () => {
+  const until = Date.now() + 12 * DAY_MS - 3_600_000; // rounds up to 12 whole days
+  return {
+    verified_at: new Date(until - 365 * DAY_MS).toISOString(),
+    valid_until: new Date(until).toISOString(),
+    valid_months: 12,
+    can_reverify: true,
+  };
+};
+
+// The price screen the app kept when Asha left it for the ID check (ENG-447): what "Continue your booking" reopens.
+const keptBooking = {
+  item: { name: "bluetooth-speaker-skyhire", title: "Bluetooth speaker", cover_image: null, shop_name: "SkyHire Rentals" },
+  first_day: "2026-12-04",
+  last_day: "2026-12-06",
+  delivery_mode: "pickup",
+};
+
 const details = (design: object): DevFixture => ({ route: "KycDetails", params: { design }, responses: {}, session });
 
 export const fixtures: Record<string, DevFixture> = {
   "2089:30670": intro(),
   "2089:30670.s734": intro(734),
-  "2089:30670.s1112": intro(1112),
+  "2089:30670.s1092": intro(1092),
   "2089:30754": details({ pan: "own" }),
   "2089:30794": details({ pan: "business", validate: true }),
   "2089:30837": details({ pan: "own", failure: { status: 503, code: "provider_unavailable" } }),
@@ -91,6 +115,36 @@ export const fixtures: Record<string, DevFixture> = {
     params: { source: "booking" },
     responses: {
       [STATUS]: kyc({ kyc_status: "rejected", case_ref: "kyc_design_31055", reason_code: "pan_name_mismatch" }),
+    },
+    session,
+  },
+  // ENG-446: the dates and checks of the check in force, Re-verify leading in the body, the way back drawn outlined.
+  "2172:31760": {
+    route: "KycStatus",
+    params: { source: "booking" },
+    responses: { [STATUS]: kyc({ kyc_status: "verified", case_ref: "kyc_design_31760", ...expiringSoon() }) },
+    session,
+  },
+  // ENG-447: opened by the approval push (no source, no price screen under it); the seed stands in for the kept booking.
+  "2186:32051": {
+    route: "KycStatus",
+    params: { design: { resumeTo: keptBooking } },
+    responses: { [STATUS]: kyc({ kyc_status: "verified", case_ref: "kyc_design_32051" }) },
+    session,
+  },
+  // ENG-449: an owner's publish locked on the ID check comes back to the listing.
+  "2186:32098": {
+    route: "KycStatus",
+    params: { source: "listing" },
+    responses: { [STATUS]: kyc({ kyc_status: "verified", case_ref: "kyc_design_32098" }) },
+    session,
+  },
+  // ENG-447: a reviewer revoked the check: no case open, a reviewer's reason (not shown), the old case still on file.
+  "2186:32141": {
+    route: "KycStatus",
+    params: {},
+    responses: {
+      [STATUS]: kyc({ kyc_status: "none", case_ref: "kyc_design_32141", reason_code: "duplicate_identity" }),
     },
     session,
   },

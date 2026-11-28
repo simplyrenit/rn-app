@@ -2,6 +2,7 @@ import { openDigiLocker, useKycBadgeSync, useKycStatus, useResumeKyc, useWithdra
 import { Button, EmptyState, SectionHeader, Skeleton, SubpageHeader, Text } from "@/components/core";
 // By path, not the barrel: the kit bar is a newer piece than the barrel mocks some tests carry.
 import { BottomBar } from "@/components/core/bottom-bar";
+import { useButtonLabelColor } from "@/components/core/button";
 import { NonScrollableContainer } from "@/components/core/non-scrollable-container";
 import { TextButton } from "@/components/booking/parts";
 import { KycChip } from "@/components/kyc/kyc-chip";
@@ -36,6 +37,17 @@ const CHIP_ICON = 28;
 // The hand-drawn link bar (30955, REVIEW b2-07 still open): 12 above the links and the frame's 21 strip below them.
 const LINK_BAR_TOP = 12;
 const LINK_BAR_BOTTOM = 21;
+// 2172:31760 draws the body's Re-verify 56 high with a 14/21 Bold label (the bar's Primary is 52 with 16/24 SemiBold).
+const REVERIFY_HEIGHT = 56;
+
+function ReverifyLabel() {
+  const labelColor = useButtonLabelColor();
+  return (
+    <Text fontSize="text-sm" fontWeight="font-bold" lineHeight={21} style={{ color: labelColor }}>
+      Re-verify
+    </Text>
+  );
+}
 
 /**
  * One screen for every verification state: where the Profile card and the status push lead,
@@ -52,9 +64,13 @@ export default function KycStatusScreen() {
   const { userDetails } = useGlobalContext();
   const route = useRoute<RouteProps<"KycStatus">>();
   // Dev only (ENG-430, the ENG-428 route-param seed): `still` draws the live line's spinner as a still dot and keeps the
-  // line up past the 30 s window, so two screenshots match (2089:30955). Polling itself is unchanged. Release builds
-  // constant-fold `__DEV__`, so the seed is never read there.
-  const still = __DEV__ ? (route.params as { design?: { still?: true } } | undefined)?.design?.still === true : false;
+  // line up past the 30 s window, so two screenshots match (2089:30955). Polling itself is unchanged. `resumeTo` stands
+  // in for the price screen the app kept for the approval push (2186:32051), so no fixture writes AsyncStorage. Release
+  // builds constant-fold `__DEV__`, so the seed is never read there.
+  const design = __DEV__
+    ? (route.params as { design?: { still?: true; resumeTo?: BookingToResume } } | undefined)?.design
+    : undefined;
+  const still = design?.still === true;
   const justReturned = route.params?.justReturned === true;
   // Opened from a price screen (ENG-351): the way out is back to it, with its dates. Also when the price screen is
   // right under this one without the param: the approval push and the return link open this screen with params of
@@ -99,7 +115,8 @@ export default function KycStatusScreen() {
     // A price screen still in the stack is the way back already (its own "Back to your booking").
     if (fromBooking || status !== "verified" || navState?.routes.some((r) => r.name === "ReviewAndBook")) return;
     let live = true;
-    void bookingToResume(username).then((params) => live && setResumeTo(params));
+    const kept = design?.resumeTo ? Promise.resolve(design.resumeTo) : bookingToResume(username);
+    void kept.then((params) => live && setResumeTo(params));
     return () => {
       live = false;
     };
@@ -434,11 +451,13 @@ export default function KycStatusScreen() {
 
         {data.can_reverify ? (
           <Button
+            style={{ minHeight: REVERIFY_HEIGHT }}
+            accessibilityLabel="Re-verify"
             onPress={() =>
               fromBooking ? openIntro() : navigation.navigate("KycIntro", { source: "reverify" })
             }
           >
-            Re-verify
+            <ReverifyLabel />
           </Button>
         ) : null}
 

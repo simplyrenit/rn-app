@@ -92,7 +92,36 @@ const review = (params: object, body: object, design: object = { ticked: true })
 });
 
 const single = review({}, quote());
-const idCheck = review({}, quote({ id_check: { needed: "id_and_match", passed: false } }));
+const ID_NEEDED = { id_check: { needed: "id_and_match", passed: false } };
+const idCheck = review({}, quote(ID_NEEDED));
+
+/**
+ * The ID check card with the customer's KYC status read (2186:31869, 31960): no case open (`none`) and the reason the last
+ * check ended, which `idCheckCopy` words. A read only; the card's button is never tapped.
+ */
+const idCheckAfter = (reason_code: string, scrollY?: number): DevFixture => {
+  const fixture = review({}, quote(ID_NEEDED), scrollY === undefined ? { ticked: true } : { ticked: true, scrollY });
+  return {
+    ...fixture,
+    responses: {
+      ...fixture.responses,
+      "GET /kyc/merchant/status/": {
+        kyc_status: "none",
+        case_ref: null,
+        business_verified: false,
+        business_verified_at: null,
+        reason_code,
+        next_action: { type: "start" },
+        updated_at: "2026-10-20T06:30:00Z",
+        verified_at: null,
+        valid_until: null,
+        valid_months: 12,
+        can_reverify: false,
+        ...(reason_code === "kyc_expired" ? { expired_at: "2026-10-20T06:30:00Z" } : {}),
+      },
+    },
+  };
+};
 
 // The card: the speaker and the wireless mic from SkyHire, one item from BeatBox left in the cart. `rate` is the sum of
 // the day rates (the late-day line's ₹750).
@@ -175,8 +204,15 @@ export const fixtures: Record<string, DevFixture> = {
   // review-and-book · ID check needed: the item needs the ID match and no check has passed; the KYC status read is a
   // 404 (unlisted), so the card asks to start one. Book now stays off for the ID check.
   "2089:27180": idCheck,
-  "2089:27180.s500": review({}, quote({ id_check: { needed: "id_and_match", passed: false } }), { ticked: true, scrollY: 500 }),
-  "2089:27180.s885": review({}, quote({ id_check: { needed: "id_and_match", passed: false } }), { ticked: true, scrollY: 885 }),
+  // The 1473pt body scrolls at most 851 (1473 − 622): `.s500` covers content 734–1122, `.s851` 1122 to the end.
+  "2089:27180.s500": review({}, quote(ID_NEEDED), { ticked: true, scrollY: 500 }),
+  "2089:27180.s851": review({}, quote(ID_NEEDED), { ticked: true, scrollY: 851 }),
+  // The same screen after a check ran out (ENG-446) or was withdrawn by a reviewer (ENG-447). Only the ID card's words
+  // differ from 27180, so each has its first screen and the `.s851` strip that holds the card (content y 1141).
+  "2186:31869": idCheckAfter("kyc_expired"),
+  "2186:31869.s851": idCheckAfter("kyc_expired", 851),
+  "2186:31960": idCheckAfter("other"),
+  "2186:31960.s851": idCheckAfter("other", 851),
   // review-and-book · shop closed (morning): SkyHire is closed and is asked at 9:00 am tomorrow.
   "2089:27264": review(
     {},
