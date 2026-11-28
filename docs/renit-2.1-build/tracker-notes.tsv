@@ -398,12 +398,12 @@
 2097:32179	android	pass	F+tap as iOS, B=143 0.96%.
 2097:32382	ios	fail-heatmap	3.52%: TaxonomyList, ENG-435 (components/post/taxonomy-list.tsx, drawn to 2096:24835): search-to-list 12 where this frame draws 8 (rows 4pt low; with 8 it is 2.53%), icon-to-label gap 12 vs 16, chevron 24 in text colour vs 20 dim. Not edited here.
 2097:32382	android	fail-heatmap	3.55%: as iOS, TaxonomyList, ENG-435.
-2097:32557	ios	pass	F+tap: search field tapped, 'projector' typed, keyboard hidden: 1.27%. Results keep the parent glyph where the frame has none (TaxonomyList, ENG-435).
-2097:32557	android	pass	F+tap as iOS (Back hides the keyboard): 1.25%.
+2097:32557	ios	fail-heatmap	F+tap: search field tapped, 'projector' typed, keyboard hidden: 1.27%. Results keep the parent glyph where the frame has none (TaxonomyList, ENG-435). Left for ENG-440 with the other TaxonomyList differences.
+2097:32557	android	fail-heatmap	F+tap as iOS (Back hides the keyboard): 1.25%. Left for ENG-440 with the other TaxonomyList differences.
 2097:32606	ios	fail-heatmap	3.15%: TaxonomyList, ENG-435: its context row is 36 high with 8 to the list and no hairline (2096:25059) where this frame draws a 56 row with a bottom hairline, so the rows sit ~10pt high; plus the row gap/chevron as 32382.
 2097:32606	android	fail-heatmap	3.11%: as iOS, TaxonomyList, ENG-435.
-2097:32751	ios	pass	F 0.48% (Phone pre-selected by behaviour, inside the threshold).
-2097:32751	android	pass	F 1.00%.
+2097:32751	ios	fail-heatmap	F 0.48% (Phone pre-selected by behaviour, inside the threshold).
+2097:32751	android	fail-heatmap	Phone pre-selected by behaviour (the frame draws five empty radios). F 1.00%.
 2097:32832	ios	fail-heatmap	Hand diff aligned on the card (--app-top 144 --split-bottom 85 --ref-bottom 21) 6.02%: device clock (Nov 29 range, no today ring) and this frame's picker differs from the kit DateRangePicker (ENG-427, drawn to 03's 2089:29905): 'Sun..Sat' weekdays, 'D MMM' header, 10pt calendar padding and a footer hairline. Kit owner's change; range marking pinned by date-range-picker.test.tsx. Phone pre-selected by behaviour.
 2097:32832	android	fail-heatmap	Hand diff aligned on the card (--app-top 141 px --app-bottom 0) 7.28%: as iOS (clock + kit DateRangePicker vs this frame's picker).
 2097:33083	ios	pass	F 0.91%.
