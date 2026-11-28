@@ -8,6 +8,7 @@ import {
   DL_PATTERN,
   DOB_ERROR,
   cleanDl,
+  dlClasses,
   dlFieldErrors,
   dlResult,
   dobInput,
@@ -20,6 +21,7 @@ import { toast } from "@/lib/toast";
 import { DrivingLicence, RouteProps, useTypedNavigation } from "@/lib/types";
 import { StackActions, useRoute } from "@react-navigation/native";
 import React, { useRef, useState } from "react";
+import { useQueryClient } from "react-query";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -46,6 +48,7 @@ export default function KycDrivingLicenceScreen() {
   const insets = useSafeAreaInsets();
   const { data: status } = useKycStatus();
   const submitDl = useSubmitDrivingLicence();
+  const queryClient = useQueryClient();
   const fromBooking = route.params?.source === "booking";
 
   const [dl, setDl] = useState("");
@@ -55,8 +58,10 @@ export default function KycDrivingLicenceScreen() {
   const [dobError, setDobError] = useState<string | undefined>();
   const [banner, setBanner] = useState<string | null>(null);
   const [blocked, setBlocked] = useState(false);
-  // The answer to this screen's submit; before one, a check already waiting for review is shown instead of the form.
+  // The answer to this screen's submit. Before one, a check waiting for review, in force, or refused is shown instead
+  // of the form, so the decision push (which opens this screen) shows the decision; "Try again" then opens the form.
   const [answer, setAnswer] = useState<DrivingLicence | null | undefined>(undefined);
+  const [form, setForm] = useState(false);
   const [busy, setBusy] = useState(false);
   const inFlight = useRef(false);
   const dlInput = useRef<TextInput>(null);
@@ -65,7 +70,9 @@ export default function KycDrivingLicenceScreen() {
   const dlOk = DL_PATTERN.test(dl);
   const iso = dobIso(dob);
   const ready = dlOk && iso !== null && agreed;
-  const shown = answer !== undefined ? answer : status?.driving_licence?.state === "awaiting_review" ? status.driving_licence : undefined;
+  const saved = status?.driving_licence;
+  const decided = !!saved && (saved.state === "awaiting_review" || saved.state === "rejected" || dlClasses(saved).length > 0);
+  const shown = answer !== undefined ? answer : !form && decided ? saved : undefined;
 
   const submit = async () => {
     setBanner(null);
@@ -101,6 +108,7 @@ export default function KycDrivingLicenceScreen() {
         return;
       case "already_verified":
         toast.info("Your driving licence is already verified");
+        queryClient.invalidateQueries(["kyc", "status"]);
         navigation.goBack();
         return;
       case "validation_error": {
@@ -159,7 +167,14 @@ export default function KycDrivingLicenceScreen() {
           body={result.body}
           actionLabel={result.ok ? (fromBooking ? "Back to your booking" : "Done") : "Try again"}
           // Try again: back to the form, with what was typed still in it.
-          onAction={result.ok ? () => navigation.goBack() : () => setAnswer(undefined)}
+          onAction={
+            result.ok
+              ? () => navigation.goBack()
+              : () => {
+                  setAnswer(undefined);
+                  setForm(true);
+                }
+          }
         />
       </NonScrollableContainer>
     );

@@ -70,6 +70,7 @@ import { track, trackLeftOut } from "@/lib/events";
 import { SCREEN_GUTTER, radius, space } from "@/lib/design-tokens";
 import { dlCardCopy } from "@/lib/driving-licence";
 import { forgetBookingToResume, startDlCheck, startIdCheck } from "@/lib/id-check";
+import { kycVerified } from "@/lib/kyc";
 import { rememberReturnTo } from "@/lib/return-to";
 import { deliveryReason } from "@/lib/delivery";
 import { useTheme } from "@/lib/theme";
@@ -655,7 +656,7 @@ export default function ReviewAndBookScreen() {
                 variant="outline"
                 // The licence is matched against the ID check: without a valid one, that comes first.
                 onPress={() =>
-                  kyc?.kyc_status === "verified"
+                  kycVerified(kyc)
                     ? startDlCheck(navigation)
                     : startIdCheck(navigation, kyc?.kyc_status, { user: userDetails?.username, params })
                 }

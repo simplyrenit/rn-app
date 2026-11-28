@@ -1412,7 +1412,8 @@ export function datesBlocker(quote: Quote | null | undefined, requested: string 
 }
 
 /**
- * The first thing in the way on the price screen, leaving out the tick and the ID check. `requested`: the earlier
+ * The first thing in the way on the price screen, leaving out the tick, the ID check and the driving licence (each has
+ * its own card). `requested`: the earlier
  * request Book now's `already_requested` named.
  */
 export function reviewBlocker(
