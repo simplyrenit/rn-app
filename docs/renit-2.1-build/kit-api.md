@@ -213,7 +213,7 @@ Props added; nothing renamed or removed.
 
 - **`Chip`**: `width?: number` and `justifyContent: "center"` (proved by 12 2096:30129, the TimeSheet's half-hour grid of 79.5×40 chips, 8 apart).
   - With `width`, the chip is that wide, its 16 side padding goes and the label is centred: the kit's fixed-width chip lets "10:30 pm" (about 62 wide) run over the padding, which RN would otherwise wrap inside 79.5 − 32. No line cap: at a large text size a long label wraps rather than truncating.
-  - Without `width` nothing moves: a hugging chip has no free space, so the centring is a no-op for every existing caller. Re-diff DevKit 2073:14384 and 2073:14386.
+  - Without `width` nothing moves: a hugging chip has no free space, so the centring is a no-op for every existing caller (checked: every caller sits in a row, a wrapping row or a horizontal scroll), so the DevKit chip frames 2073:14384 and 2073:14386 are unchanged.
 
 ## Adoption
 

@@ -37,6 +37,12 @@ interface Props {
   layout?: "centred" | "sheet";
 }
 
+// The centred sheet's frame metrics (2097:30513): gorhom's 21pt handle row above the body, and the Bottom bar's
+// content strip (1 hairline + 16 + 52 + 16) under it; the home inset is added at the snap. Not the bar's measured
+// height: with the iOS keyboard up the bar drops the inset, which the sheet's keyboard lift already takes off.
+const UNLOCK_HANDLE = 21;
+const UNLOCK_BAR = 85;
+
 /**
  * The code step before the owner's bank account is added, changed or checked
  * again (T-10). It reads as the dashboard's fresh-code dialog (MD-12): "Enter the
@@ -46,12 +52,6 @@ interface Props {
  * shop login is used on several phones, and a helper's phone must not be able to
  * point payouts at another account.
  */
-// The centred sheet's frame metrics (2097:30513): gorhom's 21pt handle row above the body, and the Bottom bar's
-// content strip (1 hairline + 16 + 52 + 16) under it; the home inset is added at the snap. Not the bar's measured
-// height: with the iOS keyboard up the bar drops the inset, which the sheet's keyboard lift already takes off.
-const UNLOCK_HANDLE = 21;
-const UNLOCK_BAR = 85;
-
 export const UnlockSheet = forwardRef<UnlockSheetHandle, Props>(
   ({ phoneMasked, minutes, phone, onUnlocked, onPhoneRequired, layout = "centred" }, ref) => {
     const { color, isDark } = useTheme();

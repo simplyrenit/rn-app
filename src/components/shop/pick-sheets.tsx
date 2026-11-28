@@ -53,7 +53,7 @@ export const NoticeSheet = forwardRef<
                 onSelect(hours);
               }}
               style={{
-                height: OPTION_HEIGHT,
+                minHeight: OPTION_HEIGHT,
                 flexDirection: "row",
                 alignItems: "center",
                 justifyContent: "space-between",

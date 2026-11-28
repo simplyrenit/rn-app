@@ -77,7 +77,9 @@ export default function RentalSettingsScreen() {
   const { userDetails, userDetailsFailed, fetchUserDetails } = useGlobalContext();
   const route = useRoute();
   const design = __DEV__ ? (route.params as { design?: RentalSettingsDesign } | undefined)?.design : undefined;
-  if (design) {
+  // Focused only: a covered screen still re-renders (no freeze), and after `fixture/off` reloads the device's own
+  // user it would otherwise set these defaults on that account's keys after the blur reset has run.
+  if (design && navigation.isFocused()) {
     // Dev builds only: a fixture's 404 shows the frame's error state (2096:26620, 2096:29658) at once, not after
     // React Query's three retries. The keys carry the fixture user's name, so the device's own account keeps them.
     queryClient.setQueryDefaults(shopQueryKey(userDetails?.username), { retry: false });
