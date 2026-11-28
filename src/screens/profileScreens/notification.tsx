@@ -10,7 +10,7 @@ import { useEffect } from "react";
 import { ink, radius, SCREEN_GUTTER } from "@/lib/design-tokens";
 import { useTheme } from "@/lib/theme";
 import { RefreshControl } from "react-native";
-import { Avatar, EmptyState } from "@/components/core";
+import { Avatar, EmptyState, initialsOf } from "@/components/core";
 import { BellIcon } from "react-native-heroicons/outline";
 import { colors } from "@/lib/design-tokens";
 import { imageUrlOf, photoUrlOf } from "@/lib/image-url";
@@ -22,14 +22,6 @@ const ROW_GAP = 12;
 const TEXT_GAP = 4;
 // One paragraph at 22pt leading: the name Bold 16/22 runs into the message Regular 14/22.
 const PARAGRAPH_LEADING = 22;
-
-// Copied from ProfileAvatar (components/profile/post-auth/profile-img.tsx), which ENG-438 owns.
-const initialsOf = (name: string) => {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return "";
-  if (parts.length === 1) return parts[0][0].toUpperCase();
-  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
-};
 
 /**
  * The 48 avatar of a row. With a photo it is the kit `Avatar`. Without one the frame draws a `brandPanel` disc with

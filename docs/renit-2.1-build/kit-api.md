@@ -216,7 +216,7 @@ Props added; nothing renamed or removed.
   - Success (simple, the lavender pill): only the radius changes. No shadow (the frame has none).
   - Warning, info and neutral have no frame: they inherit the new shell (radius, width, border, shadow, padding) and keep their own solid icons and colours. The error (white, red bar) and success (lavender) toasts keep different styles (REVIEW b4-05, still open).
   - `toast.test.tsx` pins both frames' numbers. App.tsx `AppToast` is unchanged; a toast fired over a `BottomBar` passes `bottomOffset: barHeight + 8` with the bar measured by `onLayout` (report-a-problem, feedback-review), as `products-screen.tsx` does.
-- **Avatar (D3) and notifications:** `profileScreens/notification.tsx` draws its 48 initials disc locally (`brandPanel`, no ring, SemiBold 16/24 `brandText`, copied from ENG-438's `ProfileAvatar` without the ring) and keeps kit `Avatar` only for a photo. Kit `Avatar` is unchanged.
+- **Avatar (D3) and notifications:** `profileScreens/notification.tsx` draws its 48 initials disc locally (`brandPanel`, no ring, SemiBold 16/24 `brandText`: ENG-438's `ProfileAvatar` disc without the ring) and keeps kit `Avatar` only for a photo. Kit `Avatar` draws as before; `avatar.tsx` now exports `initialsOf`, which notifications imports instead of keeping a copy.
 
 ## ENG-437 (implemented)
 

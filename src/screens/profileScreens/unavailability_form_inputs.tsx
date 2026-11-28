@@ -16,7 +16,7 @@ import {
   useTypedNavigation,
 } from "@/lib/types";
 import React, { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, TextInput, TextInputProps, TouchableOpacity, View } from "react-native";
+import { TextInput, TextInputProps, TouchableOpacity, View } from "react-native";
 import {
   CalendarIcon,
   PencilSquareIcon,
@@ -291,7 +291,7 @@ const UnavailabilityFormInputs: React.FC<UnavailabilityProps> = () => {
                 accessibilityLabel={option.label}
                 // The row is the frame's 24 high; the slop makes it a 36pt target without moving the 12pt rhythm.
                 hitSlop={{ top: 6, bottom: 6 }}
-                style={{ flexDirection: "row", alignItems: "center", gap: 12, alignSelf: "flex-start" }}
+                style={{ flexDirection: "row", alignItems: "center", gap: 12 }}
               >
                 <View
                   style={{
@@ -325,8 +325,8 @@ const UnavailabilityFormInputs: React.FC<UnavailabilityProps> = () => {
 
       {/* Kit Bottom bar, Full CTA (2097:32751). Children mode: a BarAction has no icon, and "Submit" keeps its chevron. */}
       <BottomBar>
-        <Button disabled={submitDisabled} onPress={handleNextPress}>
-          {loading ? <ActivityIndicator size="small" color="white" /> : <SubmitLabel />}
+        <Button disabled={submitDisabled} loading={loading} onPress={handleNextPress}>
+          <SubmitLabel />
         </Button>
       </BottomBar>
       {open && (
