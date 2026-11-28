@@ -492,6 +492,9 @@ export default function Navigation() {
       case "KycStatus":
         navigationRef.navigate("KycStatus", route.justReturned ? { justReturned: true } : undefined);
         break;
+      case "KycDrivingLicence":
+        navigationRef.navigate("KycDrivingLicence", { source: "profile" });
+        break;
     }
   }, []);
   const openBooking = React.useCallback(
@@ -576,7 +579,7 @@ export default function Navigation() {
           return;
         }
         // Verification moved on: the status and the badge are read again, never taken from the push.
-        if (route.screen === "KycStatus") {
+        if (route.screen === "KycStatus" || route.screen === "KycDrivingLicence") {
           refetchKyc();
           return;
         }
