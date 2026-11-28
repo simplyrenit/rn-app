@@ -161,7 +161,11 @@ export function ToastBody({ text1, text2, props }: ToastBodyProps) {
           borderRadius: radius.button,
           backgroundColor: color.surface,
           borderWidth: 1,
-          borderColor: color.line,
+          // Per side, not `borderColor`: with a radius, Android draws every side in `borderColor` and drops
+          // `borderLeftColor`, so the bar came out grey (measured on the emulator, 2097:31861).
+          borderTopColor: color.line,
+          borderRightColor: color.line,
+          borderBottomColor: color.line,
           // A 4pt bar in the severity colour. The colour is the message here —
           // the icon alone is too small to change how the toast reads.
           borderLeftWidth: 4,

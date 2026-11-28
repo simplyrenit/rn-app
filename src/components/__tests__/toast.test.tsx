@@ -45,7 +45,9 @@ describe("ToastBody on the 2.1 frames (ENG-439)", () => {
       width: 342,
       borderRadius: 12,
       borderWidth: 1,
-      borderColor: "#E6E6E6",
+      borderTopColor: "#E6E6E6",
+      borderRightColor: "#E6E6E6",
+      borderBottomColor: "#E6E6E6",
       borderLeftWidth: 4,
       borderLeftColor: "#D92D20",
       backgroundColor: "#FFFFFF",
@@ -55,6 +57,8 @@ describe("ToastBody on the 2.1 frames (ENG-439)", () => {
       shadowRadius: 8,
       shadowOffset: { width: 0, height: 4 },
     });
+    // Android drops borderLeftColor when borderColor is set on a rounded view: the bar must stay per side.
+    expect(s.borderColor).toBeUndefined();
     expect(s.padding).toBe(14);
     // The tile sits at x 19 in the frame: 1pt edge + 18, here the 4pt bar + 15.
     expect((s.borderLeftWidth as number) + (s.paddingLeft as number)).toBe(19);

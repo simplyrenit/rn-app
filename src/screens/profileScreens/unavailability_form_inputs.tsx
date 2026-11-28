@@ -56,8 +56,11 @@ const UnavailabilityFormInputs: React.FC<UnavailabilityProps> = () => {
   const design = __DEV__ ? (route.params as { design?: RequestFormDesign } | undefined)?.design : undefined;
   const [range, setRange] = useState(() => {
     if (design?.picker) {
-      const today = moment().startOf("day");
-      return { startDate: today.toDate() as Date | undefined, endDate: today.clone().add(2, "days").toDate() as Date | undefined };
+      // The picker's own dates are UTC midnight of the tapped day (`new Date("YYYY-MM-DD")`) and it marks them
+      // with toISOString, so a local-midnight seed is marked a day early east of UTC: build today's local date
+      // the same way a tap would.
+      const day = (offset: number) => new Date(moment().add(offset, "days").format("YYYY-MM-DD")) as Date | undefined;
+      return { startDate: day(0), endDate: day(2) };
     }
     return {
       startDate: design?.range ? moment(design.range.start).toDate() : (undefined as Date | undefined),
