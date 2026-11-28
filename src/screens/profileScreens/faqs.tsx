@@ -4,20 +4,24 @@ import { NonScrollableContainer } from "@/components/core/non-scrollable-contain
 import React from "react";
 import { ScrollView, View } from "react-native";
 import { ChevronRightIcon as ChevronRightMini } from "react-native-heroicons/mini";
-import { SCREEN_GUTTER, density } from "@/lib/design-tokens";
+import { SCREEN_GUTTER } from "@/lib/design-tokens";
 import { useTheme } from "@/lib/theme";
+import { useRoute } from "@react-navigation/native";
 
-// Measured off the Figma FAQs frame: the back control sits 16 from the edge, the
-// content is padded 24 with 16 between the intro, the list and the footer, and the
-// questions are 8 apart.
+// FAQ 2097:31549: body padded 24/24/48 with 16 between the intro, the list and the footer; the questions are flat
+// hairline rows with no gap between them.
 const BLOCK_GAP = 16;
-const ROW_GAP = 8;
+const BOTTOM_PAD = 48;
 
+/** Dev-only seed from a design fixture (src/dev/design-fixtures/14.ts): which answer starts open. */
+type FaqDesign = { open?: number };
 
 interface FAQProps {}
 
 const FAQScreen: React.FC<FAQProps> = () => {
   const { color } = useTheme();
+  const route = useRoute();
+  const design = __DEV__ ? (route.params as { design?: FaqDesign } | undefined)?.design : undefined;
 
   const accordionData = [
     {
@@ -94,33 +98,35 @@ Review your listing carefully, then publish it to make it live.`,
         contentContainerStyle={{
           padding: SCREEN_GUTTER,
           gap: BLOCK_GAP,
-          paddingBottom: density.listFooterCompact,
+          paddingBottom: BOTTOM_PAD,
         }}
       >
-        <Text fontSize="text-sm" fontWeight="font-bold">
+        <Text fontSize="text-sm" fontWeight="font-bold" lineHeight={21}>
           You’ve got questions, we’ve got answers!
         </Text>
 
-        <View style={{ gap: ROW_GAP }}>
+        <View>
           {accordionData.map((item, index) => (
             <Accordion
               key={index}
               question={item.question}
               answer={item.answer}
+              initiallyOpen={design?.open === index}
             />
           ))}
         </View>
 
+        {/* Email footer: 2 between the lines, 4 between the words and the chevron, all 14/21. Not tappable (behaviour). */}
         <View style={{ gap: 2 }}>
-          <Text fontSize="text-sm" tone="body">
+          <Text fontSize="text-sm" tone="body" lineHeight={21}>
             Have any more questions?
           </Text>
           {/* Wraps: at a large font size on a 360dp phone the address and chevron ran off the edge. */}
-          <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 3 }}>
-            <Text fontSize="text-sm" fontWeight="font-bold">
+          <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 4 }}>
+            <Text fontSize="text-sm" fontWeight="font-bold" lineHeight={21}>
               Email us at
             </Text>
-            <Text fontSize="text-sm" fontWeight="font-bold" tone="brand">
+            <Text fontSize="text-sm" fontWeight="font-bold" tone="brand" lineHeight={21}>
               support@simplyrenit.com
             </Text>
             <ChevronRightMini size={20} color={color.brandText} />
