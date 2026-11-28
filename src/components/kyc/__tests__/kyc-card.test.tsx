@@ -91,12 +91,15 @@ const STATES: [string, string, any, string[], string | null, string, string][] =
   ["Timed out", "merchant", { reason_code: "case_expired" }, ["Your verification timed out", "The DigiLocker step wasn't finished in time, so we closed it. Start again whenever you're ready."], "Start again", "exclamation", "warning"],
   ["Badge removed", "merchant", { reason_code: "gstin_inactive" }, ["Your Verified badge was removed", "The GST records no longer show your GSTIN as active, so we've taken the badge off your shop."], "Verify again", "exclamation", "warning"],
   ["Person · none", "user", {}, ["KYC not done yet", "Verify once. It stays valid for 12 months."], "Start ID check", "shield", "brand"],
-  ["Person · verified", "user", { kyc_status: "verified", business_verified: true }, ["KYC verified", "You can book items that need an ID check."], null, "shield-solid", "brand"],
+  ["Person · verified", "user", { kyc_status: "verified", business_verified: true }, ["KYC verified", "You can book on Renit."], null, "shield-solid", "brand"],
   ["Person · rejected", "user", { kyc_status: "rejected", reason_code: "pan_invalid" }, ["We couldn't verify your ID", "We couldn't verify the PAN you entered."], "Try again", "exclamation", "warning"],
   // ENG-446 (2171:31704 / 31721 / 31746 / 31763).
-  ["Person · verified, with dates and checks", "user", verifiedWithDates, ["KYC verified", "You can book items that need an ID check.", DATES, ...PERSON_TICKS], null, "shield-solid", "brand"],
-  ["Person · verified, expiring soon", "user", { ...verifiedWithDates, verified_at: "2025-12-10T12:00:00+05:30", valid_until: "2026-12-10T12:00:00+05:30", can_reverify: true }, ["KYC verified", "You can book items that need an ID check.", "Verified on 10 Dec 2025 · Valid until 10 Dec 2026", ...PERSON_TICKS, WARNING], "Re-verify", "exclamation", "warning"],
+  ["Person · verified, with dates and checks", "user", verifiedWithDates, ["KYC verified", "You can book on Renit.", DATES, ...PERSON_TICKS], null, "shield-solid", "brand"],
+  ["Person · verified, expiring soon", "user", { ...verifiedWithDates, verified_at: "2025-12-10T12:00:00+05:30", valid_until: "2026-12-10T12:00:00+05:30", can_reverify: true }, ["KYC verified", "You can book on Renit.", "Verified on 10 Dec 2025 · Valid until 10 Dec 2026", ...PERSON_TICKS, WARNING], "Re-verify", "exclamation", "warning"],
   ["Person · expired", "user", { reason_code: "kyc_expired", valid_until: null, valid_months: 12 }, ["Your KYC has expired", "Your ID check was valid for 12 months and has now expired."], "Re-verify", "exclamation", "warning"],
+  // ENG-447: a reviewer withdrew an approved check (no case open, a reviewer's reason).
+  ["Person · withdrawn", "user", { reason_code: "duplicate_identity" }, ["Your KYC was withdrawn", "After a review, your ID check no longer counts."], "Verify again", "exclamation", "warning"],
+  ["Merchant · withdrawn", "merchant", { reason_code: "pan_invalid" }, ["Your verification was withdrawn", "After a review, your verification no longer counts."], "Verify again", "exclamation", "warning"],
   ["Merchant · expired", "merchant", { reason_code: "kyc_expired", valid_until: null, valid_months: 12 }, ["Your verification has expired", "Your Verified business badge is off until you verify again."], "Verify again", "exclamation", "warning"],
 ];
 
@@ -112,8 +115,8 @@ describe("KycCard (2095:26508)", () => {
     mockErrorAt = 0;
   });
 
-  it("draws 15 states", () => {
-    expect(STATES).toHaveLength(15);
+  it("draws the board's 15 states plus ENG-447's two withdrawn states (not drawn on the board)", () => {
+    expect(STATES).toHaveLength(17);
   });
 
   it.each(STATES)("%s", (_label, account, over, texts, cta, icon, tone) => {
