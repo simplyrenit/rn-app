@@ -312,3 +312,29 @@
 2095:25130	android	pending	ENG-463 added "Continue with mobile number"; 3x reference re-exported. Needs a signed-out device to diff.
 2094:22625	ios	pending	ENG-463 added "Continue with mobile number"; 3x reference re-exported. Needs a signed-out device to diff.
 2094:22625	android	pending	ENG-463 added "Continue with mobile number"; 3x reference re-exported. Needs a signed-out device to diff.
+2097:31454	android	fail-heatmap	2.61%: Android draws the 16/14 run at 22 leading two lines as 43.33pt (uiautomator), not 44, so each 99pt row is 98.33 and the 6th row sits 3pt high (platform line metrics, measured). The last row reads '7 days ago' where the frame says 'a week ago' (moment never prints weeks; iOS passes 0.46%).
+2097:31688	android	text-width	2.09%: Android's wider glyph advances wrap 'rent' of line 4 to line 5, so lines 5-9 reflow; same 9 lines, the FAQs block and button match. iOS passes 0.39%.
+2097:31776	ios	pass	F-split B=141 (email footer + bar) 0.25%.
+2097:31776	android	pass	F-split B=141 0.45%.
+2097:31820	ios	pass	F-split B=141 0.93%.
+2097:31820	android	pass	F-split B=141 1.45%.
+2097:31861	ios	pass	F+tap: Report refused by the fixture (409), error toast, B=151 0.94%. Also pinned by toast.test.tsx.
+2097:31861	android	pass	F+tap B=151 1.46%. The severity bar was grey on Android (borderLeftColor dropped when borderColor is set on a rounded view); toast.tsx now sets the three line sides per side.
+2097:31908	ios	pass	F-split B=141 0.41%.
+2097:31908	android	pass	F-split B=141 0.61%.
+2097:31952	ios	pass	F-split B=141 0.99%.
+2097:31952	android	pass	F-split B=141 1.46%.
+2097:32179	ios	pass	F+tap: Profile (2095-25572) under, Report served by the fixture's only listed POST, success toast on Profile, B=143 0.67%.
+2097:32179	android	pass	F+tap as iOS, B=143 0.96%.
+2097:32382	ios	fail-heatmap	3.52%: TaxonomyList, ENG-435 (components/post/taxonomy-list.tsx, drawn to 2096:24835): search-to-list 12 where this frame draws 8 (rows 4pt low; with 8 it is 2.53%), icon-to-label gap 12 vs 16, chevron 24 in text colour vs 20 dim. Not edited here.
+2097:32382	android	fail-heatmap	3.55%: as iOS, TaxonomyList, ENG-435.
+2097:32557	ios	pass	F+tap: search field tapped, 'projector' typed, keyboard hidden: 1.27%. Results keep the parent glyph where the frame has none (TaxonomyList, ENG-435).
+2097:32557	android	pass	F+tap as iOS (Back hides the keyboard): 1.25%.
+2097:32606	ios	fail-heatmap	3.15%: TaxonomyList, ENG-435: its context row is 36 high with 8 to the list and no hairline (2096:25059) where this frame draws a 56 row with a bottom hairline, so the rows sit ~10pt high; plus the row gap/chevron as 32382.
+2097:32606	android	fail-heatmap	3.11%: as iOS, TaxonomyList, ENG-435.
+2097:32751	ios	pass	F 0.48% (Phone pre-selected by behaviour, inside the threshold).
+2097:32751	android	pass	F 1.00%.
+2097:32832	ios	fail-heatmap	Hand diff aligned on the card (--app-top 144 --split-bottom 85 --ref-bottom 21) 6.02%: device clock (Nov 29 range, no today ring) and this frame's picker differs from the kit DateRangePicker (ENG-427, drawn to 03's 2089:29905): 'Sun..Sat' weekdays, 'D MMM' header, 10pt calendar padding and a footer hairline. Kit owner's change; range marking pinned by date-range-picker.test.tsx. Phone pre-selected by behaviour.
+2097:32832	android	fail-heatmap	Hand diff aligned on the card (--app-top 141 px --app-bottom 0) 7.28%: as iOS (clock + kit DateRangePicker vs this frame's picker).
+2097:33083	ios	pass	F 0.91%.
+2097:33083	android	pass	F 1.65%.
