@@ -1,5 +1,12 @@
-import { Button, Text } from "@/components/core";
-import { EditStepHeader } from "@/components/post/edit-step-header";
+import {
+  BottomBar,
+  Button,
+  SubpageHeader,
+  Text,
+  TextField,
+  useButtonLabelColor,
+  useFieldSurfaceStyle,
+} from "@/components/core";
 import { NonScrollableContainer } from "@/components/core/non-scrollable-container";
 import { useGlobalContext } from "@/context/global-context";
 import { createLocationRequest } from "@/lib/location-request";
@@ -9,13 +16,13 @@ import {
   useTypedNavigation,
 } from "@/lib/types";
 import React, { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, TextInput, TouchableOpacity, View } from "react-native";
+import { TextInput, TextInputProps, TouchableOpacity, View } from "react-native";
 import {
-  ChevronRightIcon,
   CalendarIcon,
   PencilSquareIcon,
   MapPinIcon,
 } from "react-native-heroicons/outline";
+import { ChevronRightIcon as ChevronRightMini } from "react-native-heroicons/mini";
 import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 import DateRangePicker from "@/components/core/date-range-picker";
 import { useRoute } from "@react-navigation/native";
@@ -23,30 +30,52 @@ import moment from "moment-timezone";
 import { useProfile } from "@/backend/profile";
 
 import { toast } from "@/lib/toast";
-import { fontFamily, ink, space } from "@/lib/design-tokens";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { fontFamily, SCREEN_GUTTER } from "@/lib/design-tokens";
 import { useTheme } from "@/lib/theme";
+
+/**
+ * Dev-only design seed (DevFixture, section 14): the initial values of the form's own state, so the Submit it
+ * enables is really live. Never persisted. Dates are local: `range` strings are parsed by moment, and `picker`
+ * opens the picker on today..today+2, built when the screen mounts so it never goes stale.
+ */
+type RequestFormDesign = {
+  productName?: string;
+  units?: string;
+  range?: { start: string; end: string };
+  picker?: boolean;
+  location?: { name: string; lat: number; lng: number };
+  address?: string;
+  contact?: string;
+};
 
 interface UnavailabilityProps {}
 
 const UnavailabilityFormInputs: React.FC<UnavailabilityProps> = () => {
-  const [range, setRange] = useState({
-    startDate: undefined as Date | undefined,
-    endDate: undefined as Date | undefined,
-  });
   const route = useRoute<RouteProps<"UnavailabilityFormInputs">>();
   const { category, subcategory } = route.params;
+  const design = __DEV__ ? (route.params as { design?: RequestFormDesign } | undefined)?.design : undefined;
+  const [range, setRange] = useState(() => {
+    if (design?.picker) {
+      // The picker's own dates are UTC midnight of the tapped day (`new Date("YYYY-MM-DD")`) and it marks them
+      // with toISOString, so a local-midnight seed is marked a day early east of UTC: build today's local date
+      // the same way a tap would.
+      const day = (offset: number) => new Date(moment().add(offset, "days").format("YYYY-MM-DD")) as Date | undefined;
+      return { startDate: day(0), endDate: day(2) };
+    }
+    return {
+      startDate: design?.range ? moment(design.range.start).toDate() : (undefined as Date | undefined),
+      endDate: design?.range ? moment(design.range.end).toDate() : (undefined as Date | undefined),
+    };
+  });
 
   const router = useTypedNavigation();
-  const { theme } = useGlobalContext();
   // The account's own email, from its profile (not from the sign-up details, which are no longer kept).
   const { userDetails } = useGlobalContext();
-  const isDarkMode = theme === "dark";
   const { color } = useTheme();
-  const insets = useSafeAreaInsets();
-  const [open, setOpen] = useState(false);
-  const [selectedOption, setSelectedOption] = useState<string | null>(null);
-  const [address, setAddress] = useState("");
+  const surface = useFieldSurfaceStyle();
+  const [open, setOpen] = useState(design?.picker ?? false);
+  const [selectedOption, setSelectedOption] = useState<string | null>(design?.contact ?? null);
+  const [address, setAddress] = useState(design?.address ?? "");
   const [contactDetail, setContactDetail] = useState("");
 
   type Option = {
@@ -66,9 +95,6 @@ const UnavailabilityFormInputs: React.FC<UnavailabilityProps> = () => {
     { label: "Other", value: "other" },
   ];
 
-  useEffect(() => {
-  }, []);
-
   const formatDate = (date: Date | undefined) => {
     if (!date) return "";
     const options: Intl.DateTimeFormatOptions = {
@@ -80,14 +106,14 @@ const UnavailabilityFormInputs: React.FC<UnavailabilityProps> = () => {
   const { submitUnavailabilityForm, loading } = useProfile();
 
   const [formData, setFormData] = useState({
-    productName: "",
-    noOfUnits: "",
+    productName: design?.productName ?? "",
+    noOfUnits: design?.units ?? "",
   });
   const [selectedLocationName, setSelectedLocationName] = useState<
     string | null
-  >(null);
+  >(design?.location?.name ?? null);
   const [selectedLocation, setSelectedLocation] =
-    useState<Coordinates | null>();
+    useState<Coordinates | null>(design?.location ? { lat: design.location.lat, lng: design.location.lng } : null);
 
   const handleOpenBottomSheet = () => {
     router.navigate("LocationModal", {
@@ -162,285 +188,147 @@ const UnavailabilityFormInputs: React.FC<UnavailabilityProps> = () => {
     }
   };
 
+  const submitDisabled =
+    !formData.productName ||
+    !formData.noOfUnits ||
+    !selectedOption ||
+    !range.startDate ||
+    !range.endDate ||
+    !address ||
+    !contactDetail ||
+    !selectedLocation;
+
+  // The date and location pickers: the kit field box, padded 12 with 12 between its 24pt icons and the 16/24 text
+  // (2097:32751, 33083), where a typed field pads 16.
+  const pickerBox = [surface, { paddingHorizontal: 12, flexDirection: "row" as const, alignItems: "center" as const, gap: 12 }];
+
   return (
     <NonScrollableContainer>
-      <EditStepHeader title="Request an item" />
+      <SubpageHeader title="Request an item" />
 
-      <KeyboardAwareScrollView className="px-gutter py-5 flex-1">
-        <View className="space-y-1 mb-5">
-          <Text fontSize="text-sm" fontWeight="font-semibold" tone="hi">
-            What are you looking for? (Product Name)
-          </Text>
-          <View className="pt-3">
-            {/* Each input here sets the app face and the core Text's 1.4 cap: bare, they typed in the
-                system font and grew uncapped at a large system font size. */}
-            <TextInput
-              placeholder="e.g. Pressure washer"
-              value={formData.productName}
-              placeholderTextColor={ink.dim(isDarkMode)}
-              onChangeText={(text) =>
-                setFormData({ ...formData, productName: text })
-              }
-              maxFontSizeMultiplier={1.4}
-              style={{ fontFamily: fontFamily.regular }}
-              className={`rounded-input h-11 border px-3  ${
-                isDarkMode
-                  ? "border-input-line-dark text-white"
-                  : "border-input-line-light text-black"
-              }`}
-            />
-          </View>
-        </View>
-
-        <View className="space-y-1 mb-5">
-          <Text fontSize="text-sm" fontWeight="font-semibold" tone="hi">
-            Quantity or Number of Units required
-          </Text>
-          <View className="pt-3">
-            <TextInput
-              placeholder="e.g. 2"
-              value={formData.noOfUnits}
-              placeholderTextColor={ink.dim(isDarkMode)}
-              onChangeText={(text) =>
-                setFormData({ ...formData, noOfUnits: text })
-              }
-              maxFontSizeMultiplier={1.4}
-              style={{ fontFamily: fontFamily.regular }}
-              className={`rounded-input h-11 border px-3  ${
-                isDarkMode
-                  ? "border-input-line-dark text-white"
-                  : "border-input-line-light text-black"
-              }`}
-            />
-          </View>
-        </View>
-
-        <View className=" mb-10">
-          <Text
-            fontSize="text-md"
-            fontWeight="font-bold"
-          >
-            When do you need the product?
-          </Text>
-          <View className="pt-4">
-            <TouchableOpacity
-              onPress={() => setOpen(true)}
-              className={`h-[48px] rounded-card w-full ${
-                isDarkMode
-                  ? "bg-surface-dark border-input-line-dark"
-                  : "bg-surface-light border-input-line-light"
-              } border px-2`}
-            >
-              <View className="flex flex-row h-full w-full items-center justify-between">
-                {/* Shrinks, one line: at a large font size on a 360dp phone the dates pushed the pencil out of the box. */}
-                <View className="flex flex-row items-center space-x-4" style={{ flexShrink: 1 }}>
-                  <CalendarIcon
-                    color={ink.text(isDarkMode)}
-                    size={24}
-                  />
-                  {range.startDate && range.endDate ? (
-                    <Text fontSize="text-md" numberOfLines={1} style={{ flexShrink: 1 }}>
-                      {formatDate(range.startDate)} -{" "}
-                      {formatDate(range.endDate)}
-                    </Text>
-                  ) : (
-                    <Text fontSize="text-md" tone="dim">
-                      Select Dates
-                    </Text>
-                  )}
-                </View>
-                {range.endDate && (
-                  <PencilSquareIcon
-                    color={ink.text(isDarkMode)}
-                    size={24}
-                  />
-                )}
-              </View>
-            </TouchableOpacity>
-          </View>
-        </View>
-        <View className="space-y-1 mb-5">
-          <Text fontSize="text-sm" fontWeight="font-semibold" tone="hi">
-            Product location
-          </Text>
-          <Text className={`${isDarkMode ? "text-muted-dark" : "text-muted-light"}`}>
-            Mention the product's location
-          </Text>
-
-          <TouchableOpacity
-            className={`h-[50px] rounded-card w-full ${
-              isDarkMode
-                ? "bg-canvas-dark border-input-line-dark"
-                : "bg-surface-light border-input-line-light"
-            } border px-2`}
-            onPress={handleOpenBottomSheet}
-          >
-            <View className="flex flex-row h-full w-full items-center justify-between">
-              <View className="flex flex-row items-center space-x-2 ">
-                <MapPinIcon
-                  color={ink.text(isDarkMode)}
-                  size={24}
-                />
-                <View className="w-3/4">
-                  {selectedLocationName ? (
-                    <Text
-                      fontSize="text-xs"
-                      numberOfLines={1}
-                      ellipsizeMode="tail"
-                    >
-                      {selectedLocationName}
-                    </Text>
-                  ) : (
-                    <Text
-                      fontSize="text-sm"
-                      className={`${
-                        isDarkMode ? "text-muted-dark" : "text-muted-light"
-                      }`}
-                    >
-                      Select a location
-                    </Text>
-                  )}
-                </View>
-              </View>
-              {selectedLocationName && (
-                <PencilSquareIcon
-                  color={ink.text(isDarkMode)}
-                  size={24}
-                />
-              )}
-            </View>
-          </TouchableOpacity>
-        </View>
-
-        <View className="space-y-1 mb-5">
-          <Text fontSize="text-sm" fontWeight="font-semibold" tone="hi">
-            Product Address
-          </Text>
-          <Text className={`${isDarkMode ? "text-muted-dark" : "text-muted-light"}`}>
-            Add complete address where the product is located
-          </Text>
-          <TextInput
-            placeholder="Enter address..."
-            value={address}
-            onChangeText={setAddress}
-            placeholderTextColor={ink.dim(isDarkMode)}
-            multiline
-            className={`rounded-card border h-32 p-3 ${
-              isDarkMode
-                ? "border-input-line-dark text-white"
-                : "border-input-line-light text-black"
-            }`}
+      <KeyboardAwareScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={{ paddingTop: 20, paddingHorizontal: SCREEN_GUTTER, paddingBottom: 24, gap: 20 }}
+      >
+        {/* TextField keeps the kit's 18 form gap under each field; 2 more between them and -18 under the pair put
+            both at the column's 20. */}
+        <View style={{ gap: 2, marginBottom: -18 }}>
+          <TextField
+            label="What are you looking for? (Product Name)"
+            placeholder="e.g. Pressure washer"
+            value={formData.productName}
+            onChangeText={(text) => setFormData({ ...formData, productName: text })}
             maxFontSizeMultiplier={1.4}
-            style={{
-              textAlignVertical: "top", // Ensures text starts at the top
-              fontFamily: fontFamily.regular,
-            }}
+          />
+          <TextField
+            label="Quantity or Number of Units required"
+            placeholder="e.g. 2"
+            value={formData.noOfUnits}
+            onChangeText={(text) => setFormData({ ...formData, noOfUnits: text })}
+            maxFontSizeMultiplier={1.4}
           />
         </View>
 
-        <View className="space-y-1 mb-5">
-          <Text fontSize="text-sm" fontWeight="font-semibold" tone="hi">
-            How would you like to be contacted?
-          </Text>
-          <View className="pt-3">
-            {options.map((option) => (
+        <View style={{ gap: 8 }}>
+          <Label>When do you need the product?</Label>
+          <TouchableOpacity onPress={() => setOpen(true)} style={pickerBox}>
+            <CalendarIcon color={color.text} size={24} />
+            {/* Shrinks, one line: at a large font size on a 360dp phone the dates pushed the pencil out of the box. */}
+            {range.startDate && range.endDate ? (
+              <Text fontSize="text-md" lineHeight={24} numberOfLines={1} style={{ flex: 1 }}>
+                {formatDate(range.startDate)} - {formatDate(range.endDate)}
+              </Text>
+            ) : (
+              <Text fontSize="text-md" lineHeight={24} tone="dim" numberOfLines={1} style={{ flex: 1 }}>
+                Select Dates
+              </Text>
+            )}
+            {range.endDate && <PencilSquareIcon color={color.text} size={24} />}
+          </TouchableOpacity>
+        </View>
+
+        <View style={{ gap: 4 }}>
+          <Label>Product location</Label>
+          <Helper>Mention the product's location</Helper>
+          <TouchableOpacity onPress={handleOpenBottomSheet} style={pickerBox}>
+            <MapPinIcon color={color.text} size={24} />
+            <Text
+              fontSize="text-md"
+              lineHeight={24}
+              tone={selectedLocationName ? undefined : "dim"}
+              numberOfLines={1}
+              ellipsizeMode="tail"
+              style={{ flex: 1 }}
+            >
+              {selectedLocationName || "Select a location"}
+            </Text>
+            {selectedLocationName && <PencilSquareIcon color={color.text} size={24} />}
+          </TouchableOpacity>
+        </View>
+
+        <View style={{ gap: 4 }}>
+          <Label>Product Address</Label>
+          <Helper>Add complete address where the product is located</Helper>
+          <BoxInput
+            placeholder="Enter address..."
+            value={address}
+            onChangeText={setAddress}
+            multiline
+            style={{ height: 128, textAlignVertical: "top" }}
+          />
+        </View>
+
+        <View style={{ gap: 12 }}>
+          <Label>How would you like to be contacted?</Label>
+          {options.map((option) => {
+            const checked = selectedOption === option.value;
+            return (
               <TouchableOpacity
                 key={option.value}
-                // onPress={() => setSelectedOption(option.value)}
                 onPress={handleOptionChange.bind(null, option.value)}
-                className="flex-row items-center mb-3"
+                accessibilityRole="radio"
+                accessibilityState={{ checked }}
+                accessibilityLabel={option.label}
+                // The row is the frame's 24 high; the slop makes it a 36pt target without moving the 12pt rhythm.
+                hitSlop={{ top: 6, bottom: 6 }}
+                style={{ flexDirection: "row", alignItems: "center", gap: 12 }}
               >
-                {/* Use a View to create both checked and unchecked states */}
                 <View
-                  className={`w-5 h-5 rounded-full border-2 ${
-                    selectedOption === option.value
-                      ? "border-brand bg-brand"
-                      : "border-gray-400"
-                  } flex items-center justify-center`}
+                  style={{
+                    width: 20,
+                    height: 20,
+                    borderRadius: 10,
+                    borderWidth: 2,
+                    borderColor: checked ? color.brand : color.textDim,
+                    backgroundColor: checked ? color.brand : "transparent",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
                 >
-                  {selectedOption === option.value && (
-                    <View className="w-2.5 h-2.5 rounded-full bg-surface-light" />
+                  {checked && (
+                    <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: color.onBrand }} />
                   )}
                 </View>
-                <Text className="ml-3 text-base">{option.label}</Text>
+                <Text fontSize="text-md" lineHeight={24}>
+                  {option.label}
+                </Text>
               </TouchableOpacity>
-            ))}
-            <TextInput
-              placeholder="Anything else we should know?"
-              value={contactDetail}
-              placeholderTextColor={ink.dim(isDarkMode)}
-              onChangeText={setContactDetail}
-              maxFontSizeMultiplier={1.4}
-              style={{ fontFamily: fontFamily.regular }}
-              className={`rounded-input h-11 border px-3  ${
-                isDarkMode
-                  ? "border-input-line-dark text-white"
-                  : "border-input-line-light text-black"
-              }`}
-            />
-          </View>
+            );
+          })}
+          <BoxInput
+            placeholder="Anything else we should know?"
+            value={contactDetail}
+            onChangeText={setContactDetail}
+          />
         </View>
       </KeyboardAwareScrollView>
-      {/* The container leaves the bottom edge to the screen: py-2 alone put the button on the home indicator. */}
-      <View className="pt-2 px-gutter" style={{ paddingBottom: Math.max(insets.bottom + space.sm, space.md) }}>
-        <Button
-          disabled={
-            !formData.productName ||
-            !formData.noOfUnits ||
-            !selectedOption ||
-            !range.startDate ||
-            !range.endDate ||
-            !address ||
-            !contactDetail ||
-            !selectedLocation
-          }
-          onPress={handleNextPress}
-          className="flex items-center justify-center"
-        >
-          {loading ? (
-            <ActivityIndicator size="small" color="white" />
-          ) : (
-            <View className="flex-row items-center translate-y-0.5 justify-center space-x-2">
-              <Text
-                fontWeight="font-bold"
-                className={`${
-                  !formData.productName ||
-                  !formData.noOfUnits ||
-                  !selectedOption ||
-                  !range.startDate ||
-                  !range.endDate ||
-                  !address ||
-                  !contactDetail ||
-                  !selectedLocation
-                    ? isDarkMode
-                      ? "text-subtle-dark"
-                      : "text-subtle-light"
-                    : "text-white"
-                }`}
-              >
-                Submit
-              </Text>
-              <View className="ml-2">
-                <ChevronRightIcon
-                  size={16}
-                  color={
-                    formData.productName ||
-                    formData.noOfUnits ||
-                    selectedOption ||
-                    range.startDate ||
-                    !range.endDate ||
-                    !address ||
-                    !contactDetail ||
-                    !selectedLocation
-                      ? color.onBrand
-                      : ink.dim(false)
-                  }
-                />
-              </View>
-            </View>
-          )}
+
+      {/* Kit Bottom bar, Full CTA (2097:32751). Children mode: a BarAction has no icon, and "Submit" keeps its chevron. */}
+      <BottomBar>
+        <Button disabled={submitDisabled} loading={loading} onPress={handleNextPress}>
+          <SubmitLabel />
         </Button>
-      </View>
+      </BottomBar>
       {open && (
         <DateRangePicker
           startDate={range.startDate}
@@ -455,5 +343,71 @@ const UnavailabilityFormInputs: React.FC<UnavailabilityProps> = () => {
     </NonScrollableContainer>
   );
 };
+
+/** A picker or box field's label: SemiBold 14/21 in the frames, where a TextField's is the kit's 14/20. */
+function Label({ children }: { children: string }) {
+  return (
+    <Text fontSize="text-sm" fontWeight="font-semibold" lineHeight={21}>
+      {children}
+    </Text>
+  );
+}
+
+/** The helper under a label: 12/18 at 60% (the kit `fieldHint` is 12/16). */
+function Helper({ children }: { children: string }) {
+  return (
+    <Text fontSize="text-xs" lineHeight={18} tone="dim">
+      {children}
+    </Text>
+  );
+}
+
+/**
+ * A typed field padded 12, as the frames draw the address box and the contact line (TextField pads 16). The kit
+ * focus edge is 0.5 wider, and the padding gives it back so the text does not move.
+ */
+function BoxInput({ style, multiline, ...props }: TextInputProps) {
+  const { color } = useTheme();
+  const [focused, setFocused] = useState(false);
+  const surface = useFieldSurfaceStyle({ focused });
+  const pad = 12 - (Number(surface.borderWidth) - 1);
+  return (
+    <TextInput
+      {...props}
+      multiline={multiline}
+      placeholderTextColor={color.placeholder}
+      selectionColor={color.brand}
+      // The app face and the core Text's 1.4 cap: bare, it typed in the system font and grew uncapped.
+      maxFontSizeMultiplier={1.4}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
+      style={[
+        surface,
+        {
+          paddingHorizontal: pad,
+          paddingVertical: multiline ? pad : 0,
+          color: color.text,
+          fontFamily: fontFamily.regular,
+          fontSize: 16,
+          ...(multiline ? { lineHeight: 24 } : null),
+        },
+        style,
+      ]}
+    />
+  );
+}
+
+/** "Submit" and its mini chevron, in the colour the Button resolved (white, or white on lavender when disabled). */
+function SubmitLabel() {
+  const labelColor = useButtonLabelColor();
+  return (
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
+      <Text fontSize="text-md" fontWeight="font-semibold" lineHeight={24} style={{ color: labelColor }}>
+        Submit
+      </Text>
+      <ChevronRightMini size={20} color={labelColor} />
+    </View>
+  );
+}
 
 export default UnavailabilityFormInputs;

@@ -7,9 +7,9 @@ import {
   CheckCircleIcon,
   ExclamationTriangleIcon,
   InformationCircleIcon,
-  XCircleIcon,
   CheckIcon,
 } from "react-native-heroicons/solid";
+import { XCircleIcon as XCircleOutline } from "react-native-heroicons/outline";
 import { Text } from "./text";
 
 export type ToastSeverity = "success" | "error" | "warning" | "info" | "neutral";
@@ -41,6 +41,18 @@ interface ToastBodyProps {
 }
 
 /**
+ * The 2.1 toast shell (2097:31861): DROP_SHADOW #00000014, 0/4, blur 16 (an iOS radius of
+ * about 8, the same halving as `fieldShadow`). Light only; dark elevates with the hairline.
+ */
+const TOAST_SHADOW = {
+  shadowColor: "#000000",
+  shadowOpacity: 0.08,
+  shadowRadius: 8,
+  shadowOffset: { width: 0, height: 4 },
+  elevation: 1,
+} as const;
+
+/**
  * The app's toast surface.
  *
  * Two things it fixes over the version it replaces: it takes its colours from
@@ -49,7 +61,7 @@ interface ToastBodyProps {
  * chip, so an error actually reads as an error.
  */
 export function ToastBody({ text1, text2, props }: ToastBodyProps) {
-  const { color, shadow } = useTheme();
+  const { color, isDark } = useTheme();
   const { width: screenWidth } = useWindowDimensions();
   const legacy = splitLegacyToastProps(text2);
   const severity = props?.severity ?? legacy.severity;
@@ -73,7 +85,7 @@ export function ToastBody({ text1, text2, props }: ToastBodyProps) {
           gap: 8,
           width: screenWidth - 2 * SCREEN_GUTTER,
           padding: 8,
-          borderRadius: radius.card,
+          borderRadius: radius.button,
           borderWidth: 1,
           borderColor: color.brandPanelLine,
           backgroundColor: color.brandPanel,
@@ -100,14 +112,20 @@ export function ToastBody({ text1, text2, props }: ToastBodyProps) {
 
   const palette: Record<
     ToastSeverity,
-    { accent: string; wash: string; Icon: typeof CheckCircleIcon; glyph?: string }
+    {
+      accent: string;
+      wash: string;
+      Icon: typeof CheckCircleIcon | typeof XCircleOutline;
+      glyph?: string;
+    }
   > = {
     success: {
       accent: color.success,
       wash: color.successWash,
       Icon: CheckCircleIcon,
     },
-    error: { accent: color.danger, wash: color.dangerWash, Icon: XCircleIcon },
+    // 2097:31861: the bar and an outline 1.5 x-circle in status/danger/strong.
+    error: { accent: color.dangerStrong, wash: color.dangerWash, Icon: XCircleOutline },
     warning: {
       accent: color.warning,
       wash: color.warningWash,
@@ -136,25 +154,31 @@ export function ToastBody({ text1, text2, props }: ToastBodyProps) {
           flexDirection: "row",
           alignItems: "flex-start",
           gap: 10,
-          width: "92%",
+          width: screenWidth - 2 * SCREEN_GUTTER,
           padding: 14,
-          borderRadius: radius.card,
+          // The 4pt bar + 15 = 19: the tile sits where the frame puts it (1pt edge + 18).
+          paddingLeft: 15,
+          borderRadius: radius.button,
           backgroundColor: color.surface,
           borderWidth: 1,
-          borderColor: color.line,
+          // Per side, not `borderColor`: with a radius, Android draws every side in `borderColor` and drops
+          // `borderLeftColor`, so the bar came out grey (measured on the emulator, 2097:31861).
+          borderTopColor: color.line,
+          borderRightColor: color.line,
+          borderBottomColor: color.line,
           // A 4pt bar in the severity colour. The colour is the message here —
           // the icon alone is too small to change how the toast reads.
           borderLeftWidth: 4,
           borderLeftColor: accent,
         },
-        shadow,
+        isDark ? null : TOAST_SHADOW,
       ]}
     >
       <View
         style={{
           width: 28,
           height: 28,
-          borderRadius: radius.button,
+          borderRadius: 8,
           alignItems: "center",
           justifyContent: "center",
           backgroundColor: wash,

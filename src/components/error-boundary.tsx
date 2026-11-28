@@ -12,9 +12,10 @@ function Fallback({ onRetry }: { onRetry: () => void }) {
   const { color } = useTheme();
   return (
     <View style={{ flex: 1, justifyContent: "center", backgroundColor: color.canvas }}>
+      {/* 2097:32040: the kit Empty state with a dangerStrong (#D92D20) triangle on the dangerWash disc. */}
       <EmptyState
         variant="error"
-        icon={<ExclamationTriangleIcon size={28} color={color.danger} />}
+        icon={<ExclamationTriangleIcon size={28} color={color.dangerStrong} />}
         title="Something went wrong on this screen"
         body="Nothing you did is lost. Go back to Home and try again."
         actionLabel="Try again"

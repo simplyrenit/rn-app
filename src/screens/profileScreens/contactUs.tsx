@@ -1,10 +1,10 @@
-import { SubpageHeader, Text } from "@/components/core";
+import { Button, SubpageHeader, Text } from "@/components/core";
 import { NonScrollableContainer } from "@/components/core/non-scrollable-container";
-import { MIN_TOUCH_TARGET, SCREEN_GUTTER, density, radius } from "@/lib/design-tokens";
+import { SCREEN_GUTTER, density } from "@/lib/design-tokens";
 import { useTheme } from "@/lib/theme";
 import { useTypedNavigation } from "@/lib/types";
 import React from "react";
-import { Linking, ScrollView, TouchableOpacity, View } from "react-native";
+import { Linking, ScrollView, View } from "react-native";
 import { ChevronRightIcon } from "react-native-heroicons/mini";
 import {
   EnvelopeOpenIcon,
@@ -12,8 +12,8 @@ import {
   PhoneIcon,
 } from "react-native-heroicons/outline";
 
-// Measured off the Figma Contact Us frame: each block is padded 32 top and bottom and 24 at the sides with 16 between its
-// heading and its 44pt button, and a hairline closes each one.
+// Contact Us 2097:31631: each block is padded 32 top and bottom and 24 at the sides with 16 between its heading and its
+// kit Secondary button (52), and a hairline closes each one. The heading's icon sits 8 from its 16/24 Bold title.
 const BLOCK_PAD_V = 32;
 const BLOCK_GAP = 16;
 const HEADING_GAP = 8;
@@ -33,7 +33,7 @@ function ContactBlock({
   onPress: () => void;
   accessibilityHint: string;
 }) {
-  const { color, shadow } = useTheme();
+  const { color } = useTheme();
 
   return (
     <View
@@ -57,32 +57,18 @@ function ContactBlock({
           {heading}
         </Text>
       </View>
-      <TouchableOpacity
-        accessibilityRole="button"
+      {/* Kit Secondary with its right icon: label 14/20 SemiBold purple, 4 from a mini chevron-right 24. */}
+      <Button
+        variant="outline"
         accessibilityLabel={label}
         accessibilityHint={accessibilityHint}
         onPress={onPress}
-        style={[
-          {
-            // A floor, not a height: the label grows the button at a large font size instead of clipping.
-            minHeight: MIN_TOUCH_TARGET,
-            flexDirection: "row",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: 4,
-            borderRadius: radius.button,
-            borderWidth: 1,
-            borderColor: color.line,
-            backgroundColor: color.surface,
-          },
-          shadow,
-        ]}
       >
-        <Text fontSize="text-sm" fontWeight="font-bold">
+        <Text fontSize="text-sm" fontWeight="font-semibold" lineHeight={20} tone="brand">
           {label}
         </Text>
-        <ChevronRightIcon size={GLYPH} color={color.text} />
-      </TouchableOpacity>
+        <ChevronRightIcon size={GLYPH} color={color.brandText} style={{ marginLeft: 4 }} />
+      </Button>
     </View>
   );
 }
