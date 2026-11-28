@@ -16,6 +16,8 @@ interface Props {
   size?: "sm" | "md";
   /** The shield, for `mark`. 18 on the profile, 16 in the product owner row. */
   iconSize?: number;
+  /** ENG-449: an individual owner whose ID check (KYC) is valid: "Verified owner", not a business. */
+  owner?: boolean;
 }
 
 /**
@@ -24,7 +26,7 @@ interface Props {
  * confirmed"; and always with the word, so it is not colour alone. One
  * component, so the mark is the same wherever it shows.
  */
-export function VerifiedBusinessBadge({ verified, variant = "mark", iconSize = 16, size = "sm" }: Props) {
+export function VerifiedBusinessBadge({ verified, variant = "mark", iconSize = 16, size = "sm", owner = false }: Props) {
   const { color } = useTheme();
   if (verified !== true) return null;
   const chip = variant === "chip";
@@ -35,10 +37,10 @@ export function VerifiedBusinessBadge({ verified, variant = "mark", iconSize = 1
       fontWeight={chip || md ? "font-semibold" : "font-bold"}
       tone={chip ? "success" : "brand"}
     >
-      Verified
+      {owner ? "Verified owner" : "Verified"}
     </Text>
   );
-  const a11y = { accessible: true, accessibilityRole: "image", accessibilityLabel: "Verified business" } as const;
+  const a11y = { accessible: true, accessibilityRole: "image", accessibilityLabel: owner ? "Verified owner" : "Verified business" } as const;
   if (chip) {
     // The listing-card "Verified chip" (2089:31917): a 24-high success-wash pill,
     // 10 each side. Dark's wash is 16% alpha, so the surface under it keeps the

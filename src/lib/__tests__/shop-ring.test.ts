@@ -125,9 +125,9 @@ describe("the request in words", () => {
   it("names the customer and what is known of them", () => {
     expect(customerName(ring.customer)).toBe("Aarav M.");
     expect(customerName({ first_name: "Aarav", last_initial: "" })).toBe("Aarav");
-    expect(customerLine(ring.customer)).toBe("ID checked · 3 rentals completed");
-    expect(customerLine({ id_checked: false, rentals_completed: 1 })).toBe("ID not checked yet · 1 rental completed");
-    expect(customerLine({ id_checked: true, rentals_completed: 0 })).toBe("ID checked · No rentals completed yet");
+    expect(customerLine(ring.customer)).toBe("KYC verified · 3 rentals completed");
+    expect(customerLine({ id_checked: false, rentals_completed: 1 })).toBe("KYC not verified yet · 1 rental completed");
+    expect(customerLine({ id_checked: true, rentals_completed: 0 })).toBe("KYC verified · No rentals completed yet");
     // No real check behind the answer (T-41): no ID words at all, whichever way the server says it.
     expect(customerLine({ id_checked: null, rentals_completed: 3 })).toBe("3 rentals completed");
     expect(customerLine({ id_checked: null, rentals_completed: 0 })).toBe("No rentals completed yet");
@@ -158,7 +158,7 @@ describe("the request in words", () => {
       image: "https://cdn.example/ps5.jpg",
       range: "Sat 24 – Mon 26 Oct",
       dates: "Sat 24 – Mon 26 Oct · 3 days",
-      how: "Self pickup · Aarav M.",
+      how: "Aarav M. · Self pickup",
       firstName: "Aarav",
       earn: "₹1,830",
     });
@@ -171,7 +171,7 @@ describe("the request in words", () => {
       delivery_mode: "owner_delivery",
       money: { you_earn: "1830.00" },
     } as unknown as BookingShop;
-    expect(summaryOfBooking(booking).how).toBe("Delivery · Aarav M.");
+    expect(summaryOfBooking(booking).how).toBe("Aarav M. · Delivery");
     expect(summaryOfBooking(booking).earn).toBe("₹1,830");
   });
 });

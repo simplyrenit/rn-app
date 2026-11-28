@@ -1,6 +1,6 @@
 # frameId	platform	status	note
-2071:14303	ios	n/a	Active=Post shows only when the Post tab is the screen: signed out or merchant awaiting approval; a signed-in customer's Post tap opens the listing flow. Checked in ENG-435 (post-tab-gate frames).
-2071:14303	android	n/a	As iOS: Active=Post only shows for signed-out users or merchants awaiting approval. Checked in ENG-435.
+2071:14303	ios	pass	Checked by the Post gate diffs: 2094:22718 0.25%, 2094:22770 0.34%, 2094:22625 split run 1.02% (ENG-435).
+2071:14303	android	pass	Checked by the Post gate diffs on the emulator: 2094:22718 0.52%; 2094:22625 and 22770 differ only above the tab bar (ENG-435).
 2071:14211	android	fluid	Tab bar spreads its 5 tabs over the 360dp screen (72dp each vs the kit's 78), so it cannot be boxed against the 390pt frame. Icons, colours, weights and sizes match; side by side in diffs/android/2071-14211-tabbar-compare.png.
 2071:14259	android	fluid	Same as Active=Home: fluid tab width at 360dp; visual match.
 2071:14346	android	fluid	Same as Active=Home: fluid tab width at 360dp; visual match.
@@ -10,8 +10,8 @@
 2110:30387	android	pass	ENG-438 re-run on the 390dp emulator (eng424_390), presented from onReady with the box from the measured height (245): 0.88%, the body's second line sits ~1pt lower (Android line metrics). The 360dp Realme left/right halves (2.26%/2.06%, diffs/android/2110-30387-left|right.heat.png) predate it.
 2110:30278	ios	pass	Covered by the live Tab bar · Active=Rentals diff (1.61%), which draws this icon.
 2110:30278	android	fluid	Covered by the Android Active=Rentals tab bar comparison (fluid width, visual match).
-2110:30274	ios	n/a	Drawn only on Active=Post (signed out or merchant awaiting approval); checked in ENG-435.
-2110:30274	android	n/a	Drawn only on Active=Post; checked in ENG-435.
+2110:30274	ios	pass	Drawn on Active=Post; checked by 2094:22718 0.25%, 2094:22770 0.34%, 2094:22625 split 1.02% (ENG-435).
+2110:30274	android	pass	Drawn on Active=Post; checked by 2094:22718 0.52% on the emulator (ENG-435).
 2083:15579	ios	fail-heatmap	Cart badge sits 0/2 from the corner where the frame has 2/4; CartButton (components/cart/parts.tsx) is ENG-429's (D5); rest clean.
 2083:15347	ios	fail-heatmap	Segment 1 0.65% as 2083:15120 (search-bar logo by decision); s2 4.46% only where the frame draws its own tab bar over content at y 742-844, the app content there matches; s3 0.67% and s4 (end) 0.48% clean; the search bar stays pinned on scroll (behaviour), so segments are diffed below it.
 2089:24680	ios	fail-heatmap	Sub-line prints "3 items from Rohan" where the frame has "Rohan Mehta": first_name kept, passing the full name is a behaviour change (D12).
@@ -63,35 +63,9 @@
 2089:32240	android	text-width	Body copy sits a pixel off from Android text metrics; layout and icon match (iOS 0.40% clean).
 2089:27893	android	text-width	Body wraps "here." to a second line: Android's Plus Jakarta Sans measures wider at 342; iOS fits it on one line.
 2089:31917	android	text-width	The card title ellipsis falls one glyph earlier on Android; rest clean.
-2089:15349	ios	pass	Top-aligned 1.94% shows the bottom-anchored dots and sign-in block 7pt lower (taller iOS content area); split-bottom run (B=322) passes at 0.31% with a clean heat map: diffs/ios/2089-15349-split.
-2089:15444	ios	pass	As 15349: split-bottom run (B=322) 0.31%, clean: diffs/ios/2089-15444-split.
-2089:15529	ios	pass	As 15349: split-bottom run (B=322) 0.30%, clean: diffs/ios/2089-15529-split.
-2089:15349	android	fail-heatmap	Android has no Apple button (iOS-only), so 2 providers where the frame has 3; otherwise the split-bottom run (B=322, app-bottom 102) is clean at 0.82%: diffs/android/2089-15349-split.
-2089:15444	android	fail-heatmap	As 15349 Android: no Apple button; split-bottom run 0.85%.
-2089:15529	android	fail-heatmap	As 15349 Android: no Apple button; split-bottom run 0.82%.
-2089:15649	ios	fail-heatmap	Panel matches: split run B=407 (diffs/ios/2089-15649-split) 1.14%; the default run is 6pt off at the seam. Left: the Saved title sits 2pt low (saved.tsx 16/16 padding), fixed by the ENG-427 SubpageHeader, not merged here yet.
-2089:15649	android	fail-heatmap	Android has no Apple sign-in button (iOS-only provider), so the bottom-anchored panel shows 2 providers vs 3 and its heading sits 62dp lower (split run 2.77%); plus the ENG-427 Saved title as iOS.
-2089:15719	ios	fail-heatmap	Panel matches; the list under it is the older layout (My Profile title, rule under the panel, no row icons, 48pt headers, 8pt spacers, 32pt foot), superseded by section 13 (2095:25130 0.53%, 2095:24982 1.06%), which the code follows; scroll end diffs/ios/2089-15719.scroll 3.09% for the same reason.
-2089:15719	android	fail-heatmap	As iOS (older list layout, superseded by 2095:25130/24982), plus no Apple button on Android (iOS-only), so the list sits 62dp higher; scroll end diffs/android/2089-15719.scroll 3.05%.
-2089:21763	ios	fail-heatmap	Value text only: the screen strips spaces, so "98123 45678" can never show (plan D4); seeded 9812345678.
-2089:21763	android	fail-heatmap	As iOS: value text only (D4).
-2089:25271	ios	fail-heatmap	Kit checkbox (D5, ENG-426): 22 box r12 vs the frame's 20 r6, and the tick text sits at x64 vs 52 (44pt target with -12 margin + 8). Split-bottom run (B=141) 0.69%: diffs/ios/2089-25271-split.
-2089:25343	ios	fail-heatmap	As 25271 (D5 checkbox and tick text x64 vs 52). Split-bottom run (B=141) 0.70%.
-2089:25419	ios	fail-heatmap	As 25271 (D5 checkbox and tick text x64 vs 52, both ticks; owner-terms underline kept). Split-bottom run (B=177) 0.81%.
-2089:25271	android	fail-heatmap	As iOS (D5 checkbox, tick text x64 vs 52); split-bottom run (B=141, app-bottom 0) 1.13%.
-2089:25343	android	fail-heatmap	As iOS (D5); split-bottom run 1.10%.
-2089:25419	android	fail-heatmap	As iOS (D5); split-bottom run 1.45%.
-2089:25483	ios	text-width	Only the masked value differs: iOS draws its own secure-entry bullets (wider pitch) and the seed has no caret.
-2089:25541	ios	text-width	As 25483: iOS secure-entry bullets, no caret.
-2089:25599	ios	text-width	Secure-entry bullets only.
-2089:25642	ios	text-width	Secure-entry bullets only.
-2089:25483	android	text-width	The two-line Bold 20/28 title is 1pt shorter on Android (RN line-height span on a multi-line Bold Text, measured 3px at 3x), so the form sits 1pt high; plus secure-entry bullets.
-2089:25541	android	text-width	As 25483 Android: two-line Bold title 1pt shorter, bullets.
-2089:28140	android	text-width	Each multi-line Regular Text is 2px (2/3pt) shorter on Android (measured line runs), so sheet rows below the two addresses sit up to 1pt high; sheet top, bar and rows otherwise align.
 2089:28232	android	text-width	Text only: after greedy breaks (textBreakStrategy simple) the wraps match, but each multi-line paragraph is 2px (2/3pt) shorter on Android and the drift accumulates down the page (measured line runs: 0, -2, -4, -6 px by paragraph).
 2089:28263	ios	fail-heatmap	The frame cuts the intro and section 1 short; the app shows the full content.ts text (content not changed). Down to y515 it passes at 1.11%: diffs/ios/2089-28263-to515.
 2089:28263	android	fail-heatmap	As iOS (frame truncates the content), plus the Android multi-line drift of 28232.
-2089:21637	android	text-width	TextField value glyphs sit 1pt left and 2/3pt low on Android (kit TextField, measured); layout matches.
 2095:26235	ios	n/a	State board: the 4 states checked by jest src/components/profile/post-auth/__tests__/merchant-status-card.test.tsx; pending and rejected also pixel-checked through 2095:25822 and 2095:26102.
 2095:26235	android	n/a	State board: the 4 states checked by jest src/components/profile/post-auth/__tests__/merchant-status-card.test.tsx; pending and rejected also pixel-checked through 2095:25822 and 2095:26102.
 2095:26508	ios	n/a	State board: all 11 states checked by jest src/components/kyc/__tests__/kyc-card.test.tsx; merchant none and rejected also pixel-checked through 2095:25822 and 2095:26102.
@@ -108,9 +82,6 @@
 2096:30504	android	n/a	Opening it sends a Firebase SMS and the timer runs on the clock; checked by jest src/components/bank/__tests__/unlock-sheet.test.tsx.
 2096:31168	ios	n/a	Needs a 409 open_bookings body no fixture can produce (plan rule 4); checked by jest src/components/profile/post-auth/sheets/__tests__/delete-account-modal.test.tsx.
 2096:31168	android	n/a	Needs a 409 open_bookings body no fixture can produce (plan rule 4); checked by jest src/components/profile/post-auth/sheets/__tests__/delete-account-modal.test.tsx.
-2095:25130	android	fail-heatmap	Android has no Apple sign-in button (iOS-only provider): the panel shows 2 providers vs the frame's 3, so everything below it sits 62dp higher; the iOS run passes at 0.53%.
-2095:24982	ios	pass	First screen 1.06%; scroll end diffs/ios/2095-24982.scroll 0.45% (list foot now 24 as drawn).
-2095:24982	android	fail-heatmap	First screen as 2095:25130 (no Apple button on Android, 2 providers vs 3, list 62dp higher); scroll end diffs/android/2095-24982.scroll 1.23% passes.
 2095:25349	ios	pass	First screen 0.97%; scroll end diffs/ios/2095-25349.scroll 0.38% (Logout visible after the scroll view was bounded under the header).
 2095:25349	android	pass	First screen 1.31%; scroll end diffs/android/2095-25349.scroll 0.69%.
 2097:30662	ios	pass	First screen 1.42% (the 1173px-wide scroll PNG is scaled to 1170, so rows drift about 1pt by y600; 2095:25822 shows the same content at 0.68%); scroll end diffs/ios/2097-30662.scroll 0.34%.
@@ -139,6 +110,94 @@
 2097:29097	android	pass	1.31% typed and blurred, Check GSTIN not tapped; the required label line was 24 on Android until RequiredMark took the label role (kit field.tsx).
 2097:29139	ios	fail-heatmap	0.59%; the iOS 26 63pt switch wraps the header text one word early (as 2097:29036).
 2097:29139	android	pass	0.40%.
+2083:16603	ios	fail-heatmap	The 01 frame predates the 08 pass: the 08 frames (b3-07) draw "Rented at the counter" outline, no card on Blocked now / Needs you and Take off / Start as 44 Secondary buttons, which is what is built; the header and rows otherwise line up.
+2083:16603	android	fail-heatmap	As iOS (01 frame predates the 08 pass); also Android's native Material switch in place of the frame's 51x31 switch.
+2083:16747	ios	fail-heatmap	The frame draws each chip's count in textDim ("Ready  3"); the kit Chip takes one plain string label, so the count is the label colour (core/chip.tsx, ENG-427 / ENG-426); still one colour after the ENG-427 merge (Chip gained only onLayout/hitSlop passthroughs).
+2083:16747	android	fail-heatmap	As iOS: chip count colour is kit-owned (core/chip.tsx).
+2091:20870	ios	pass	Only the iOS 26 native switch differs (wider than the frame's 51x31; platform control).
+2091:20870	android	pass	Only Android's native Material switch differs from the frame's 51x31 switch (platform control).
+2091:20977	ios	pass	Inline Accept is the NEW layer; its wiring is checked by jest (today.test.tsx); only the iOS 26 native switch differs; ringing sound and vibration come from the push channel and are not diffable.
+2091:20977	android	pass	Only Android's native Material switch and its font rasterising differ.
+2091:21106	ios	pass	Only the iOS 26 native switch differs (platform control).
+2091:21106	android	pass	Only Android's native Material switch differs (platform control).
+2091:21216	ios	pass	Only the iOS 26 native switch differs (platform control).
+2091:21216	android	pass	Only Android's native Material switch differs (platform control).
+2091:21309	ios	n/a	A not_owner error code cannot come from a fixture; checked by jest in src/screens/shop/__tests__/today.test.tsx.
+2091:21309	android	n/a	As iOS: checked by jest (today.test.tsx).
+2091:21515	ios	fail-heatmap	Chip count drawn in textDim in the frame; kit Chip label is one colour (core/chip.tsx, kit-owned); cards and pills match; still one colour after the ENG-427 merge (Chip gained only onLayout/hitSlop passthroughs).
+2091:21515	android	fail-heatmap	As iOS: chip count colour is kit-owned (core/chip.tsx).
+2091:21610	ios	fail-heatmap	Chip count drawn in textDim in the frame; kit Chip label is one colour (core/chip.tsx, kit-owned); empty state matches; still one colour after the ENG-427 merge (Chip gained only onLayout/hitSlop passthroughs).
+2091:21610	android	fail-heatmap	As iOS: chip count colour is kit-owned (core/chip.tsx).
+2092:21288	ios	pass	Tapped: Manfrotto unticked via its untick sheet (local only); first screen 0.45%, below-the-fold totals 0.34% (diffs/ios/2092-21288-scroll); the unticked line sits under the frame's sticky footer in the PNG, and its "blocked Tue 24 – Thu 26 Nov" copy keeps "Nov" (lib/shop-lines.ts, not owned).
+2092:21288	android	pass	Tapped as iOS, first screen 1.51%; below-the-fold totals 0.57% (diffs/android/2092-21288-scroll); multi-line text sits up to 1pt tighter (Android line metrics).
+2092:21395	ios	text-width	iOS fits "…the rent by 11:10" on line 1 (333pt in a 342 box) where Figma wraps before "11:10"; everything else matches.
+2092:21395	android	text-width	As iOS: the body wraps one word later than Figma.
+2093:21585	ios	pass	First screen 0.62% with the 64 Summary card; the Customer and Money cards below it are drawn while ringing, as the code does (behaviour kept).
+2093:21585	android	pass	First screen 0.74%; Customer and Money kept below the card (behaviour).
+2093:21769	ios	pass	First screen 0.30%; scroll parts 0.59% and 1.70% (body below the card, unchanged by the card fix); Get help row is booking/get-help (ENG-431, Bold, inset 14); Money keeps "Held by Renit" (behaviour).
+2093:21769	android	pass	First screen 0.58%; scroll parts 0.50% and 1.80% (diffs/android/2093-21769-scroll1/-scroll2; Get help ENG-431).
+2093:21944	ios	pass	First screen 0.66%; Customer and Money cards are drawn after an exit, as the code does (behaviour kept).
+2093:21944	android	pass	First screen 0.79%; Customer and Money kept after an exit (behaviour).
+2095:26567	ios	pass	First screen 0.30%; below the fold 0.43% (diffs/ios/2095-26567-scroll); Money keeps "Held by Renit"; Get help is ENG-431.
+2095:26567	android	pass	First screen 0.61%; below the fold 0.46% (diffs/android/2095-26567-scroll).
+2094:21828	ios	fail-heatmap	Full frame 0.86%; stepper at 2 of 2 free: the code enables - and disables + (kit Stepper, behaviour) where the frame draws them as at 1.
+2094:21828	android	fail-heatmap	Full frame 0.86%; stepper enabled states follow the code, as iOS.
+2094:21970	ios	fail-heatmap	Order: the frame is not alphabetical, filterPicker sorts by title (behaviour kept); rows, header and field match.
+2094:21970	android	fail-heatmap	As iOS: item order is behaviour; search field fixed to 48 high on Android.
+2094:22017	ios	pass	Only the text caret differs.
+2094:22017	android	pass	Only the text caret differs.
+2094:22055	android	text-width	Full frame 2.62%: Android wraps "is" of line 2 onto line 3 of the ConfirmSheet body (kit Text measuring); layout otherwise matches.
+2094:22168	ios	fail-heatmap	Modal box 0.39%: only the calendar today marker differs, which follows the device date (27 Nov, react-native-calendars); Cancel is now the kit neutral Secondary as drawn.
+2094:22168	android	fail-heatmap	Modal box 0.48%: device-date today marker only, as iOS.
+2094:24052	ios	pass	Full frame 0.23% (the frame sheet ends at y 843, cropped there).
+2094:24052	android	pass	Full frame 0.42% (frame sheet ends at y 843).
+2094:24240	ios	pass	Sheet strip 0.77% (frame sheet ends at y 843); the bar behind the sheet is 21288's, which differs from this frame's by design, so only the strip is diffed.
+2094:24240	android	text-width	Sheet strip 2.29%: kit Notice body lines sit 0.5pt tighter on Android and the footer 1pt higher (Android line metrics); layout matches.
+2094:24377	ios	pass	Tapped the 12:00 - 1:00 pm radio (local); sheet strip 0.26%: the frame draws the booking top behind the sheet, the app is scrolled to the row that opens it.
+2094:24377	android	pass	As iOS; sheet strip 0.28%.
+2094:24457	ios	pass	Sheet strip 0.24% (booking scrolled to the row behind the sheet).
+2094:24457	android	pass	Sheet strip 0.28%.
+2094:24524	ios	pass	Sheet strip 0.38% (booking scrolled to the Cancel link behind the sheet).
+2094:24524	android	text-width	Sheet strip 2.71%: Android puts the warning's first line 1.3pt lower and pitches the lines at 19.4 not 20 (one Text with a 20 lineHeight); measured, Android line metrics.
+2094:24597	android	text-width	Full frame 1.41% passes; Android wraps "booking" of the first line one word earlier (text measuring); layout matches.
+2083:14692	ios	fail-heatmap	1.65%, but the plan block sits 4pt low and the deposit line 12pt low: this frame pads Plan · Daily 4/0, the 9 other frames that draw it (Review sheets, 2095:24558/24717, ENG-436 11/2096:25867, 26057) pad 8/8, which shared PlanPricing keeps. Minimum rental row box diff .stepper 0.51%. Scroll: end .scroll3 0.74% (native iOS switch track), mid .scroll1 0.89%; .scroll2 3.52%: kit multiline TextField (min 76, padding 10) draws the 3-line description about 14pt shorter than the frame's 98, and Usage tips is multiline so its placeholder wraps where the frame draws a 48 one-line field (kit field, ENG-440). Re-diffed after the ENG-427/429 merge: first screen unchanged; scroll segments not re-run, as no merged component changes below the first screen (SectionHeader changed only its subtitle, unused here; category-icons only Fashion). Pickup (as drawn): the picker shows only the area; a saved address's name (Home/Work) and flat/landmark line are in the accessibility label and behind "Edit flat or landmark", not on screen — the edit form (ENG-436, about-product-form) shares pickup-field and gets the same; designer to confirm.
+2083:14692	android	fail-heatmap	2.41%: as iOS (plan block 8/8 vs 4/0) plus rows under the intro about 1pt high (Android text metrics). Scroll: end .scroll4 0.72%; .scroll2/.scroll3 2.8%/2.5% for the multiline description and Usage tips fields as iOS; .scroll1 7.8% compares the frame's pinned bottom bar (drawn at y738) and the kit segmented condition choice. Re-diffed after the ENG-427/429 merge: first screen unchanged; scroll segments not re-run, as no merged component changes below the first screen (SectionHeader changed only its subtitle, unused here; category-icons only Fashion). Pickup (as drawn): the picker shows only the area; a saved address's name (Home/Work) and flat/landmark line are in the accessibility label and behind "Edit flat or landmark", not on screen — the edit form (ENG-436, about-product-form) shares pickup-field and gets the same; designer to confirm.
+2094:22718	android	text-width	0.52%: Android measures the 14pt Notice body wider and wraps "You" onto line 2; card, button row and tab bar line up.
+2094:22770	android	text-width	2.47%: as 22718, "You" wraps onto line 2 of the rejected Notice body (platform text width); the tab title, card box and tab bar line up.
+2094:22828	ios	pass	0.97%: the button is centred in the content area, which is 6pt shorter on iOS (682 vs 688), so it sits 3.3pt high (measured 10px); no code difference.
+2094:22828	android	pass	5.78% is the crop: the button is centred in the content area, which the emulator makes 51dp taller (24dp status bar, no bottom inset), so it sits 25pt lower (measured 75px); iOS diff 0.97%.
+2094:22877	ios	pass	First screen 0.43%; scroll end diffs/ios/2094-22877.scroll 0.46% (ref rows 306-1012), clean apart from the RN dash pattern of the viewfinder guide.
+2094:22877	android	pass	First screen 0.53%; scroll end diffs/android/2094-22877.scroll 0.62% (ref rows 249-1012).
+2094:24997	ios	fail-heatmap	Kit checkbox (D5): 22 r12 circle vs the frame's 22 r6 box, tick text x64 vs 56; disabled "I'll fill it in myself" is textDim vs #CAC8F7 (kit link, ENG-440). Split run (B=187, terms block is bottom-anchored) 0.55%: diffs/ios/2094-24997-split.
+2094:24997	android	fail-heatmap	As iOS (D5 checkbox, tick text x64 vs 56, disabled link colour); split run (B=187) 0.98%: diffs/android/2094-24997-split.
+2094:25168	ios	pass	Full frame with the sheet bottom-aligned (split B=233) 0.24% after the ENG-427 merge: the 40% light scrim and the backdrop match; top-aligned diffs/ios/2094-25168.top 1.68% only offsets the bottom-anchored sheet (iOS content area 7pt shorter).
+2094:25168	android	pass	Full frame with the sheet bottom-aligned (split B=233) 0.57% after the ENG-427 merge: the 40% light scrim and the backdrop match; top-aligned diffs/android/2094-25168.top 7.88% only offsets the bottom-anchored sheet (emulator content area 51dp taller).
+2094:25236	ios	fail-heatmap	Full frame with the sheet bottom-aligned (split B=194 and ref bottom 22) 0.22% after the ENG-427 merge: the 40% light scrim and the backdrop match; top-aligned diffs/ios/2094-25236.top 2.38% only offsets the bottom-anchored sheet (iOS content area 7pt shorter). Discard is brand vs the frame's red: core/sheet-footer.tsx has no danger link tone (kit, ENG-440).
+2094:25236	android	fail-heatmap	Full frame with the sheet bottom-aligned (split B=194 and ref bottom 22) 0.66% after the ENG-427 merge: the 40% light scrim and the backdrop match; top-aligned diffs/android/2094-25236.top 16.84% only offsets the bottom-anchored sheet (emulator content area 51dp taller). Discard is brand vs the frame's red: core/sheet-footer.tsx has no danger link tone (kit, ENG-440).
+2095:24558	android	text-width	2.28%: rows under the 3-line intro sit 1 to 1.7pt high, as each multi-line Regular paragraph is about 2/3pt shorter on Android (measured line runs), as 2089:28140; iOS 0.73%.
+2095:24717	android	text-width	2.23%: as 2095:24558 (Android multi-line text metrics); iOS 0.73%.
+2096:24835	ios	pass	Full frame with the sheet bottom-aligned (split B=654) 0.43% after the ENG-427 merge: the 40% light scrim and the backdrop match; top-aligned diffs/ios/2096-24835.top 4.46% only offsets the bottom-anchored sheet (iOS content area 7pt shorter). Fashion row icon now the shopping bag (ENG-427 category-icons).
+2096:24835	android	pass	Full frame with the sheet bottom-aligned (split B=654) 0.54% after the ENG-427 merge: the 40% light scrim and the backdrop match; top-aligned diffs/android/2096-24835.top 10.31% only offsets the bottom-anchored sheet (emulator content area 51dp taller). Fashion row icon now the shopping bag (ENG-427 category-icons).
+2096:25059	ios	pass	Full frame with the sheet bottom-aligned (split B=654) 0.18% after the ENG-427 merge: the 40% light scrim and the backdrop match; top-aligned diffs/ios/2096-25059.top 2.49% only offsets the bottom-anchored sheet (iOS content area 7pt shorter).
+2096:25059	android	pass	Full frame with the sheet bottom-aligned (split B=654) 0.20% after the ENG-427 merge: the 40% light scrim and the backdrop match; top-aligned diffs/android/2096-25059.top 8.40% only offsets the bottom-anchored sheet (emulator content area 51dp taller).
+2096:25258	ios	pass	Full frame with the sheet bottom-aligned (split B=612) 0.19% after the ENG-427 merge: the 40% light scrim and the backdrop match; top-aligned diffs/ios/2096-25258.top 2.95% only offsets the bottom-anchored sheet (iOS content area 7pt shorter).
+2096:25258	android	pass	Full frame with the sheet bottom-aligned (split B=612) 0.14% after the ENG-427 merge: the 40% light scrim and the backdrop match; top-aligned diffs/android/2096-25258.top 16.26% only offsets the bottom-anchored sheet (emulator content area 51dp taller).
+2096:25440	ios	pass	Full frame with the sheet bottom-aligned (split B=612) 0.26% after the ENG-427 merge: the 40% light scrim and the backdrop match; top-aligned diffs/ios/2096-25440.top 3.43% only offsets the bottom-anchored sheet (iOS content area 7pt shorter).
+2096:25440	android	pass	Full frame with the sheet bottom-aligned (split B=612) 0.22% after the ENG-427 merge: the 40% light scrim and the backdrop match; top-aligned diffs/android/2096-25440.top 16.91% only offsets the bottom-anchored sheet (emulator content area 51dp taller).
+2097:31093	ios	pass	Full frame with the sheet bottom-aligned (split B=612) 0.19% after the ENG-427 merge: the 40% light scrim and the backdrop match; top-aligned diffs/ios/2097-31093.top 3.08% only offsets the bottom-anchored sheet (iOS content area 7pt shorter).
+2097:31093	android	pass	Full frame with the sheet bottom-aligned (split B=612) 0.14% after the ENG-427 merge: the 40% light scrim and the backdrop match; top-aligned diffs/android/2097-31093.top 16.52% only offsets the bottom-anchored sheet (emulator content area 51dp taller).
+2096:29125	ios	pass	First screen 0.27%; scroll end diffs/ios/2096-29125.scroll 0.29% (ref rows 1193-1815): ENG-429's ProductMap draws the kit neutral map under the design seed (placeholder), owner panel matches.
+2096:29125	android	pass	First screen 0.28%; scroll end diffs/android/2096-29125.scroll 0.93% (ref rows 1136-1815), rows under 1pt off from Android text metrics.
+2097:30938	ios	pass	0.27% after the ENG-429 merge: SpecStrip variant detail (131 high) and the frame's square hero photo in the fixture.
+2097:30938	android	pass	0.28% after the ENG-429 merge, as iOS.
+2096:29335	ios	pass	0.38% after the ENG-429 merge: the bar's equal unpadded halves match.
+2096:29335	android	pass	1.70%: bar halves match; the intro wraps "it," one word early (Android text width).
+2096:29395	ios	pass	0.17% after the ENG-429 merge: bar halves match, as 29335.
+2096:29395	android	pass	0.43% after the ENG-429 merge: bar halves match.
+2096:29435	ios	pass	0.23% after the ENG-429 merge: bar halves match, as 29335.
+2096:29435	android	pass	0.72% after the ENG-429 merge: bar halves match.
+2097:31046	ios	fail-heatmap	1.76%; bar halves now match (ENG-429 merged); the ring permission card still waits on ENG-433's stacked ring-permission-card (r12 warning panel, no border, body wrap); re-diff in ENG-440.
+2097:31046	android	fail-heatmap	2.07%; bar halves match; ring card waits on ENG-433, as iOS.
 2083:15971	ios	fail-heatmap	0.47%: the hero matches the frame (photo contained 177x300 on white, plain back and cart, heart disc). Left: the key-spec line reads "English · Hardcover · 328" (keySpecLine takes the specs card's order and value, and the card shows Language, Format, Pages 328) and the strip's Category reads category.title "Fiction" (the breadcrumb is parent › child); both are computed copy.
 2083:15971	android	fail-heatmap	0.49%: as iOS.
 2083:16177	ios	fail-heatmap	First screen 0.47%. Seeded crops of the strip between band and bar: .s628 0.47%, .s1256 0.31%, .s1884 0.52% (after the ENG-427 merge: kit Avatar initials and the neutral See all match), .s2247 1.76%. Left: fromNow() "21 days ago" and handover "10 am – 8 pm" (time12, computed copy).
@@ -189,3 +248,135 @@
 2089:31157	android	fail-heatmap	0.82%: as iOS.
 2089:31227	ios	fail-heatmap	F+type with the frame's PIN ("5600" + Save, line 1 cleared + Save; save() returns before any request) 0.39% (+0.53% below the bar): both errors hold. Left: "Change" kept (see 31157), the caret, and the typed PIN in text colour where the frame draws its sample in placeholder grey.
 2089:31227	android	fail-heatmap	F+type 1.31% (+0.54%): as iOS.
+2096:26578	ios	n/a	A fixture can't serve the 403 not_owner; checked by jest src/components/shop/__tests__/states.test.tsx (real AxiosError).
+2096:26578	android	n/a	A fixture can't serve the 403 not_owner; checked by jest src/components/shop/__tests__/states.test.tsx (real AxiosError).
+2097:29835	ios	n/a	A fixture can't serve the 409 shop_address_missing; checked by jest src/screens/profileScreens/__tests__/delivery-areas.test.tsx (real AxiosError).
+2097:29835	android	n/a	A fixture can't serve the 409 shop_address_missing; checked by jest src/screens/profileScreens/__tests__/delivery-areas.test.tsx (real AxiosError).
+2097:30474	ios	n/a	A fixture can't serve the 403 not_owner; checked by jest src/screens/profileScreens/__tests__/bank-account.test.tsx (real AxiosError).
+2097:30474	android	n/a	A fixture can't serve the 403 not_owner; checked by jest src/screens/profileScreens/__tests__/bank-account.test.tsx (real AxiosError).
+2097:30513	ios	n/a	Opening the sheet sends a Firebase SMS and the countdown is clock-bound; checked by jest src/components/bank/__tests__/unlock-sheet-centred.test.tsx (focused box edge 1, not 1.5: OTP library).
+2097:30513	android	n/a	Opening the sheet sends a Firebase SMS and the countdown is clock-bound; checked by jest src/components/bank/__tests__/unlock-sheet-centred.test.tsx (focused box edge 1, not 1.5: OTP library).
+2097:30585	ios	n/a	Needs a failed Firebase code check; checked by jest src/components/bank/__tests__/unlock-sheet-centred.test.tsx (error line is the verifyPhoneNumberChange failure copy).
+2097:30585	android	n/a	Needs a failed Firebase code check; checked by jest src/components/bank/__tests__/unlock-sheet-centred.test.tsx (error line is the verifyPhoneNumberChange failure copy).
+2095:26754	ios	fail-heatmap	ENG-438's Profile, frozen here (section 13 metrics win, REVIEW b4-03): the frame's 96-high account block, the pill at the row's end, the 40 group headers and the inset divider differ, and the avatar reads MH (initialsOf takes the first and last word) where the frame has MG.
+2095:26754	android	fail-heatmap	As iOS: ENG-438's Profile, frozen here (section 13 metrics win, REVIEW b4-03): the frame's 96-high account block, the pill at the row's end, the 40 group headers and the inset divider differ, and the avatar reads MH (initialsOf takes the first and last word) where the frame has MG.
+2095:26883	ios	fail-heatmap	ENG-438's Profile, frozen here (section 13 metrics win, REVIEW b4-03): the frame's 96-high account block, the pill at the row's end, the 40 group headers and the inset divider differ, and the avatar reads MH (initialsOf takes the first and last word) where the frame has MG; Request review again sits under the status line as in section 13.
+2095:26883	android	fail-heatmap	As iOS (ENG-438 Profile metrics).
+2095:27019	ios	fail-heatmap	Frame predates ENG-446: since ENG-446 every account shows the KYC card, so the individual owner gets 'KYC not done yet' above Account and the rows sit about 66pt lower; the rest is ENG-438's Profile, frozen here (section 13 metrics win, REVIEW b4-03): the frame's 96-high account block, the pill at the row's end, the 40 group headers and the inset divider differ, and the avatar reads MH (initialsOf takes the first and last word) where the frame has MG.
+2095:27019	android	fail-heatmap	As iOS: ENG-446's KYC card for every account (frame predates it) plus ENG-438 Profile metrics.
+2096:26244	ios	fail-heatmap	Scroll end diffed by region (frame rows 480-899 vs app y391, scrollToEnd seed) 0.72%, only the drawn home indicator differs; first screen is 2096:26342, where the iOS 26 AppSwitch draws 63x28 against the frame's 51x31 (plan §0.7, lib/switch.ts, not fixed).
+2096:26244	android	pass	Scroll end by region (frame rows 480-844 vs app y425.7) 0.84%; first screen is 2096:26342.
+2096:26342	ios	fail-heatmap	0.59%; only the iOS 26 AppSwitch draws 63x28 against the frame's 51x31 (plan §0.7, lib/switch.ts, not fixed).
+2096:26342	android	pass	1.58%; Material switch shape vs the iOS-style frame switch, rows under 1pt off from Android text metrics.
+2096:26392	ios	fail-heatmap	0.87%; the iOS 26 AppSwitch draws 63x28 against the frame's 51x31 (plan §0.7, lib/switch.ts, not fixed), so 'Closed · customers can't book from' wraps one word early.
+2096:26392	android	pass	1.79%; wraps as drawn, Material switch shape.
+2096:26472	ios	fail-heatmap	0.97% with ENG-433's RingPermissionCard layout=inline; the card draws a bell where the frame has exclamation-triangle (ENG-433's file, for ENG-440), and the iOS 26 AppSwitch draws 63x28 against the frame's 51x31 (plan §0.7, lib/switch.ts, not fixed) (title wraps one word early).
+2096:26472	android	fail-heatmap	2.92%: the inline ring card's bell vs the frame's exclamation-triangle (ENG-433, for ENG-440) and the multi-line card text runs about 2/3pt shorter per paragraph (Android text metrics).
+2096:26620	ios	pass	1.56%: the state is centred on the whole screen as drawn, so in the 47pt-vs-54pt status-bar crop it sits 7pt lower; screen-aligned diffs/ios/2096-26620.screen 0.56%. Seed turns off React Query retries so the 404 shows the error state.
+2096:26620	android	fail-heatmap	2.92% only from the crop: the screen-centred state sits 30dp lower against the 24dp status bar; screen-aligned diffs/android/2096-26620.screen 0.44%, so no code difference.
+2096:26658	ios	fail-heatmap	8.08%: ENG-433's shared DayPickerModal; with a date set it keeps Clear date (brand outline, behaviour) where this frame draws a Cancel text button, adds a footer hairline and sets the day rows about 2pt further apart (ENG-433's file, for ENG-440). Row behind the scrim reads 24 Dec; closed_until must move after 2026-12-23.
+2096:26658	android	fail-heatmap	13.28%, screen-aligned 9.48% (the centred modal sits 30dp lower in the 24dp-status-bar crop): the rest is ENG-433's DayPickerModal as on iOS (Clear date and its footer vs the frame's Cancel, row pitch).
+2096:29485	ios	pass	0.31% with the sheet bottom-aligned (split B=609); frame_diff's default bar split misplaces sheets.
+2096:29485	android	pass	0.54% with the sheet bottom-aligned (split B=609).
+2096:29570	ios	fail-heatmap	0.69% sheet bottom-aligned (split B=414); kit warning compact Sign out label Bold vs frame SemiBold (kit button, ENG-426) and the iOS 26 AppSwitch draws 63x28 against the frame's 51x31 (plan §0.7, lib/switch.ts, not fixed) behind the scrim.
+2096:29570	android	fail-heatmap	1.73% sheet bottom-aligned (split B=414); rows under 1pt off from Android text metrics; kit Sign out label Bold vs SemiBold (ENG-426).
+2096:29658	ios	fail-heatmap	0.60% sheet bottom-aligned (split B=429); the seed turns off retries so the 404 shows the error at once; only the iOS 26 AppSwitch draws 63x28 against the frame's 51x31 (plan §0.7, lib/switch.ts, not fixed) behind the scrim.
+2096:29658	android	pass	1.53% sheet bottom-aligned (split B=429).
+2096:29735	ios	fail-heatmap	0.60% sheet bottom-aligned (split B=261); only the iOS 26 AppSwitch draws 63x28 against the frame's 51x31 (plan §0.7, lib/switch.ts, not fixed) behind the scrim.
+2096:29735	android	text-width	2.03% sheet bottom-aligned (split B=261): the three multi-line paragraphs each run about 2/3pt shorter (Android text metrics), as 2095:24558.
+2096:29799	ios	fail-heatmap	First screen is 2096:29910; scroll end (the Sunday row the frame draws below the bar, frame rows 844-899 vs app y646) differs only in the iOS 26 AppSwitch draws 63x28 against the frame's 51x31 (plan §0.7, lib/switch.ts, not fixed).
+2096:29799	android	fail-heatmap	Scroll end Sunday row (frame rows 844-899 vs app y679.7) 3.10%, only the Material switch shape differs; first screen is 2096:29910.
+2096:29910	ios	fail-heatmap	1.60%; only the iOS 26 AppSwitch draws 63x28 against the frame's 51x31 (plan §0.7, lib/switch.ts, not fixed).
+2096:29910	android	pass	1.96%; Material switch shape, rows under 1pt off from Android text metrics.
+2096:30017	ios	fail-heatmap	The frame is scrolled 360pt, past the real end (content ends 151pt above the bar), so the Saturday and Sunday blocks are diffed by region at the scroll end (frame rows 362-563 vs app y499.7): only the iOS 26 AppSwitch draws 63x28 against the frame's 51x31 (plan §0.7, lib/switch.ts, not fixed).
+2096:30017	android	fail-heatmap	As iOS, region at the scroll end (app y534) 2.14%: only the Material switch shape differs.
+2096:30129	ios	pass	0.53% with the sheet bottom-aligned (split B=649).
+2096:30129	android	pass	0.92% with the sheet bottom-aligned (split B=649).
+2097:29184	ios	fail-heatmap	First screen is 2097:29301; scrollY 500 seed, lower block by region (frame rows 844-1056: map foot, distance notes, Areas header) 0.75%; below it the app keeps 8 preview chips where the frame draws 6 (behaviour, bd25d24).
+2097:29184	android	fail-heatmap	Lower block by region (app y318.7) 2.45%: 'Measured in a straight line…' wraps 'is' one word early (Android text width); first screen is 2097:29301.
+2097:29301	ios	fail-heatmap	1.04%, but the distance steppers are 50 (core/stepper.tsx, ENG-435: default 50, compact 32) against the frame's 44/r22, so the map below sits 6pt lower; the iOS 26 AppSwitch draws 63x28 against the frame's 51x31 (plan §0.7, lib/switch.ts, not fixed).
+2097:29301	android	fail-heatmap	1.53%; steppers 50 vs 44 as iOS (ENG-435), Material switch.
+2097:29393	ios	fail-heatmap	0.70%; the iOS 26 AppSwitch draws 63x28 against the frame's 51x31 (plan §0.7, lib/switch.ts, not fixed), so the 'Off. Customers see Self pickup…' line wraps one word early.
+2097:29393	android	pass	0.90%.
+2097:29434	ios	fail-heatmap	7.50%: behaviour kept, Save changes stays disabled while nothing is unsaved where the frame draws it enabled; steppers 50 vs 44 (ENG-435) move the address card 6pt; iOS 26 switch.
+2097:29434	android	fail-heatmap	7.93%: as iOS (disabled Save is behaviour, steppers 50 vs 44 ENG-435).
+2097:29504	ios	fail-heatmap	4.44%: the app keeps 8 preview chips (behaviour, bd25d24) where the frame draws 6, and the frame is scrolled past the real end; the Every-area-is-off Notice by region diffs/ios/2097-29504.notice 2.18%: its link sits 4pt high (booking/parts Notice wraps children in Text, ENG-429).
+2097:29504	android	fail-heatmap	4.46%: as iOS (8 preview chips by behaviour, frame over-scrolled, Notice link 4pt high from ENG-429's Notice).
+2097:29629	ios	fail-heatmap	0.58% with the sheet bottom-aligned (split B=225, frame strip 21); the Discard sheet matches; behind the scrim the steppers are 50 vs 44 (ENG-435) and the iOS 26 switch is 63x28.
+2097:29629	android	fail-heatmap	1.04% with the sheet bottom-aligned (split B=225, ref bottom 21); steppers 50 vs 44 behind the scrim (ENG-435).
+2097:29740	ios	fail-heatmap	0.61% after rows went to 56 with the hairline inside; Khar West reads '2 km' where the frame has '2.0 km' (kmText in lib/shop.ts, ENG-433).
+2097:29740	android	fail-heatmap	0.78%; '2 km' vs '2.0 km' (kmText, ENG-433).
+2097:30015	ios	fail-heatmap	0.39%; only the iOS 26 AppSwitch draws 63x28 against the frame's 51x31 (plan §0.7, lib/switch.ts, not fixed).
+2097:30015	android	pass	1.06%; Material switch shape.
+2097:30055	ios	fail-heatmap	0.39%; only the iOS 26 AppSwitch draws 63x28 against the frame's 51x31 (plan §0.7, lib/switch.ts, not fixed).
+2097:30055	android	pass	0.54%.
+2097:30090	ios	fail-heatmap	0.42% typed-state seed, Save GST not tapped; only the iOS 26 AppSwitch draws 63x28 against the frame's 51x31 (plan §0.7, lib/switch.ts, not fixed).
+2097:30090	android	pass	1.52%; error line under 1pt off from Android text metrics.
+2097:30195	ios	fail-heatmap	0.35%; the kit BottomBar draws the Primary label 16/24 where this frame overrides it to 14/20 (ENG-426 kit, for ENG-440); Save shop address not tapped.
+2097:30195	android	fail-heatmap	0.55%; kit Primary label 16/24 vs the frame's 14/20 (ENG-426).
+2097:30421	ios	pass	0.46% form seed (fake frame values, caret hidden), Verify account not tapped; run singly.
+2097:30421	android	pass	1.35%, Verify account not tapped.
+2097:30326	ios	pass	0.19%; can_take_bookings false so no ring card; ENG-446 changed no bank-account state (KYC validity and Re-verify live on Profile and the KYC screens).
+2097:30326	android	pass	0.40%.
+2089:15349	ios	n/a	Retired by ENG-463 (simplified sign-in): this screen or state no longer exists. Its successors are in Figma section 02b (2179:31784).
+2089:15349	android	n/a	Retired by ENG-463 (simplified sign-in): this screen or state no longer exists. Its successors are in Figma section 02b (2179:31784).
+2089:15444	ios	n/a	Retired by ENG-463 (simplified sign-in): this screen or state no longer exists. Its successors are in Figma section 02b (2179:31784).
+2089:15444	android	n/a	Retired by ENG-463 (simplified sign-in): this screen or state no longer exists. Its successors are in Figma section 02b (2179:31784).
+2089:15529	ios	n/a	Retired by ENG-463 (simplified sign-in): this screen or state no longer exists. Its successors are in Figma section 02b (2179:31784).
+2089:15529	android	n/a	Retired by ENG-463 (simplified sign-in): this screen or state no longer exists. Its successors are in Figma section 02b (2179:31784).
+2089:21637	ios	n/a	Retired by ENG-463 (simplified sign-in): this screen or state no longer exists. Its successors are in Figma section 02b (2179:31784).
+2089:21637	android	n/a	Retired by ENG-463 (simplified sign-in): this screen or state no longer exists. Its successors are in Figma section 02b (2179:31784).
+2089:21681	ios	n/a	Retired by ENG-463 (simplified sign-in): this screen or state no longer exists. Its successors are in Figma section 02b (2179:31784).
+2089:21681	android	n/a	Retired by ENG-463 (simplified sign-in): this screen or state no longer exists. Its successors are in Figma section 02b (2179:31784).
+2089:21726	ios	n/a	Retired by ENG-463 (simplified sign-in): this screen or state no longer exists. Its successors are in Figma section 02b (2179:31784).
+2089:21726	android	n/a	Retired by ENG-463 (simplified sign-in): this screen or state no longer exists. Its successors are in Figma section 02b (2179:31784).
+2089:21763	ios	n/a	Retired by ENG-463 (simplified sign-in): this screen or state no longer exists. Its successors are in Figma section 02b (2179:31784).
+2089:21763	android	n/a	Retired by ENG-463 (simplified sign-in): this screen or state no longer exists. Its successors are in Figma section 02b (2179:31784).
+2089:21800	ios	n/a	Retired by ENG-463 (simplified sign-in): this screen or state no longer exists. Its successors are in Figma section 02b (2179:31784).
+2089:21800	android	n/a	Retired by ENG-463 (simplified sign-in): this screen or state no longer exists. Its successors are in Figma section 02b (2179:31784).
+2089:21853	ios	n/a	Retired by ENG-463 (simplified sign-in): this screen or state no longer exists. Its successors are in Figma section 02b (2179:31784).
+2089:21853	android	n/a	Retired by ENG-463 (simplified sign-in): this screen or state no longer exists. Its successors are in Figma section 02b (2179:31784).
+2089:21903	ios	n/a	Retired by ENG-463 (simplified sign-in): this screen or state no longer exists. Its successors are in Figma section 02b (2179:31784).
+2089:21903	android	n/a	Retired by ENG-463 (simplified sign-in): this screen or state no longer exists. Its successors are in Figma section 02b (2179:31784).
+2089:21957	ios	n/a	Retired by ENG-463 (simplified sign-in): this screen or state no longer exists. Its successors are in Figma section 02b (2179:31784).
+2089:21957	android	n/a	Retired by ENG-463 (simplified sign-in): this screen or state no longer exists. Its successors are in Figma section 02b (2179:31784).
+2089:25271	ios	n/a	Retired by ENG-463 (simplified sign-in): this screen or state no longer exists. Its successors are in Figma section 02b (2179:31784).
+2089:25271	android	n/a	Retired by ENG-463 (simplified sign-in): this screen or state no longer exists. Its successors are in Figma section 02b (2179:31784).
+2089:25343	ios	n/a	Retired by ENG-463 (simplified sign-in): this screen or state no longer exists. Its successors are in Figma section 02b (2179:31784).
+2089:25343	android	n/a	Retired by ENG-463 (simplified sign-in): this screen or state no longer exists. Its successors are in Figma section 02b (2179:31784).
+2089:25419	ios	n/a	Retired by ENG-463 (simplified sign-in): this screen or state no longer exists. Its successors are in Figma section 02b (2179:31784).
+2089:25419	android	n/a	Retired by ENG-463 (simplified sign-in): this screen or state no longer exists. Its successors are in Figma section 02b (2179:31784).
+2089:25483	ios	n/a	Retired by ENG-463 (simplified sign-in): this screen or state no longer exists. Its successors are in Figma section 02b (2179:31784).
+2089:25483	android	n/a	Retired by ENG-463 (simplified sign-in): this screen or state no longer exists. Its successors are in Figma section 02b (2179:31784).
+2089:25541	ios	n/a	Retired by ENG-463 (simplified sign-in): this screen or state no longer exists. Its successors are in Figma section 02b (2179:31784).
+2089:25541	android	n/a	Retired by ENG-463 (simplified sign-in): this screen or state no longer exists. Its successors are in Figma section 02b (2179:31784).
+2089:25599	ios	n/a	Retired by ENG-463 (simplified sign-in): this screen or state no longer exists. Its successors are in Figma section 02b (2179:31784).
+2089:25599	android	n/a	Retired by ENG-463 (simplified sign-in): this screen or state no longer exists. Its successors are in Figma section 02b (2179:31784).
+2089:25642	ios	n/a	Retired by ENG-463 (simplified sign-in): this screen or state no longer exists. Its successors are in Figma section 02b (2179:31784).
+2089:25642	android	n/a	Retired by ENG-463 (simplified sign-in): this screen or state no longer exists. Its successors are in Figma section 02b (2179:31784).
+2089:28033	ios	n/a	Retired by ENG-463 (simplified sign-in): this screen or state no longer exists. Its successors are in Figma section 02b (2179:31784).
+2089:28033	android	n/a	Retired by ENG-463 (simplified sign-in): this screen or state no longer exists. Its successors are in Figma section 02b (2179:31784).
+2089:28076	ios	n/a	Retired by ENG-463 (simplified sign-in): this screen or state no longer exists. Its successors are in Figma section 02b (2179:31784).
+2089:28076	android	n/a	Retired by ENG-463 (simplified sign-in): this screen or state no longer exists. Its successors are in Figma section 02b (2179:31784).
+2089:28104	ios	n/a	Retired by ENG-463 (simplified sign-in): this screen or state no longer exists. Its successors are in Figma section 02b (2179:31784).
+2089:28104	android	n/a	Retired by ENG-463 (simplified sign-in): this screen or state no longer exists. Its successors are in Figma section 02b (2179:31784).
+2089:28140	ios	n/a	Retired by ENG-463 (simplified sign-in): this screen or state no longer exists. Its successors are in Figma section 02b (2179:31784).
+2089:28140	android	n/a	Retired by ENG-463 (simplified sign-in): this screen or state no longer exists. Its successors are in Figma section 02b (2179:31784).
+2179:31785	ios	pending	ENG-463: 3x reference exported. iOS is checked by hand on Yash's iPhone (2026-11-29: no simulator for this story).
+2179:31785	android	pending	ENG-463: Realme (360dp) matches the layout by eye; a 360dp screen scales about 8% against the 390pt frame, so the % diff needs the 390dp AVD.
+2179:31895	ios	pending	ENG-463: 3x reference exported. iOS is checked by hand on Yash's iPhone (2026-11-29: no simulator for this story).
+2179:31895	android	pending	ENG-463: Realme (360dp) matches the layout by eye; a 360dp screen scales about 8% against the 390pt frame, so the % diff needs the 390dp AVD.
+2179:31931	ios	pending	ENG-463: 3x reference exported. iOS is checked by hand on Yash's iPhone (2026-11-29: no simulator for this story).
+2179:31931	android	pending	ENG-463: Realme (360dp) matches the layout by eye; a 360dp screen scales about 8% against the 390pt frame, so the % diff needs the 390dp AVD.
+2179:31979	ios	pending	ENG-463: 3x reference exported. iOS is checked by hand on Yash's iPhone (2026-11-29: no simulator for this story).
+2179:31979	android	pending	ENG-463: Realme (360dp) matches the layout by eye; a 360dp screen scales about 8% against the 390pt frame, so the % diff needs the 390dp AVD.
+2089:15649	ios	pending	ENG-463 added "Continue with mobile number"; 3x reference re-exported. Needs a signed-out device to diff.
+2089:15649	android	pending	ENG-463 added "Continue with mobile number"; 3x reference re-exported. Needs a signed-out device to diff.
+2089:15719	ios	pending	ENG-463 added "Continue with mobile number"; 3x reference re-exported. Needs a signed-out device to diff.
+2089:15719	android	pending	ENG-463 added "Continue with mobile number"; 3x reference re-exported. Needs a signed-out device to diff.
+2095:24982	ios	pending	ENG-463 added "Continue with mobile number"; 3x reference re-exported. Needs a signed-out device to diff.
+2095:24982	android	pending	ENG-463 added "Continue with mobile number"; 3x reference re-exported. Needs a signed-out device to diff.
+2095:25130	ios	pending	ENG-463 added "Continue with mobile number"; 3x reference re-exported. Needs a signed-out device to diff.
+2095:25130	android	pending	ENG-463 added "Continue with mobile number"; 3x reference re-exported. Needs a signed-out device to diff.
+2094:22625	ios	pending	ENG-463 added "Continue with mobile number"; 3x reference re-exported. Needs a signed-out device to diff.
+2094:22625	android	pending	ENG-463 added "Continue with mobile number"; 3x reference re-exported. Needs a signed-out device to diff.

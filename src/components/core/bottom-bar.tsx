@@ -14,12 +14,17 @@ export interface BarAction {
   disabled?: boolean;
   loading?: boolean;
   accessibilityLabel?: string;
+  /** `false` when `onPress` gives its own haptic (Button's tap buzz is on by default). */
+  haptic?: boolean;
   /**
    * The primary's 14/20 label in the default 52 box: the kit Primary at half
    * width when its label would wrap at 16/24 ("Book for the morning", 04
    * 2089:23201; "Continue with self pickup", 2089:28473).
    */
   labelSize?: "compact";
+  /** The primary drawn as the kit's neutral Secondary (outline, black label) while the body carries the main action
+   * (05 2172:31760, under Re-verify). */
+  variant?: "outline";
 }
 
 export type BottomBarLayout =
@@ -73,10 +78,13 @@ const HALF = { flexGrow: 1, flexShrink: 1, flexBasis: 0, paddingHorizontal: 0 } 
 function PrimaryButton({ action, style }: { action: BarAction; style?: StyleProp<ViewStyle> }) {
   return (
     <Button
+      variant={action.variant}
+      tone={action.variant ? "neutral" : undefined}
       onPress={action.onPress}
       disabled={action.disabled}
       loading={action.loading}
       accessibilityLabel={action.accessibilityLabel}
+      haptic={action.haptic}
       size={action.labelSize === "compact" ? "compact" : undefined}
       // `compact` is a 44 box; the kit keeps the bar's 52, and its centred label has no side padding (2089:23201's
       // 142pt "Book for the morning" at x11 in a 164 button), so it stays on one line at half width.

@@ -155,15 +155,15 @@ export function customerName(customer: Pick<Ring["customer"], "first_name" | "la
 }
 
 /**
- * "ID checked · 3 rentals completed". The ID words only where the server says a real check was run (`id_checked` true or
+ * "KYC verified · 3 rentals completed". The ID words only where the server says a real check was run (`id_checked` true or
  * false); with `null` (no real check stands behind the answer, T-41) or no value at all, the line is the rentals alone and
  * nothing says anything about an ID.
  */
 export function customerLine(customer: Pick<Ring["customer"], "rentals_completed"> & { id_checked?: boolean | null }): string {
   const n = customer.rentals_completed;
   const rentals = n === 0 ? "No rentals completed yet" : `${n} ${n === 1 ? "rental" : "rentals"} completed`;
-  if (customer.id_checked === true) return `ID checked · ${rentals}`;
-  if (customer.id_checked === false) return `ID not checked yet · ${rentals}`;
+  if (customer.id_checked === true) return `KYC verified · ${rentals}`;
+  if (customer.id_checked === false) return `KYC not verified yet · ${rentals}`;
   return rentals;
 }
 
@@ -597,7 +597,7 @@ export interface RingSummary {
   range: string;
   /** "Sat 24 – Mon 26 Oct · 3 days". */
   dates: string;
-  /** "Self pickup · Aarav M.". */
+  /** "Aarav M. · Self pickup" (2092:21395). */
   how: string;
   firstName: string;
   earn: string;
@@ -609,7 +609,7 @@ export function summaryOfRing(ring: Ring): RingSummary {
     image: ring.product.cover_image,
     range: rangeLabel(ring.first_day, ring.last_day),
     dates: ringDates(ring),
-    how: `${wayWord(ring)} · ${customerName(ring.customer)}`,
+    how: `${customerName(ring.customer)} · ${wayWord(ring)}`,
     firstName: ring.customer.first_name,
     earn: money(ring.you_earn),
   };
@@ -621,7 +621,7 @@ export function summaryOfBooking(booking: BookingShop): RingSummary {
     image: booking.product.cover_image,
     range: rangeLabel(booking.first_day, booking.last_day),
     dates: ringDates(booking),
-    how: `${wayWord(booking)} · ${customerName(booking.customer)}`,
+    how: `${customerName(booking.customer)} · ${wayWord(booking)}`,
     firstName: booking.customer.first_name,
     earn: money(booking.money.you_earn),
   };

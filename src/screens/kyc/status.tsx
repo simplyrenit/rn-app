@@ -9,13 +9,15 @@ import { useGlobalContext } from "@/context/global-context";
 import { SCREEN_GUTTER, radius, space } from "@/lib/design-tokens";
 import { track } from "@/lib/events";
 import { successFeedback } from "@/lib/haptics";
-import { hasVerificationData, kycError, kycStateCopy } from "@/lib/kyc";
+import { bookingToResume, forgetBookingToResume, type BookingToResume } from "@/lib/id-check";
+import { hasVerificationData, kycChecks, kycError, kycStateCopy, kycValidity } from "@/lib/kyc";
 import { useTheme } from "@/lib/theme";
 import { toast } from "@/lib/toast";
 import { RouteProps, useTypedNavigation } from "@/lib/types";
 import { StackActions, useFocusEffect, useIsFocused, useRoute } from "@react-navigation/native";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Alert, AppState, RefreshControl, ScrollView, View } from "react-native";
+import { CheckCircleIcon } from "react-native-heroicons/outline";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const STEPS = [
@@ -59,11 +61,15 @@ export default function KycStatusScreen() {
   // their own, which replace `source`.
   const navState = navigation.getState?.();
   const below = navState ? navState.routes[navState.index - 1]?.name : undefined;
-  const fromBooking = route.params?.source === "booking" || below === "ReviewAndBook";
-  // From a price screen the intro is pushed: `navigate` would jump back to an older intro under the price screen
-  // and drop it, with its product and dates.
+  // ENG-449: a listing whose publish was locked on the ID check is returned to the same way.
+  const from =
+    route.params?.source ?? (below === "ReviewAndBook" ? "booking" : below === "ListPreview" ? "listing" : undefined);
+  const fromBooking = from !== undefined;
+  const backLabel = from === "listing" ? "Back to your listing" : "Back to your booking";
+  // From a price screen or a listing the intro is pushed: `navigate` would jump back to an older intro under that
+  // screen and drop it, with its product and dates.
   const openIntro = (extra: { supersede?: true } = {}) => {
-    const params = { source: fromBooking ? ("booking" as const) : ("profile" as const), ...extra };
+    const params = { source: from ?? ("profile" as const), ...extra };
     if (fromBooking) navigation.dispatch(StackActions.push("KycIntro", params));
     else navigation.navigate("KycIntro", params);
   };
@@ -86,6 +92,18 @@ export default function KycStatusScreen() {
   useKycBadgeSync(data);
 
   const status = data?.kyc_status;
+  // ENG-447: opened by the approval push, not from a price screen: the one the customer left, if the app kept it.
+  const [resumeTo, setResumeTo] = useState<BookingToResume | null>(null);
+  const username = userDetails?.username;
+  useEffect(() => {
+    // A price screen still in the stack is the way back already (its own "Back to your booking").
+    if (fromBooking || status !== "verified" || navState?.routes.some((r) => r.name === "ReviewAndBook")) return;
+    let live = true;
+    void bookingToResume(username).then((params) => live && setResumeTo(params));
+    return () => {
+      live = false;
+    };
+  }, [fromBooking, status, username]);
   const reason = data?.reason_code ?? null;
   const latestStatus = useRef(status);
   latestStatus.current = status;
@@ -213,7 +231,7 @@ export default function KycStatusScreen() {
     Alert.alert(
       "Remove your verification data?",
       person
-        ? "We'll delete the details we hold for your ID check, including your Aadhaar record. Items that need an ID check can't be booked until you check again."
+        ? "We'll delete the details we hold for your ID check, including your Aadhaar record. You can't book until you check again."
         : // A badge the re-check already took off (ENG-348) is not "removed" again.
           `We'll delete the details we hold for your verification, including your Aadhaar record.${
             hadBadge ? " Your Verified business badge will be removed." : ""
@@ -250,7 +268,7 @@ export default function KycStatusScreen() {
     <SubpageHeader
       title={person ? "ID check" : "Business verification"}
       onBack={fromBooking ? toBooking : toProfile}
-      backLabel={fromBooking ? "Back to your booking" : "Back to Profile"}
+      backLabel={fromBooking ? backLabel : "Back to Profile"}
     />
   );
 
@@ -287,7 +305,9 @@ export default function KycStatusScreen() {
     );
   }
 
-  const copy = kycStateCopy(data.kyc_status, reason, person);
+  const copy = kycStateCopy(data.kyc_status, reason, person, data.valid_months);
+  // ENG-446: the check in force, what it covered, and Re-verify from 30 days before expiry.
+  const validity = kycValidity(data);
   const primary =
     copy.ctaKind === "resume"
       ? onResume
@@ -301,16 +321,39 @@ export default function KycStatusScreen() {
   // 1: automated checks, 2: a person reviews, 3: the result.
   const step = data.kyc_status === "pending" ? 0 : data.kyc_status === "in_review" ? 1 : null;
 
-  // The bar per state (b2-07 is open, so each state is drawn as its frame draws it). One primary at most: back to the
-  // booking once the check has passed from a booking, else the state's own button. With a primary, the kit CTA+Text bar
-  // carries "Questions?" and Remove is a body link (31007, 31055); without one, a link bar carries both (30955).
+  // The bar per state (b2-07 is open, so each state is drawn as its frame draws it). One bar primary at most: back to
+  // the booking or listing once the check has passed from one (32098), else the price screen the approval push left
+  // (ENG-447, 32051), else the state's own button. With a primary, the kit CTA+Text bar carries "Questions?" and Remove
+  // is a body link (31007, 31055); without one, a link bar carries both (30955). While Re-verify is offered it is the
+  // body's primary and the bar's is drawn outlined (ENG-446, 2172:31760).
   const backToBooking = fromBooking && data.kyc_status === "verified";
+  const continueBooking = !fromBooking && resumeTo !== null && data.kyc_status === "verified";
+  const outline = data.can_reverify ? ("outline" as const) : undefined;
   const stateAction = primary && copy.cta ? { label: copy.cta, onPress: primary } : null;
   const barPrimary = backToBooking
-    ? { label: "Back to your booking", onPress: toBooking }
+    ? {
+        label: backLabel,
+        onPress: () => {
+          if (from === "booking") forgetBookingToResume();
+          toBooking();
+        },
+        variant: outline,
+      }
+    : continueBooking
+    ? {
+        label: "Continue your booking",
+        // `navigate` returns to that price screen if it is still in the stack, or opens it again with its dates.
+        onPress: () => {
+          forgetBookingToResume();
+          if (resumeTo) navigation.navigate("ReviewAndBook", resumeTo);
+        },
+        variant: outline,
+      }
     : stateAction
-    ? { ...stateAction, loading: copy.ctaKind === "resume" && resuming, disabled: resuming }
+    ? { ...stateAction, loading: copy.ctaKind === "resume" && resuming, disabled: resuming, variant: outline }
     : null;
+  // The state's own button when the bar's primary is a way back (a business verified from a booking).
+  const bodyStateAction = (backToBooking || continueBooking) && stateAction;
   const supportLink = copy.ctaKind !== "support" ? { label: "Questions? Contact support", onPress: support } : null;
   const removeLink = hasVerificationData(data) ? (
     <TextButton
@@ -362,6 +405,43 @@ export default function KycStatusScreen() {
           ) : null}
         </View>
 
+        {validity ? (
+          // 2172:31760: 14/20 rows 4 apart; each check a 16 check-circle 6 from its word.
+          <View style={{ gap: 4 }}>
+            {validity.verifiedOn ? <Text fontSize="text-sm">Verified on {validity.verifiedOn}</Text> : null}
+            <Text fontSize="text-sm">Valid until {validity.validUntil}</Text>
+            {kycChecks(data, person).map((check) => (
+              <View
+                key={check}
+                style={{ flexDirection: "row", alignItems: "center", gap: 6 }}
+                accessible
+                accessibilityLabel={`${check} checked`}
+              >
+                <CheckCircleIcon size={16} color={color.textBody} />
+                <Text tone="body" fontSize="text-sm" style={{ flex: 1 }}>
+                  {check}
+                </Text>
+              </View>
+            ))}
+            {validity.soon ? (
+              <Text tone="warning" fontSize="text-sm">
+                Expires in {validity.daysLeft} {validity.daysLeft === 1 ? "day" : "days"}.
+                {data.can_reverify ? " Re-verify now; your current check stays valid until the new one is decided." : ""}
+              </Text>
+            ) : null}
+          </View>
+        ) : null}
+
+        {data.can_reverify ? (
+          <Button
+            onPress={() =>
+              fromBooking ? openIntro() : navigation.navigate("KycIntro", { source: "reverify" })
+            }
+          >
+            Re-verify
+          </Button>
+        ) : null}
+
         {step !== null ? (
           <View style={{ paddingTop: 8, gap: 8 }}>
             <SectionHeader title="What happens next" gutter={false} flush />
@@ -379,13 +459,12 @@ export default function KycStatusScreen() {
           </View>
         ) : null}
 
-        {/* The state's own button stays in the body when the bar's primary is "Back to your booking" (a business
-            verified from a booking), and Start over always does (action_required; no frame). */}
-        {(backToBooking && stateAction) || copy.secondary === "start_over" ? (
+        {/* Start over always stays in the body (action_required; no frame). */}
+        {bodyStateAction || copy.secondary === "start_over" ? (
           <View style={{ gap: 8 }}>
-            {backToBooking && stateAction ? (
-              <Button variant="outline" onPress={stateAction.onPress} disabled={resuming}>
-                {stateAction.label}
+            {bodyStateAction ? (
+              <Button variant="outline" onPress={bodyStateAction.onPress} disabled={resuming}>
+                {bodyStateAction.label}
               </Button>
             ) : null}
             {copy.secondary === "start_over" ? (

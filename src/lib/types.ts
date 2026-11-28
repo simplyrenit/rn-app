@@ -10,6 +10,7 @@ import type { Moment, Side } from "@/lib/capture";
 import type { Plan } from "@/lib/plans";
 import type { ListingDelivery } from "@/lib/delivery";
 import type { ReportKind } from "@/lib/day-of";
+import type { ListingItems } from "@/lib/included-items";
 import type { PendingEdit } from "@/lib/listing-edit";
 import type { FlagReason, ListingStatus } from "@/lib/listing-status";
 import type { Ring } from "@/lib/shop-ring";
@@ -205,15 +206,15 @@ export type RootStackParamList = {
   Home: undefined;
 
   Settings: undefined;
-  ConfirmPassword: { enteredPassword: string };
   UserDetail: { id: string };
   ChatDetails: { id: string };
   Verify: {
     email?: string;
     phone?: string;
-    verificationType: "otp" | "password" | "phone";
+    verificationType: "otp" | "phone";
   };
-  Phone: undefined;
+  /** The name step (02b): `username` and a provider's name when Google or Apple signed in without one. */
+  YourName: { username?: string; firstName?: string; lastName?: string } | undefined;
   ProductDetail: {
     id: string;
     isFavorite?: boolean;
@@ -260,14 +261,12 @@ export type RootStackParamList = {
       last_name: string;
     };
   };
-  Welcome: undefined;
+  /** The sign-in screen; `focusPhone` when the tab panel's "Continue with mobile number" opened it. */
+  Welcome: { focusPhone?: boolean } | undefined;
   MainTabs: {
     screen?: "Home" | "Saved" | "Post" | "Rentals" | "Chat" | "Profile";
   } | undefined;
   Email: undefined;
-  About: undefined;
-  Password: undefined;
-  Location: undefined;
   Privacy: undefined;
   Terms: undefined;
   Search:
@@ -315,15 +314,19 @@ export type RootStackParamList = {
   UnavailabilitySubCat: { category: string; subcategories?: Subcategory[] };
   EditProductAvailability: { dates_blocked: BlockedDates[]; name: string };
   /** `categoryId`: the sub-category the listing has now, so choosing it again can say nothing was changed. */
-  EditCategory: { name: string; categoryId?: number | null; pending?: PendingEdit | null };
+  EditCategory: { name: string; categoryId?: number | null; pending?: PendingEdit | null; liveItems?: ListingItems | null };
   EditSubCategories: {
     category: string;
     subcategories?: Subcategory[];
     name: string;
     categoryId?: number | null;
     pending?: PendingEdit | null;
+    /** ENG-454: the listing's own lists as they are live, sent back when a waiting move is undone. */
+    liveItems?: ListingItems | null;
   };
   EditAboutProduct: { data: BackendProduct };
+  /** ENG-454: what comes with the listing; the listing as the server has it (the screen lays a waiting change over it). */
+  EditIncludedItems: { data: BackendProduct };
   EditProductImages: { images: string[]; name: string, coverImage: string; };
   EditCoverImage: { images: string[]; name: string, coverImage: string, };
   OwnersReviewScreen: {
@@ -361,9 +364,11 @@ export type RootStackParamList = {
   ListSubmitted: { productName: string; coverUrl?: string | null; status?: string | null; reasons?: FlagReason[]; waitsText?: string | null };
   // Merchant verification (ENG-12). Params are flags only: a PAN or GSTIN never goes in one.
   // `source: "booking"`: the customer's ID check, opened from the price screen (ENG-351); the way out is back to it.
-  KycIntro: { source?: "profile" | "post_listing" | "push" | "booking"; supersede?: boolean } | undefined;
-  KycDetails: { supersede?: boolean; source?: "booking" } | undefined;
-  KycStatus: { justReturned?: boolean; source?: "booking" } | undefined;
+  // `source: "reverify"`: renewing a check about to expire (ENG-446).
+  /** `booking` and `listing` (ENG-449, a publish locked on the ID check): the check is pushed over that screen and returns to it. */
+  KycIntro: { source?: "profile" | "post_listing" | "push" | "booking" | "listing" | "reverify"; supersede?: boolean } | undefined;
+  KycDetails: { supersede?: boolean; source?: "booking" | "listing" } | undefined;
+  KycStatus: { justReturned?: boolean; source?: "booking" | "listing" } | undefined;
   OwnersProducts: { products: BackendProduct[]; name: string; shopUrl?: string | null };
   /** The owner's bank account: add, verify, change (ENG-135). */
   BankAccount: undefined;
@@ -602,6 +607,8 @@ export interface PublicOwner {
   business_verified?: boolean;
   /** When the business was verified (ENG-73), RFC 3339; null when it is not. */
   business_verified_at?: string | null;
+  /** ENG-449: "Verified owner", an individual with a valid ID check. Absent on an older API. */
+  owner_verified?: boolean;
   /** ENG-73: so an owner with no listings still shows the business name. */
   business_name?: string | null;
   account_type?: string;
@@ -759,6 +766,12 @@ export interface BackendProduct {
   quantity?: number;
   worth?: string | null;
   shop_code?: string;
+  /**
+   * ENG-454 (API ENG-451), owner endpoint: what comes with the listing, and the items used up during the rental. An empty
+   * or absent `included_items` follows the sub-category's list.
+   */
+  included_items?: string[];
+  handover_only_items?: string[];
   not_delivered?: boolean;
   rate_unit?: "day";
   /**
@@ -851,6 +864,8 @@ export interface BackendProduct {
     number_of_products?: number;
     /** The "Verified business" badge (D-26). Search results carry only this and `username`. */
     business_verified?: boolean;
+    /** ENG-449: "Verified owner", an individual with a valid ID check (not on search results). */
+    owner_verified?: boolean;
   };
 }
 
@@ -893,7 +908,9 @@ export type KycReasonCode =
   | "other"
   // set by the system, and kept when the status falls back to `none`
   // (`gstin_inactive` too, when the monthly GSTIN re-check removes the badge: ENG-348)
-  | "case_expired";
+  | "case_expired"
+  // ENG-446: the check was valid for its period and has run out; shown with `none`
+  | "kyc_expired";
 
 export type KycNextAction =
   // only `start/` and `resume/` answer with a link; it is never stored
@@ -916,6 +933,15 @@ export interface KycStatusResponse {
   stale?: boolean;
   /** ENG-348: absent on an older API. */
   business_registration_kind?: BusinessRegistrationKind | null;
+  /** ENG-446, absent on an older API: the dates of the check in force (null when none is). */
+  verified_at?: string | null;
+  valid_until?: string | null;
+  /** When an expired check ran out (`reason_code` is `kyc_expired`). */
+  expired_at?: string | null;
+  /** How long a new check lasts, for the copy. */
+  valid_months?: number;
+  /** Within 30 days of expiry, with no re-verification open: offer Re-verify. */
+  can_reverify?: boolean;
 }
 
 /** Optional evidence a merchant can add when they verify (ENG-348). */

@@ -1,3 +1,4 @@
+import { useKycStatus } from "@/backend/kyc";
 import { SectionHeader, SubpageHeader, Text } from "@/components/core";
 // By path, not the barrel: the kit bar is a newer piece than the barrel mocks some tests carry.
 import { BottomBar } from "@/components/core/bottom-bar";
@@ -37,20 +38,23 @@ const STEPS = ["Enter your details", "Confirm with DigiLocker", "Our team review
 // A person's ID check (ENG-351): their own PAN and Aadhaar, nothing about a business.
 const PERSON = {
   header: "Check your ID",
-  title: "Check your ID once",
-  body: "Renit checks your ID before you rent some higher-value items. It's done once, and then covers every booking.",
+  title: "Check your ID",
+  // ENG-446: a check lasts KYC_VALID_MONTHS (12); `valid_months` from the status words it when known.
+  body: (months: number) =>
+    `Renit checks your ID before you book. A check stays valid for ${months} months.`,
   needs: [
     { Icon: IdentificationIcon, text: "Your own PAN" },
     { Icon: DevicePhoneMobileIcon, text: "Your Aadhaar linked to DigiLocker. You'll confirm with an OTP." },
   ],
-  optional: "You only need this to rent items that ask for it. Everything else can be booked without it.",
+  optional: "It takes a few minutes, and you only do it once a year.",
   consent:
     "I've read this and agree to Renit and Cashfree Payments India Private Limited using my details to check my ID.",
 };
 const BUSINESS = {
   header: "Verify your business",
   title: "Get a Verified business badge",
-  body: "Renters see the badge on your profile and your listings, and can filter search to verified businesses.",
+  body: (months: number) =>
+    `Renters see the badge on your profile and your listings, and can filter search to verified businesses. It stays valid for ${months} months.`,
   needs: NEEDS,
   optional: "Verification is optional. You can keep listing without it. It will be needed for payouts when they launch.",
   consent: CONSENT_LABEL,
@@ -77,6 +81,7 @@ export default function KycIntroScreen() {
   const { userDetails } = useGlobalContext();
   const person = userDetails?.account_type !== "merchant";
   const words = person ? PERSON : BUSINESS;
+  const months = useKycStatus().data?.valid_months ?? 12;
   const version = person ? KYC_INDIVIDUAL_CONSENT_VERSION : KYC_CONSENT_VERSION;
 
   useEffect(() => {
@@ -87,9 +92,10 @@ export default function KycIntroScreen() {
 
   const next = () => {
     track("kyc_consent_accepted", { version });
-    const params = { ...(supersede ? { supersede: true as const } : {}), ...(source === "booking" ? { source } : {}) };
-    // From a price screen, pushed: `navigate` would jump back to an older form under it and drop the price screen.
-    if (source === "booking") navigation.dispatch(StackActions.push("KycDetails", params));
+    const stacked = source === "booking" || source === "listing";
+    const params = { ...(supersede ? { supersede: true as const } : {}), ...(stacked ? { source } : {}) };
+    // From a price screen or a listing, pushed: `navigate` would jump back to an older form under it and drop that screen.
+    if (stacked) navigation.dispatch(StackActions.push("KycDetails", params));
     else navigation.navigate("KycDetails", params);
   };
 
@@ -112,7 +118,7 @@ export default function KycIntroScreen() {
             {words.title}
           </Text>
           <Text tone="body" fontSize="text-sm">
-            {words.body}
+            {words.body(months)}
           </Text>
         </View>
 
