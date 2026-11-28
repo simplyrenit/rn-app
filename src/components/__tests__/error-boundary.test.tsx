@@ -5,14 +5,16 @@ import { Pressable, Text } from "react-native";
 // @ts-ignore
 import TestRenderer, { act } from "react-test-renderer";
 
-jest.mock("@/lib/theme", () => ({ useTheme: () => ({ color: { canvas: "#fff", danger: "#c00" } }) }));
+jest.mock("@/lib/theme", () => ({
+  useTheme: () => ({ color: { canvas: "#fff", danger: "#B42318", dangerStrong: "#D92D20" } }),
+}));
 jest.mock("react-native-heroicons/outline", () => ({ ExclamationTriangleIcon: () => null }));
 // The app's EmptyState draws the sentence and its button; here it is the same two things, plainly.
 jest.mock("@/components/core/empty-state", () => {
   const { Pressable: P, Text: T, View: V } = require("react-native");
   return {
     EmptyState: ({ title, body, actionLabel, onAction }: any) => (
-      <V>
+      <V testID="empty-state">
         <T>{title}</T>
         <T>{body}</T>
         <P accessibilityRole="button" onPress={onAction}>
@@ -23,6 +25,10 @@ jest.mock("@/components/core/empty-state", () => {
   };
 });
 
+// eslint-disable-next-line import/first
+import { EmptyState } from "@/components/core/empty-state";
+// eslint-disable-next-line import/first
+import { ExclamationTriangleIcon } from "react-native-heroicons/outline";
 // eslint-disable-next-line import/first
 import { AppErrorBoundary } from "../error-boundary";
 
@@ -116,5 +122,25 @@ describe("the app's error boundary (T-55)", () => {
       renderer.root.findByType(Pressable).props.onPress();
     });
     expect(texts(renderer)).toContain("Something went wrong on this screen");
+  });
+
+  it("draws the crash fallback of 2097:32040: kit error Empty state, dangerStrong triangle, tonal Try again", () => {
+    let renderer: any;
+    act(() => {
+      renderer = TestRenderer.create(
+        <AppErrorBoundary>
+          <Screen />
+        </AppErrorBoundary>
+      );
+    });
+    const state = renderer.root.findByType(EmptyState);
+    expect(state.props.variant).toBe("error");
+    expect(state.props.title).toBe("Something went wrong on this screen");
+    expect(state.props.body).toBe("Nothing you did is lost. Go back to Home and try again.");
+    expect(state.props.actionLabel).toBe("Try again");
+    // The kit default action is the Secondary tonal 44 the frame draws; the fallback must not ask for a primary.
+    expect(state.props.actionTone ?? "tonal").toBe("tonal");
+    expect(state.props.icon.type).toBe(ExclamationTriangleIcon);
+    expect(state.props.icon.props.color).toBe("#D92D20");
   });
 });
