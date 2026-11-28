@@ -72,7 +72,7 @@ const STATES: [string, string, any, string, string, string | null, string, strin
   ["Timed out", "merchant", { reason_code: "case_expired" }, "Your verification timed out", "The DigiLocker step wasn't finished in time, so we closed it. Start again whenever you're ready.", "Start again", "exclamation", "warning"],
   ["Badge removed", "merchant", { reason_code: "gstin_inactive" }, "Your Verified badge was removed", "The GST records no longer show your GSTIN as active, so we've taken the badge off your shop.", "Verify again", "exclamation", "warning"],
   ["Person · none", "user", {}, "KYC not done yet", "Verify once. It stays valid for 12 months.", "Start ID check", "shield", "brand"],
-  ["Person · verified", "user", { kyc_status: "verified", business_verified: true }, "KYC verified", "You can book items that need an ID check.", null, "shield-solid", "brand"],
+  ["Person · verified", "user", { kyc_status: "verified", business_verified: true }, "KYC verified", "You can book on Renit.", null, "shield-solid", "brand"],
   ["Person · rejected", "user", { kyc_status: "rejected", reason_code: "pan_invalid" }, "We couldn't verify your ID", "We couldn't verify the PAN you entered.", "Try again", "exclamation", "warning"],
 ];
 

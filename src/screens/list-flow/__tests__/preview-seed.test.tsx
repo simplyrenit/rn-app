@@ -18,6 +18,12 @@ jest.mock("@/backend/list-flow/submit", () => ({
 jest.mock("@/backend/addresses-api", () => ({ saveOfferedAddress: jest.fn() }));
 jest.mock("@/backend/list-flow/pickup-location", () => ({ placeFor: jest.fn() }));
 jest.mock("@/backend/terms", () => ({ termsQueryKey: () => ["terms"] }));
+// ENG-449: Preview reads the KYC status for its "Verify my ID" link.
+jest.mock("@/backend/kyc", () => ({ useKycStatus: () => ({ data: undefined }) }));
+// ENG-449: Preview now imports lib/id-check, which reads AsyncStorage.
+jest.mock("@react-native-async-storage/async-storage", () =>
+  require("@react-native-async-storage/async-storage/jest/async-storage-mock")
+);
 jest.mock("react-query", () => ({ useQueryClient: () => ({ invalidateQueries: jest.fn() }) }));
 jest.mock("@/lib/haptics", () => ({ commitFeedback: jest.fn(), successFeedback: jest.fn() }));
 jest.mock("@/lib/toast", () => ({ toast: { error: jest.fn(), warning: jest.fn() } }));
