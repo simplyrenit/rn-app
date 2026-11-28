@@ -5,7 +5,7 @@ import { TouchableOpacity, View } from "react-native";
 // @ts-ignore
 import TestRenderer, { act } from "react-test-renderer";
 
-// kyc-card · states (2095:26508, 15 states): the board is checked here, one render per state, with the real copy
+// kyc-card · states (2095:26508, 17 states): the board is checked here, one render per state, with the real copy
 // (lib/kyc.ts). The card reads the clock for expiry, so it is pinned to 28 Nov 2026 midday IST.
 let mockAccountType = "merchant";
 let mockData: any = null;
@@ -115,7 +115,7 @@ describe("KycCard (2095:26508)", () => {
     mockErrorAt = 0;
   });
 
-  it("draws the board's 15 states plus ENG-447's two withdrawn states (not drawn on the board)", () => {
+  it("draws all 17 states on the board", () => {
     expect(STATES).toHaveLength(17);
   });
 
