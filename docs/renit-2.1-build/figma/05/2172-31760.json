@@ -407,14 +407,14 @@
           },
           {
            "id": "2172:31779",
-           "name": "You can now book items that need an ID c",
+           "name": "You can now book on Renit. Need to change your PAN? Use \"Remove my verification data\" below, then check again.",
            "type": "TEXT",
            "x": 0,
            "y": 36,
            "width": 342,
            "height": 60,
            "fill": "#000000",
-           "characters": "You can now book items that need an ID check. Need to change your PAN? Use \"Remove my verification data\" below, then check again.",
+           "characters": "You can now book on Renit. Need to change your PAN? Use \"Remove my verification data\" below, then check again.",
            "fontSize": 14,
            "fontName": {
             "family": "Plus Jakarta Sans",

@@ -129,14 +129,14 @@
         },
         {
          "id": "2089:30695",
-         "name": "Renit checks your ID before you rent some higher-value items. A check stays valid for 12 months.",
+         "name": "Renit checks your ID before you book. A check stays valid for 12 months.",
          "type": "TEXT",
          "x": 0,
          "y": 108,
          "width": 342,
          "height": 40,
          "fill": "#000000",
-         "characters": "Renit checks your ID before you rent some higher-value items. A check stays valid for 12 months.",
+         "characters": "Renit checks your ID before you book. A check stays valid for 12 months.",
          "fontSize": 14,
          "fontName": {
           "family": "Plus Jakarta Sans",
@@ -601,14 +601,14 @@
       },
       {
        "id": "2089:30715",
-       "name": "You only need this to rent items that as",
+       "name": "It takes a few minutes, and you only do it once a year.",
        "type": "TEXT",
        "x": 24,
        "y": 470,
        "width": 342,
        "height": 40,
        "fill": "#000000",
-       "characters": "You only need this to rent items that ask for it. Everything else can be booked without it.",
+       "characters": "It takes a few minutes, and you only do it once a year.",
        "fontSize": 14,
        "fontName": {
         "family": "Plus Jakarta Sans",
