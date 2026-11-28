@@ -382,7 +382,6 @@
 2095:25130	android	pending	ENG-463 added "Continue with mobile number"; 3x reference re-exported. Needs a signed-out device to diff.
 2094:22625	ios	pending	ENG-463 added "Continue with mobile number"; 3x reference re-exported. Needs a signed-out device to diff.
 2094:22625	android	pending	ENG-463 added "Continue with mobile number"; 3x reference re-exported. Needs a signed-out device to diff.
-2095:25822	ios	fail	Stale: drawn before ENG-459's KYC heading, so everything under Merchant status sits lower; superseded by 2171:31941 (pass 0.63%).
 2168:31080	ios	fail	Fails outside ENG-459's section: the multiline Usage tips (76 high; every Review frame incl. ENG-435's 2083:14692 draws 48) shifts all below by 21pt (ENG-435's field, behaviour kept), and the 1186-high frame has no bar in its first screen; the What comes with it section alone diffs 0.43% at the 21pt shift.
 2168:31313	ios	fail	Fails outside ENG-459's section: the multiline Usage tips (76 high; every Review frame incl. ENG-435's 2083:14692 draws 48) shifts all below by 21pt, and the Worth input shows the raw ₹160000 where the frame formats ₹1,60,000 (ENG-435's fields, behaviour kept); the What comes with it error row alone diffs 0.91% at the 21pt shift.
 2171:31861	ios	pass	First screen 1.39%: the 1173px-wide scroll PNG is scaled to 1170, so rows drift about 1pt (as 2097:30662); 2171:31778 shows the same first screen at 0.55%.
@@ -412,3 +411,5 @@
 2097:32832	android	fail-heatmap	Hand diff aligned on the card (--app-top 141 px --app-bottom 0) 7.28%: as iOS (clock + kit DateRangePicker vs this frame's picker).
 2097:33083	ios	pass	F 0.91%.
 2097:33083	android	pass	F 1.65%.
+2095:25822	ios	n/a	superseded by 2171:31941 (KYC heading, ENG-459)
+2095:25822	android	n/a	superseded by 2171:31941 (KYC heading, ENG-459)
