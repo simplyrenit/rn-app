@@ -92,7 +92,12 @@ export default function KycDrivingLicenceScreen() {
       case "identity_required":
         // The licence is checked against the ID check's name: that comes first, over the same screen underneath.
         toast.info("Check your ID first", { message: "Your driving licence is checked against it." });
-        navigation.dispatch(StackActions.replace("KycIntro", { source: fromBooking ? "booking" : "profile" }));
+        // Where the ID check stands: one in review or waiting opens its status, not a new form.
+        navigation.dispatch(
+          !status || status.kyc_status === "none"
+            ? StackActions.replace("KycIntro", { source: fromBooking ? "booking" : status?.reason_code === "kyc_expired" ? "reverify" : "profile" })
+            : StackActions.replace("KycStatus", fromBooking ? { source: "booking" } : undefined)
+        );
         return;
       case "already_verified":
         toast.info("Your driving licence is already verified");
@@ -116,7 +121,11 @@ export default function KycDrivingLicenceScreen() {
         setBanner("We couldn't reach our verification partner. Nothing was saved. Try again in a few minutes.");
         return;
       case "rate_limited":
+      case "retry_limit":
         toast.info("Too many attempts", { message: "Please wait a while, then try again." });
+        return;
+      case "erasure_pending":
+        setBanner("Your earlier verification data is still being removed. Try again in a few minutes.");
         return;
       default:
         if (http === 0) {
@@ -173,7 +182,8 @@ export default function KycDrivingLicenceScreen() {
             hint="As printed on your licence"
             required
             value={dl}
-            maxLength={16}
+            // Room for a pasted number with its separators; cleanDl strips them and caps the length.
+            maxLength={24}
             error={dlError}
             {...DL_INPUT}
             onChangeText={(text) => {

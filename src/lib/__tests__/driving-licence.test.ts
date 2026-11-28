@@ -28,7 +28,7 @@ describe("the DL number", () => {
   it("keeps it as the API takes it: upper case, without the spaces, hyphens and slashes licences print", () => {
     expect(cleanDl("zz99 2020-0000000")).toBe(DL);
     expect(cleanDl("zz-99/2020 0000000")).toBe(DL);
-    expect(cleanDl("ZZ99202000000001234")).toHaveLength(16);
+    expect(cleanDl("ZZ99202000000001234567")).toHaveLength(18); // the longest rn-kyc takes
   });
 
   it("takes the plausible shapes and refuses an obvious typo", () => {
@@ -36,7 +36,8 @@ describe("the DL number", () => {
     expect(DL_PATTERN.test("ZZ990000000000")).toBe(true); // 14: an older card
     expect(DL_PATTERN.test("ZZ99")).toBe(false);
     expect(DL_PATTERN.test("9Z9920200000000")).toBe(false); // the state's letters first
-    expect(DL_PATTERN.test("ZZA920200000000")).toBe(false); // then the RTO's digits
+    expect(DL_PATTERN.test("ZZA9ZZZZ")).toBe(false); // the serial is digits
+    expect(DL_PATTERN.test("ZZA920200000000")).toBe(true); // an RTO code with a letter, as rn-kyc allows
     expect(DL_PATTERN.test("")).toBe(false);
   });
 });
@@ -139,7 +140,7 @@ describe("the price screen's card", () => {
     });
     expect(dlCardCopy(dl({ classes: ["MCWOG"] }), ["LMV"], false, NOW)).toEqual({
       title: "Your driving licence doesn't cover this vehicle",
-      body: "Your verified licence (MCWOG) isn't for this kind of vehicle.",
+      body: "Your verified licence isn't for this kind of vehicle.",
       action: null,
     });
   });

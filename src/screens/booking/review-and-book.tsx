@@ -135,7 +135,7 @@ export default function ReviewAndBookScreen() {
   const extending = params.extends ?? null;
   const quoteQuery = useQuote(input);
   // The customer's own ID check (ENG-351): what the ID card says, and where its button leads.
-  const { data: kyc } = useKycStatus();
+  const { data: kyc, isFetching: kycFetching } = useKycStatus();
   // Book Now's one item on the card's quote reads its reasons as the quote's own, as for `product` (D41).
   const quote = quoteQuery.data && asCard && !card ? asOneItem(quoteQuery.data) : quoteQuery.data;
   // CT-23a: the quote on screen when Book now answered `price_changed`, to show what moved.
@@ -236,7 +236,10 @@ export default function ReviewAndBookScreen() {
   // ENG-448: a vehicle that needs a driving licence. Its card waits while the ID card asks for the ID check: the licence
   // is checked against that, so its screen would only send the customer to the ID check.
   const dlNeeded = quote.blockers.includes("driving_licence_needed") || dlRefused !== null;
-  const dlCard = dlNeeded && !idNeeded ? dlCardCopy(kyc?.driving_licence, dlRefused, quoteQuery.isFetching) : null;
+  // Still checking while either read is in flight: just after an approval the status already has the classes and the
+  // quote is read again only once it has come back.
+  const dlCard =
+    dlNeeded && !idNeeded ? dlCardCopy(kyc?.driving_licence, dlRefused, quoteQuery.isFetching || kycFetching) : null;
 
   // ---- Card mode ----
   const shop = params.item.shop_name;
@@ -648,7 +651,15 @@ export default function ReviewAndBookScreen() {
               {dlCard.body}
             </Text>
             {dlCard.action ? (
-              <Button variant="outline" onPress={() => startDlCheck(navigation)}>
+              <Button
+                variant="outline"
+                // The licence is matched against the ID check: without a valid one, that comes first.
+                onPress={() =>
+                  kyc?.kyc_status === "verified"
+                    ? startDlCheck(navigation)
+                    : startIdCheck(navigation, kyc?.kyc_status, { user: userDetails?.username, params })
+                }
+              >
                 {dlCard.action}
               </Button>
             ) : null}

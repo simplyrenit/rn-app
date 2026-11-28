@@ -10,14 +10,14 @@ import { kycDate } from "@/lib/kyc";
 import type { DrivingLicence } from "@/lib/types";
 
 /** What the DL number input keeps: upper case, and none of the spaces, hyphens or slashes licences print. */
-export const cleanDl = (text: string) => text.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 16);
+export const cleanDl = (text: string) => text.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 18);
 
 /**
- * A plausible Indian DL number once cleaned: the state's two letters, the RTO's two digits, then the rest (a year and a
- * serial on today's cards, other shapes on older ones). Loose on purpose: rn-kyc and the vendor are the authority, and
- * this only saves a round trip for an obvious typo.
+ * A plausible Indian DL number once cleaned: the state's two letters, an RTO code, then digits. The same shape rn-kyc
+ * accepts (11 to 18 characters), so no licence it would check is refused here; this only saves a round trip for an
+ * obvious typo.
  */
-export const DL_PATTERN = /^[A-Z]{2}[0-9]{2}[0-9A-Z]{9,12}$/;
+export const DL_PATTERN = /^[A-Z]{2}[0-9A-Z]{2,5}[0-9]{7,11}$/;
 export const DL_ERROR = "Enter the licence number as printed on your card, starting with the state's 2 letters.";
 export const DOB_ERROR = "Enter your date of birth as DD/MM/YYYY, as on your licence.";
 
@@ -124,7 +124,8 @@ export function dlCardCopy(
     }
     return {
       title: "Your driving licence doesn't cover this vehicle",
-      body: `Your verified licence (${held.join(", ")}) isn't for this kind of vehicle.`,
+      // No class codes here: some (3W-NT) have digits, and this card never shows one.
+      body: "Your verified licence isn't for this kind of vehicle.",
       action: null,
     };
   }
