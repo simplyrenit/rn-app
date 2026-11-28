@@ -12,6 +12,7 @@ const mockNavigate = jest.fn();
 const mockDefaultPickup = jest.fn((_saved: unknown) => Promise.resolve(null));
 const mockCreateLocationRequest = jest.fn((_cb: unknown) => "request-1");
 const mockReal: any = {};
+const mockTextField = jest.fn((_props: any) => null);
 let mockParams: any;
 
 jest.mock("@/backend/list-flow/pickup-location", () => ({
@@ -128,7 +129,7 @@ jest.mock("@/components/core", () => {
     FieldShell: Pass,
     SectionHeader: () => null,
     StepProgress: () => null,
-    TextField: () => null,
+    TextField: (props: any) => mockTextField(props),
   };
 });
 
@@ -271,5 +272,16 @@ describe("Review seed guards", () => {
     // Its changes are the seed's no-op: nothing reaches the draft.
     act(() => mockIncluded.mock.calls[0][0].onChange({ included_items: ["Body"], handover_only_items: [] }));
     expect(mockReal.dispatch).not.toHaveBeenCalled();
+  });
+
+  // Usage tips stays multiline but starts at the frames' one-line 48 and grows (2083:14692,
+  // 2168:31080, 2168:31313). Description keeps the kit's multiline box (2083:14692 draws it 98 high).
+  it("Usage tips opts into the kit's growing field; Description does not", () => {
+    render(undefined);
+    const field = (label: string) =>
+      mockTextField.mock.calls.map(([p]) => p).filter((p: any) => String(p.label).startsWith(label)).pop();
+    expect(field("Usage tips")).toMatchObject({ multiline: true, grow: true });
+    expect(field("Description")).toMatchObject({ multiline: true });
+    expect(field("Description").grow).toBeUndefined();
   });
 });

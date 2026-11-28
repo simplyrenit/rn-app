@@ -18,6 +18,13 @@ const FIELD_GAP = 8;
 /** The kit draws the focused border 1.5 wide; the resting one is 1. */
 const BORDER = 1;
 const FOCUS_BORDER = 1.5;
+// `grow` (Review's Usage tips: 2083:14692, 2168:31080, 2168:31313 draw it as a 48pt one-line box, Value 24 high at
+// y 12). A multiline input top-aligns and lays a line out at 16pt Plus Jakarta's natural 20.16 (hhea 1038 + 222 per
+// 1000), so the padding that puts that line's glyphs where the frame's centred 24 line puts them is (48 − 2 − 20.16)/2.
+const GROW_LINE = 20.16;
+const GROW_PADDING = (FIELD_HEIGHT - 2 * BORDER - GROW_LINE) / 2;
+/** Five lines, then the input scrolls. No frame draws a cap; "a sensible max" is the main thread's call. */
+const GROW_MAX_HEIGHT = FIELD_HEIGHT + 4 * GROW_LINE;
 
 export function RequiredMark() {
   const { color } = useTheme();
@@ -96,6 +103,8 @@ interface FieldSurfaceOptions {
   error?: boolean;
   disabled?: boolean;
   multiline?: boolean;
+  /** With `multiline`: start at the one-line 48 and grow with the text (see `GROW_PADDING`). */
+  grow?: boolean;
   /** Kept for back-compat; every field is now the kit box (see `FieldFrame`). */
   frame?: boolean;
 }
@@ -120,6 +129,7 @@ export function useFieldSurfaceStyle({
   error = false,
   disabled = false,
   multiline = false,
+  grow = false,
 }: FieldSurfaceOptions = {}): ViewStyle {
   const { color } = useTheme();
   // Error outranks focus — the field is still wrong while you are fixing it —
@@ -128,10 +138,14 @@ export function useFieldSurfaceStyle({
   const border = focusEdge ? FOCUS_BORDER : BORDER;
   const inset = border - BORDER;
 
+  const growing = multiline && grow;
+
   return {
-    minHeight: multiline ? 76 : FIELD_HEIGHT,
+    minHeight: multiline && !growing ? 76 : FIELD_HEIGHT,
+    // A multiline input with no fixed height already grows with its content; the cap is all `grow` adds.
+    ...(growing ? { maxHeight: GROW_MAX_HEIGHT } : null),
     paddingHorizontal: FIELD_PADDING - inset,
-    paddingVertical: (multiline ? 10 : 8) - inset,
+    paddingVertical: (growing ? GROW_PADDING : multiline ? 10 : 8) - inset,
     borderRadius: radius.input,
     borderWidth: border,
     // The kit's border/default hairline, not `inputLine` (see `FieldFrame`).
@@ -177,6 +191,13 @@ interface TextFieldProps extends TextInputProps {
   error?: string;
   /** The underlying input, for a screen that has to move focus to it (a server-side field error). */
   inputRef?: React.Ref<TextInput>;
+  /**
+   * With `multiline`: start at the one-line 48 and grow with the text, up to five lines (Review's Usage tips,
+   * 2083:14692, 2168:31080, 2168:31313). The empty field's placeholder is drawn as one ellipsised line, as the frames
+   * draw it: an input's own placeholder wraps in a multiline field, and the input sizes itself to it, so a long one
+   * would open the field two lines tall. Controlled use only (`value`), which decides when it shows.
+   */
+  grow?: boolean;
 }
 
 /**
@@ -194,48 +215,90 @@ export function TextField({
   inputRef,
   style,
   multiline,
+  grow,
+  placeholder,
   onFocus,
   onBlur,
   ...props
 }: TextFieldProps) {
   const { color } = useTheme();
   const [focused, setFocused] = useState(false);
+  const growing = Boolean(multiline && grow);
   const surface = useFieldSurfaceStyle({
     focused,
     error: Boolean(error),
     multiline,
+    grow: growing,
   });
+
+  const input = (
+    <TextInput
+      ref={inputRef}
+      placeholder={growing ? undefined : placeholder}
+      // The drawn placeholder below is hidden from the reader, so the input still announces it.
+      accessibilityHint={growing ? placeholder : undefined}
+      placeholderTextColor={color.placeholder}
+      // The kit's Focused state draws a brand caret, not the platform blue.
+      selectionColor={color.brand}
+      accessibilityLabel={label}
+      onFocus={(event) => {
+        setFocused(true);
+        onFocus?.(event);
+      }}
+      onBlur={(event) => {
+        setFocused(false);
+        onBlur?.(event);
+      }}
+      style={[
+        surface,
+        {
+          color: color.text,
+          fontFamily: "PlusJakartaSans-Regular",
+          fontSize: 16,
+          textAlignVertical: multiline ? "top" : "center",
+        },
+        // Android lays the line out at the font's own 20.16 too, not with its taller font padding (see `GROW_PADDING`).
+        growing ? { includeFontPadding: false } : null,
+        style,
+      ]}
+      multiline={multiline}
+      {...props}
+    />
+  );
 
   return (
     <View style={{ marginBottom: density.fieldGap }}>
       {label ? <FieldLabel label={label} required={required} /> : null}
-      <TextInput
-        ref={inputRef}
-        placeholderTextColor={color.placeholder}
-        // The kit's Focused state draws a brand caret, not the platform blue.
-        selectionColor={color.brand}
-        accessibilityLabel={label}
-        onFocus={(event) => {
-          setFocused(true);
-          onFocus?.(event);
-        }}
-        onBlur={(event) => {
-          setFocused(false);
-          onBlur?.(event);
-        }}
-        style={[
-          surface,
-          {
-            color: color.text,
-            fontFamily: "PlusJakartaSans-Regular",
-            fontSize: 16,
-            textAlignVertical: multiline ? "top" : "center",
-          },
-          style,
-        ]}
-        multiline={multiline}
-        {...props}
-      />
+      {growing ? (
+        <View>
+          {input}
+          {props.value || !placeholder ? null : (
+            // The kit's Value: 16/24 at x 17, y 12 in the 48 box, cut to one line with an ellipsis.
+            <View
+              pointerEvents="none"
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
+              style={{
+                position: "absolute",
+                top: 12,
+                left: FIELD_PADDING + BORDER,
+                right: FIELD_PADDING + BORDER,
+              }}
+            >
+              <Text
+                fontSize="text-base"
+                lineHeight={24}
+                numberOfLines={1}
+                style={{ color: color.placeholder }}
+              >
+                {placeholder}
+              </Text>
+            </View>
+          )}
+        </View>
+      ) : (
+        input
+      )}
       {/* The kit puts the helper under the input and swaps the error into its
           place, so the field never grows taller when it goes wrong. */}
       {error ? (

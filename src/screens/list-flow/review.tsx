@@ -805,7 +805,10 @@ export default function ListReviewScreen() {
             placeholder="e.g. Update the console before the first game"
             value={f.usage_description.value ?? ""}
             onChangeText={(v) => edit("usage_description", v)}
+            // Multiline as before, but from the frames' one-line 48 (2083:14692, 2168:31080, 2168:31313), growing as
+            // tips are typed.
             multiline
+            grow
           />
         </View>
 

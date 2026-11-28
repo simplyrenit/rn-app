@@ -1,0 +1,70 @@
+import { describe, expect, it, jest } from "@jest/globals";
+import React from "react";
+import { TextInput } from "react-native";
+// No type package for it is installed (it comes with jest-expo); the tests only need create and act.
+// @ts-ignore
+import TestRenderer, { act } from "react-test-renderer";
+
+jest.mock("@/lib/theme", () => ({ useTheme: () => ({ color: require("@/lib/design-tokens").lightColors, isDark: false }) }));
+jest.mock("../core/text", () => {
+  const { Text: T } = require("react-native");
+  return { Text: ({ children, ...props }: any) => <T {...props}>{children}</T> };
+});
+
+// eslint-disable-next-line import/first
+import { TextField } from "../core/field";
+
+const PLACEHOLDER = "e.g. Update the console before the first game";
+
+const field = (props: any) => {
+  let renderer: any;
+  act(() => {
+    renderer = TestRenderer.create(<TextField label="Usage tips · optional" placeholder={PLACEHOLDER} {...props} />);
+  });
+  const input = renderer.root.findByType(TextInput);
+  const style = Object.assign({}, ...[input.props.style].flat(3).filter(Boolean));
+  const drawn = renderer.root.findAll(
+    (n: any) => typeof n.type === "string" && n.props.numberOfLines === 1 && n.props.children === PLACEHOLDER
+  );
+  return { renderer, input, style, drawn };
+};
+
+describe("TextField grow (2083:14692, 2168:31080, 2168:31313 Usage tips)", () => {
+  it("leaves a plain multiline field as it was: 76 min, padding 10, its own placeholder", () => {
+    const { input, style, drawn } = field({ multiline: true, value: "" });
+    expect(style).toMatchObject({ minHeight: 76, paddingVertical: 10 });
+    expect(style.maxHeight).toBeUndefined();
+    expect(input.props.placeholder).toBe(PLACEHOLDER);
+    expect(drawn).toHaveLength(0);
+  });
+
+  it("starts at the one-line 48, caps at five lines, and lays its line at 12.92 so the glyphs sit as the frame's", () => {
+    const { style } = field({ multiline: true, grow: true, value: "" });
+    expect(style.minHeight).toBe(48);
+    expect(style.maxHeight).toBeCloseTo(48 + 4 * 20.16);
+    expect(style.paddingVertical).toBeCloseTo((48 - 2 - 20.16) / 2);
+    expect(style.includeFontPadding).toBe(false);
+  });
+
+  it("draws the empty field's placeholder as one line, keeps it spoken, and drops it once there is text", () => {
+    const empty = field({ multiline: true, grow: true, value: "" });
+    expect(empty.input.props.placeholder).toBeUndefined();
+    expect(empty.input.props.accessibilityHint).toBe(PLACEHOLDER);
+    expect(empty.drawn).toHaveLength(1);
+    expect(field({ multiline: true, grow: true, value: "Charge it first" }).drawn).toHaveLength(0);
+  });
+
+  it("keeps the text still on focus: the 1.5 border takes its half point from the padding", () => {
+    const { renderer, input } = field({ multiline: true, grow: true, value: "" });
+    act(() => input.props.onFocus({}));
+    const focused = renderer.root.findByType(TextInput);
+    const style = Object.assign({}, ...[focused.props.style].flat(3).filter(Boolean));
+    expect(style.borderWidth + style.paddingVertical).toBeCloseTo(1 + (48 - 2 - 20.16) / 2);
+  });
+
+  it("ignores grow on a one-line field", () => {
+    const { style, input } = field({ grow: true, value: "" });
+    expect(style).toMatchObject({ minHeight: 48, paddingVertical: 8 });
+    expect(input.props.placeholder).toBe(PLACEHOLDER);
+  });
+});
