@@ -137,10 +137,16 @@ const review = (design: ListFlowDesign): DevFixture => ({
  * row is off-screen, so the checklist is served for Fiction) and carries a camera's lists: four standard items and the
  * 64 GB card ticked, the spare battery not, the lens cloth used up. 5 of 20: used-up items don't count.
  */
-const includedDesign = (): ListFlowDesign => ({
-  draft: review1984({
+const includedDraft = (): ListingDraft => {
+  const base = review1984({
     items: { included_items: ["Body", "Battery", "Charger", "Strap", "64 GB card"], handover_only_items: ["Lens cloth"] },
-  }),
+  });
+  // The frames' Worth reads ₹1,60,000 (2168:31313's first screen).
+  return { ...base, fields: { ...base.fields, worth: { value: "160000", source: "ai" } } };
+};
+
+const includedDesign = (): ListFlowDesign => ({
+  draft: includedDraft(),
   run: { status: "done" },
   includedItems: true,
   scrollTo: "usage-tips",
