@@ -68,7 +68,8 @@ import {
 import { dayErrorText, extensionLines } from "@/lib/day-of";
 import { track, trackLeftOut } from "@/lib/events";
 import { SCREEN_GUTTER, radius, space } from "@/lib/design-tokens";
-import { forgetBookingToResume, startIdCheck } from "@/lib/id-check";
+import { dlCardCopy } from "@/lib/driving-licence";
+import { forgetBookingToResume, startDlCheck, startIdCheck } from "@/lib/id-check";
 import { rememberReturnTo } from "@/lib/return-to";
 import { deliveryReason } from "@/lib/delivery";
 import { useTheme } from "@/lib/theme";
@@ -152,6 +153,8 @@ export default function ReviewAndBookScreen() {
   const [tickedFor, setTickedFor] = useState<string | null>(null);
   // Book now answered `id_check_needed` (ENG-176): the level it named. The quote usually says so first.
   const [idRefused, setIdRefused] = useState<string | null>(null);
+  // Book now answered `driving_licence_needed` (ENG-448): the classes it named, any one of which would do.
+  const [dlRefused, setDlRefused] = useState<string[] | null>(null);
   // ENG-352: Bill to is on by default for a business customer with a GSTIN; this is them turning it off.
   const buyerGstin = useBuyerGstin();
   const [billToOff, setBillToOff] = useState(false);
@@ -164,6 +167,7 @@ export default function ReviewAndBookScreen() {
         // Back from the ID check (or anywhere else): the quote says afresh whether it is passed, read after the
         // status, which is what stores a new answer from the KYC service (ENG-351).
         setIdRefused(null);
+        setDlRefused(null);
         void queryClient.invalidateQueries(["kyc", "status"]).then(() => quoteQuery.refetch());
         // Back from Business billing: the GSTIN may have been added.
         if (userDetails?.billing_as_business) void buyerGstin.refetch();
@@ -229,6 +233,10 @@ export default function ReviewAndBookScreen() {
     : billToRow(Boolean(userDetails?.billing_as_business), buyerGstin.data, billToOff, buyerGstin.isError);
   const gstLine = billTo.kind === "hidden" ? null : gstInvoiceLine(quote.gst_invoice);
   const idNeeded = idCheck?.state === "needed";
+  // ENG-448: a vehicle that needs a driving licence. Its card waits while the ID card asks for the ID check: the licence
+  // is checked against that, so its screen would only send the customer to the ID check.
+  const dlNeeded = quote.blockers.includes("driving_licence_needed") || dlRefused !== null;
+  const dlCard = dlNeeded && !idNeeded ? dlCardCopy(kyc?.driving_licence, dlRefused, quoteQuery.isFetching) : null;
 
   // ---- Card mode ----
   const shop = params.item.shop_name;
@@ -357,6 +365,10 @@ export default function ReviewAndBookScreen() {
       }
       if (failure?.code === "id_check_needed") {
         setIdRefused(typeof failure.details?.needed === "string" ? failure.details.needed : "id");
+      }
+      if (failure?.code === "driving_licence_needed") {
+        const classes = failure.details?.classes;
+        setDlRefused(Array.isArray(classes) ? classes.filter((c): c is string => typeof c === "string") : []);
       }
       if (card && failure?.code === "price_changed") setWas(quote);
       // Kept on Book Now too, for the request `already_requested` names; only a card draws CT-44 from it.
@@ -624,6 +636,25 @@ export default function ReviewAndBookScreen() {
           </View>
         ) : null}
 
+        {dlCard ? (
+          <Panel style={{ padding: space.md, gap: space.sm }}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: space.sm }}>
+              <IdentificationIcon size={24} color={color.brandText} />
+              <Text fontSize="text-md" fontWeight="font-bold" style={{ flex: 1 }}>
+                {dlCard.title}
+              </Text>
+            </View>
+            <Text fontSize="text-sm" tone="body">
+              {dlCard.body}
+            </Text>
+            {dlCard.action ? (
+              <Button variant="outline" onPress={() => startDlCheck(navigation)}>
+                {dlCard.action}
+              </Button>
+            ) : null}
+          </Panel>
+        ) : null}
+
         {/* An item whose handover needs the ID match: the customer is told to bring an ID, with or without a check above. Not for an extension: the item is already with them. */}
         {handoverIdLine(quote, extending) ? (
           <Notice tone="info" icon="info">
@@ -788,6 +819,7 @@ export default function ReviewAndBookScreen() {
               booking ||
               Boolean(blocker) ||
               idNeeded ||
+              dlNeeded ||
               quoteQuery.isFetching ||
               (terms !== null && !ticked) ||
               billTo.kind === "loading"

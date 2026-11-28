@@ -2,7 +2,8 @@ import { useKycBadgeSync, useKycStatus } from "@/backend/kyc";
 import { Button, Skeleton, Text } from "@/components/core";
 import { useGlobalContext } from "@/context/global-context";
 import { MIN_TOUCH_TARGET, space } from "@/lib/design-tokens";
-import { hasVerificationData, kycChecks, kycStateCopy, kycValidity } from "@/lib/kyc";
+import { dlRow } from "@/lib/driving-licence";
+import { hasVerificationData, kycChecks, kycStateCopy, kycValidity, kycVerified } from "@/lib/kyc";
 import { useTypedNavigation } from "@/lib/types";
 import React from "react";
 import { TouchableOpacity, View } from "react-native";
@@ -64,6 +65,9 @@ export function KycCard({ isDark }: { isDark: boolean }) {
     validity?.soon && reverify
       ? `Expires in ${validity.daysLeft} ${validity.daysLeft === 1 ? "day" : "days"}. Re-verify now; your current check stays valid until the new one is decided.`
       : null;
+  // ENG-448: the driving licence is checked against a valid ID check, so its row shows only beside one.
+  const dl = kycVerified(data) ? dlRow(data.driving_licence) : null;
+  const openDl = () => navigation.navigate("KycDrivingLicence", { source: "profile" });
 
   return (
     <View className="px-gutter">
@@ -113,6 +117,34 @@ export function KycCard({ isDark }: { isDark: boolean }) {
           ) : null}
         </View>
       </TouchableOpacity>
+      {dl ? (
+        // Its own control beside the card, not inside it: the card is one button to a screen reader.
+        // A row with nothing to do has no onPress and no `disabled`, so a screen reader reads it, not a dimmed button.
+        <TouchableOpacity
+          onPress={dl.action ? openDl : undefined}
+          accessibilityRole={dl.action ? "button" : "text"}
+          accessibilityLabel={["Driving licence", dl.text, dl.action].filter(Boolean).join(". ")}
+          activeOpacity={dl.action ? 0.7 : 1}
+          style={{ minHeight: MIN_TOUCH_TARGET, gap: 2 }}
+          className={`mb-4 rounded-card border px-4 py-3 ${
+            isDark ? "border-line-dark bg-surface-dark" : "border-line-light bg-surface-light"
+          }`}
+        >
+          <Text fontWeight="font-semibold">Driving licence</Text>
+          {dl.text ? (
+            <Text tone="body" fontSize="text-sm">
+              {dl.text}
+            </Text>
+          ) : null}
+          {dl.action ? (
+            <View accessible={false} importantForAccessibility="no-hide-descendants" style={{ marginTop: space.sm, alignSelf: "flex-start" }}>
+              <Button size="compact" variant="outline" onPress={openDl} accessible={false}>
+                {dl.action}
+              </Button>
+            </View>
+          ) : null}
+        </TouchableOpacity>
+      ) : null}
     </View>
   );
 }
