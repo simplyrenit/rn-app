@@ -380,3 +380,7 @@
 2095:25130	android	pending	ENG-463 added "Continue with mobile number"; 3x reference re-exported. Needs a signed-out device to diff.
 2094:22625	ios	pending	ENG-463 added "Continue with mobile number"; 3x reference re-exported. Needs a signed-out device to diff.
 2094:22625	android	pending	ENG-463 added "Continue with mobile number"; 3x reference re-exported. Needs a signed-out device to diff.
+2095:25822	ios	fail-heatmap	Stale: drawn before ENG-459's KYC heading, so everything under Merchant status sits lower; superseded by 2171:31941 (pass 0.63%).
+2168:31080	ios	blocked	Fails outside ENG-459: Usage tips is a multiline TextField (76 high, frame 48, so all below sits 21pt lower; ENG-435's field, behaviour kept) and the 1186-high frame has no bar in its first screen; the What comes with it section alone diffs 0.43% at the 21pt shift.
+2168:31313	ios	blocked	Fails outside ENG-459: the multiline Usage tips shifts all below by 21pt (ENG-435's field, behaviour kept) and the fixture's Worth reads 350, not the frame's 1,60,000; the What comes with it error row alone diffs 0.91% at the 21pt shift.
+2171:31861	ios	pass	First screen 1.39%: the 1173px-wide scroll PNG is scaled to 1170, so rows drift about 1pt (as 2097:30662); 2171:31778 shows the same first screen at 0.55%.
