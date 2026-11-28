@@ -134,6 +134,18 @@ describe("the request in words", () => {
     expect(customerLine({ rentals_completed: 1 })).toBe("1 rental completed");
   });
 
+  it("adds the driving licence after KYC verified, on a vehicle's booking (ENG-448)", () => {
+    expect(customerLine({ id_checked: true, dl_classes: ["LMV"], rentals_completed: 3 })).toBe(
+      "KYC verified · DL verified (LMV) · 3 rentals completed"
+    );
+    expect(customerLine({ id_checked: true, dl_classes: ["LMV", "MCWG"], rentals_completed: 1 })).toBe(
+      "KYC verified · DL verified (LMV, MCWG) · 1 rental completed"
+    );
+    // None in force, or not a vehicle (null): the line as it was.
+    expect(customerLine({ id_checked: true, dl_classes: [], rentals_completed: 3 })).toBe("KYC verified · 3 rentals completed");
+    expect(customerLine({ id_checked: true, dl_classes: null, rentals_completed: 3 })).toBe("KYC verified · 3 rentals completed");
+  });
+
   it("says how many units are in use, with a dot for each unit up to ten", () => {
     expect(unitsLine(ring.units)).toBe("2 of 5 in use on these dates");
     expect(unitDots(ring.units)).toEqual([true, true, false, false, false]);

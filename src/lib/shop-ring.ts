@@ -29,6 +29,8 @@ export interface Ring {
     last_initial: string;
     /** Null while no real ID check stands behind the answer (T-41): no ID line is drawn then. */
     id_checked: boolean | null;
+    /** ENG-448: the licence classes in force, on a booking of a vehicle that needs one; null otherwise. */
+    dl_classes?: string[] | null;
     rentals_completed: number;
     area: string;
     distance_km: string | null;
@@ -157,12 +159,16 @@ export function customerName(customer: Pick<Ring["customer"], "first_name" | "la
 /**
  * "KYC verified · 3 rentals completed". The ID words only where the server says a real check was run (`id_checked` true or
  * false); with `null` (no real check stands behind the answer, T-41) or no value at all, the line is the rentals alone and
- * nothing says anything about an ID.
+ * nothing says anything about an ID. ENG-448: "KYC verified · DL verified (LMV) · …" when the server sends the licence classes,
+ * which it does only for a booking of a vehicle that needs a licence.
  */
-export function customerLine(customer: Pick<Ring["customer"], "rentals_completed"> & { id_checked?: boolean | null }): string {
+export function customerLine(
+  customer: Pick<Ring["customer"], "rentals_completed"> & { id_checked?: boolean | null; dl_classes?: string[] | null }
+): string {
   const n = customer.rentals_completed;
   const rentals = n === 0 ? "No rentals completed yet" : `${n} ${n === 1 ? "rental" : "rentals"} completed`;
-  if (customer.id_checked === true) return `KYC verified · ${rentals}`;
+  const dl = customer.dl_classes?.length ? ` · DL verified (${customer.dl_classes.join(", ")})` : "";
+  if (customer.id_checked === true) return `KYC verified${dl} · ${rentals}`;
   if (customer.id_checked === false) return `KYC not verified yet · ${rentals}`;
   return rentals;
 }

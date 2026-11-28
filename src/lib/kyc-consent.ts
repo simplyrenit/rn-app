@@ -82,6 +82,14 @@ export const KYC_CONSENT_VERSION = "kyc-merchant-2026-11";
 /** The newest individual key: what everyone else's `start/` is sent (the server picks the check by account type). */
 export const KYC_INDIVIDUAL_CONSENT_VERSION = "kyc-individual-2026-10b";
 
+/**
+ * ENG-448: the driving licence check's consent, one line on its screen. rn-api holds this version's full text
+ * (`kyc/consent/kyc-dl-2026-12`, a draft for Yash's wording); it is not copied into KYC_CONSENT_TEXTS until it is final.
+ */
+export const KYC_DL_CONSENT_VERSION = "kyc-dl-2026-12";
+export const KYC_DL_CONSENT_LINE =
+  "I agree to Renit checking my driving licence with Cashfree Payments India Private Limited.";
+
 export interface ConsentSection {
   heading: string;
   body: string;
