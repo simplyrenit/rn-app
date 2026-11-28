@@ -43,6 +43,8 @@ export default function UnavailabilitySubCatScreen() {
           onSelect={onPress}
           contextLabel={categoryDisplayName(category)}
           onContextPress={() => navigation.goBack()}
+          // 2097:32606 draws the sub-category rows without the parent's glyph (REVIEW b1-01).
+          hideIcon
         />
       </View>
     </NonScrollableContainer>

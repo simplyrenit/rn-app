@@ -158,7 +158,9 @@ const NotificationScreen: React.FC<NotificationProps> = () => {
               name={notification.user.first_name}
             />
             <View style={{ flex: 1, gap: TEXT_GAP }}>
-              <Text numberOfLines={2} lineHeight={PARAGRAPH_LEADING}>
+              {/* Figma sets the mixed 16/14 run at 22 leading but boxes two lines at 45 (JSON); the extra point keeps the
+                  99pt row (2097:31454), or the rows drift up a point each. */}
+              <Text numberOfLines={2} lineHeight={PARAGRAPH_LEADING} style={{ paddingBottom: 1 }}>
                 <Text fontSize="text-md" fontWeight="font-bold" lineHeight={PARAGRAPH_LEADING}>
                   {notification.user.first_name}{" "}
                 </Text>

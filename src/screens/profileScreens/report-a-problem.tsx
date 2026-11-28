@@ -29,6 +29,9 @@ const ReportAProblemScreen: React.FC = () => {
   const [feedback, setFeedback] = useState<string>(design?.text ?? "");
   const [focused, setFocused] = useState(design?.focused ?? false);
   const submitting = useRef(false);
+  // The ref guards a double tap; this state draws it. Reading the ref in render left the button drawn disabled after a
+  // failed send whenever anything re-rendered mid-request (2097:31861 shows Report enabled under the error toast).
+  const [busy, setBusy] = useState(false);
   // The bar's height, so the error toast sits 8 above it rather than over Report (31861).
   const [barHeight, setBarHeight] = useState(0);
 
@@ -40,6 +43,7 @@ const ReportAProblemScreen: React.FC = () => {
     if (submitting.current) return;
 
     submitting.current = true;
+    setBusy(true);
     try {
       await reportAProblem(feedback.trim());
       setFeedback("");
@@ -49,6 +53,7 @@ const ReportAProblemScreen: React.FC = () => {
       toast.error("Couldn’t send your report", barHeight ? { bottomOffset: barHeight + 8 } : undefined);
     } finally {
       submitting.current = false;
+      setBusy(false);
     }
   };
 
@@ -116,7 +121,7 @@ const ReportAProblemScreen: React.FC = () => {
           primary={{
             label: "Report",
             onPress: handleReportPress,
-            disabled: !feedback.trim() || submitting.current,
+            disabled: !feedback.trim() || busy,
           }}
         />
       </View>

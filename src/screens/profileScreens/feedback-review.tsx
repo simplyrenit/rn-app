@@ -34,6 +34,9 @@ const FeedbackNReviewScreen: React.FC<FeedbackNReviewProps> = () => {
   const [feedback, setFeedback] = useState<string>(design?.text ?? "");
   const [focused, setFocused] = useState(design?.focused ?? false);
   const submitting = useRef(false);
+  // The ref guards a double tap; this state draws it. Reading the ref in render left the button drawn disabled after a
+  // failed send whenever anything re-rendered mid-request (2097:31861 shows Report enabled under the error toast).
+  const [busy, setBusy] = useState(false);
   // The bar's height, so the error toast sits 8 above it rather than over Submit feedback.
   const [barHeight, setBarHeight] = useState(0);
 
@@ -45,6 +48,7 @@ const FeedbackNReviewScreen: React.FC<FeedbackNReviewProps> = () => {
     if (submitting.current) return;
 
     submitting.current = true;
+    setBusy(true);
     try {
       await giveFeedback(feedback.trim());
       setFeedback("");
@@ -54,6 +58,7 @@ const FeedbackNReviewScreen: React.FC<FeedbackNReviewProps> = () => {
       toast.error("Couldn’t send your feedback", barHeight ? { bottomOffset: barHeight + 8 } : undefined);
     } finally {
       submitting.current = false;
+      setBusy(false);
     }
   };
 
@@ -128,7 +133,7 @@ const FeedbackNReviewScreen: React.FC<FeedbackNReviewProps> = () => {
           primary={{
             label: "Submit feedback",
             onPress: handleFeedBackPress,
-            disabled: !feedback.trim() || submitting.current,
+            disabled: !feedback.trim() || busy,
           }}
         />
       </View>
