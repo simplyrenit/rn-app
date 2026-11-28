@@ -1,6 +1,6 @@
 import { ColorTokens, radius } from "@/lib/design-tokens";
 import { useTheme } from "@/lib/theme";
-import React from "react";
+import React, { ReactNode } from "react";
 import { StyleProp, View, ViewStyle } from "react-native";
 import { Text } from "./text";
 
@@ -18,6 +18,11 @@ export interface StatusPillProps {
    * would stretch it passes `{ alignSelf: "flex-start" }`.
    */
   style?: StyleProp<ViewStyle>;
+  /**
+   * Drawn before the label, 4 from it (ENG-459, 2171:31839 "Status pill · Tone=Success + shield-check"). The caller
+   * sizes and colours it, e.g. `statusPillColors(tone, color).fg`.
+   */
+  icon?: ReactNode;
 }
 
 /** Label and fill per tone, as plain data so the mapping can be tested without rendering. */
@@ -32,7 +37,7 @@ export function statusPillColors(tone: StatusTone, color: ColorTokens) {
   }[tone];
 }
 
-export function StatusPill({ label, tone, style }: StatusPillProps) {
+export function StatusPill({ label, tone, style, icon }: StatusPillProps) {
   const { color } = useTheme();
   const tint = statusPillColors(tone, color);
   return (
@@ -48,9 +53,11 @@ export function StatusPill({ label, tone, style }: StatusPillProps) {
           flexDirection: "row",
           alignItems: "center",
         },
+        icon ? { gap: 4 } : null,
         style,
       ]}
     >
+      {icon}
       <Text fontSize="text-xs" fontWeight="font-semibold" style={{ color: tint.fg }}>
         {label}
       </Text>

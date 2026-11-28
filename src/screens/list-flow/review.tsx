@@ -365,6 +365,16 @@ export default function ListReviewScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [seedSheet]);
 
+  // A seed's `scrollTo`: the frame opens with Usage tips 8 under the top bar (2168:31080: its label at y 118, the
+  // scroll's top at 110). Again on every move of that field: the photos, specs and description above it can lay out
+  // after the first pass.
+  const [usageTipsY, setUsageTipsY] = useState<number | null>(null);
+  useEffect(() => {
+    if (design?.scrollTo !== "usage-tips" || usageTipsY === null) return;
+    scrollRef.current?.scrollToPosition(0, Math.max(0, usageTipsY - 8), false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [usageTipsY]);
+
   if (!draft) return <NonScrollableContainer>{null}</NonScrollableContainer>;
   const f = draft.fields;
 
@@ -784,7 +794,12 @@ export default function ListReviewScreen() {
             multiline: true,
           })}
         </View>
-        <View style={{ marginBottom: SECTION_GAP - density.fieldGap }}>
+        <View
+          onLayout={
+            design?.scrollTo === "usage-tips" ? (e) => setUsageTipsY(e.nativeEvent.layout.y) : undefined
+          }
+          style={{ marginBottom: SECTION_GAP - density.fieldGap }}
+        >
           <TextField
             label="Usage tips · optional"
             placeholder="e.g. Update the console before the first game"
@@ -794,13 +809,15 @@ export default function ListReviewScreen() {
           />
         </View>
 
-        {/* ENG-454: what comes with it, once the category is known. Left out under a design seed: the fixture does not
-            serve the checklist, and no Review frame draws the step. */}
-        {design ? null : (
+        {/* ENG-454: what comes with it, once the category is known. Left out under a design seed unless it opts in
+            (2168:31080, 2168:31313): the other Review fixtures do not serve the checklist, and their frames don't draw
+            the step. An opted-in seed reads the checklist through the fixture, with no retry so its error shows at once. */}
+        {design && !design.includedItems ? null : (
           <IncludedItemsSection
             categoryId={resolveCategoryId(categories, f.category.value)}
             items={draft.items}
             onChange={onItems}
+            listRetry={design ? false : undefined}
             style={{ marginBottom: SECTION_GAP }}
           />
         )}

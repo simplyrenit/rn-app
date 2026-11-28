@@ -22,6 +22,10 @@ export type ListFlowDesign = {
   resumable?: boolean;
   /** Opens a sheet on mount: the add-photo sheet, the category sheet (or a parent's child list), a spec's sheet. */
   sheet?: "add-photo" | "category" | { category: string } | { spec: string };
+  /** ListReview only: draw "What comes with it", its checklist read through the fixture (2168:31080, 2168:31313). */
+  includedItems?: true;
+  /** ListReview only: open scrolled to the Usage tips field, as the frame's content sits (2168:31080, 2168:31313). */
+  scrollTo?: "usage-tips";
 };
 
 const IDLE_RUN: RunState = { status: "idle", runNumber: 0, startedAt: 0, transport: "sse", checklist: [], photoCount: 0 };

@@ -52,8 +52,18 @@ jest.mock("@/components/list-flow/motion", () => ({
   useAppear: () => ({}),
 }));
 jest.mock("@/components/list-flow/flow-header", () => ({ FlowHeader: () => null }));
-// ENG-454: it reads the checklist through react-query; this test has no client, and the section is left out under a seed.
-jest.mock("@/components/list-flow/included-items", () => ({ IncludedItemsSection: () => null }));
+// ENG-454: it reads the checklist through react-query; this test has no client. A stand-in that draws, so the test sees
+// whether Review renders it: left out under a seed unless the seed opts in (ENG-459, 2168:31080/31313).
+const mockIncluded = jest.fn((_props: any) => null as any);
+jest.mock("@/components/list-flow/included-items", () => {
+  const { View } = require("react-native");
+  return {
+    IncludedItemsSection: (props: any) => {
+      mockIncluded(props);
+      return <View testID="included-items" />;
+    },
+  };
+});
 jest.mock("@/components/post/plan-pricing", () => ({ PlanPricing: () => null }));
 jest.mock("@/components/core/segmented-choice", () => ({ SegmentedChoice: () => null }));
 jest.mock("@/components/core/switch", () => ({ AppSwitch: () => null }));
@@ -243,5 +253,23 @@ describe("Review seed guards", () => {
     expect(mockCreateLocationRequest).not.toHaveBeenCalled();
     expect(mockNavigate).not.toHaveBeenCalled();
     actions.forEach((a) => expect(mockReal[a]).not.toHaveBeenCalled());
+  });
+
+  it("What comes with it: drawn live, left out under a seed, drawn (no retry) when the seed opts in", () => {
+    const included = (r: any) => r.root.findAll((n: any) => n.props.testID === "included-items" && typeof n.type === "string");
+
+    expect(included(render(undefined))).toHaveLength(1);
+    expect(mockIncluded.mock.calls[0][0].listRetry).toBeUndefined();
+
+    mockIncluded.mockClear();
+    expect(included(render({ design: { draft: bookDraft(), run: { status: "done" } } }))).toHaveLength(0);
+    expect(mockIncluded).not.toHaveBeenCalled();
+
+    const r = render({ design: { draft: bookDraft(), run: { status: "done" }, includedItems: true } });
+    expect(included(r)).toHaveLength(1);
+    expect(mockIncluded.mock.calls[0][0].listRetry).toBe(false);
+    // Its changes are the seed's no-op: nothing reaches the draft.
+    act(() => mockIncluded.mock.calls[0][0].onChange({ included_items: ["Body"], handover_only_items: [] }));
+    expect(mockReal.dispatch).not.toHaveBeenCalled();
   });
 });

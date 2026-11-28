@@ -76,6 +76,27 @@ const shopPending: DevFixture = {
   session: { user: lensHouse },
 };
 
+// Customer with a check in force (2171:31778 / 31861): the "KYC verified" pill, the KYC heading, and the card with its
+// dates and ticks. `business_verified` stays false on both the status and `riya`, or `useKycBadgeSync` refetches the
+// user. Midday times so `kycDate` prints 12 Oct on any IST device.
+// The card reads the device clock: it shows "expiring soon" from 12 Sep 2027, and 31778/31861 then fail: move both
+// dates on a year.
+const riyaVerified: DevFixture = {
+  ...profile,
+  responses: {
+    ...UNLOCK,
+    "GET /kyc/merchant/status/": kyc({
+      kyc_status: "verified",
+      case_ref: "kyc_design_31778",
+      verified_at: "2026-10-12T12:00:00+05:30",
+      valid_until: "2027-10-12T12:00:00+05:30",
+      valid_months: 12,
+      can_reverify: false,
+    }),
+  },
+  session: { user: riya },
+};
+
 // Saved addresses (2097:28843). `addressLine()` builds "locality · flat, landmark", so the frame's whole line sits in
 // `locality` with empty lines to draw the frame's text exactly.
 const address = (id: number, locality: string, over: Partial<SavedAddress>): SavedAddress => ({
@@ -136,6 +157,9 @@ export const fixtures: Record<string, DevFixture> = {
   "2095:25349": { ...profile, responses: UNLOCK, session: { user: riya } },
   // Then tap the Appearance row; the device theme must be "system".
   "2096:28163": { ...profile, responses: UNLOCK, session: { user: riya } },
+  "2171:31778": riyaVerified,
+  "2171:31861": riyaVerified,
+  "2171:31941": shopPending,
   "2095:25822": shopPending,
   "2097:30662": shopPending,
   // Not approved, and the verification rejected: the reason's first sentence and "Try again".

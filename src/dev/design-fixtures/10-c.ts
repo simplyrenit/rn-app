@@ -132,6 +132,20 @@ const review = (design: ListFlowDesign): DevFixture => ({
   session: { user: kapoorBooks },
 });
 
+/**
+ * "What comes with it" on Review (ENG-459), opened scrolled to Usage tips. The draft keeps the 1984 book (the category
+ * row is off-screen, so the checklist is served for Fiction) and carries a camera's lists: four standard items and the
+ * 64 GB card ticked, the spare battery not, the lens cloth used up. 5 of 20: used-up items don't count.
+ */
+const includedDesign = (): ListFlowDesign => ({
+  draft: review1984({
+    items: { included_items: ["Body", "Battery", "Charger", "Strap", "64 GB card"], handover_only_items: ["Lens cloth"] },
+  }),
+  run: { status: "done" },
+  includedItems: true,
+  scrollTo: "usage-tips",
+});
+
 /** Preview's draft: both checks done, the worth confirmed; the renter-facing specs in the frame's order. */
 const preview1984 = (): ListingDraft => {
   const base = review1984();
@@ -182,6 +196,21 @@ export const fixtures: Record<string, DevFixture> = {
     run: { status: "done" },
     sheet: { spec: "language" },
   }),
+  // list-review · what comes with it (ENG-459): F+scroll, the frame is 1186 high. Only the checklist is added to the
+  // reads; nothing is written (`onItems` is a no-op under a seed).
+  "2168:31080": {
+    ...review(includedDesign()),
+    responses: {
+      ...REVIEW_READS,
+      [`GET /category/${FICTION_ID}/checklist/`]: {
+        included_items: ["Body", "Battery", "Charger", "Strap"],
+        extra_items: ["64 GB card", "Spare battery"],
+        handover_only_items: ["Lens cloth"],
+      },
+    },
+  },
+  // list-review · what comes with it, list error: REVIEW_READS has no checklist, so the read 404s (no retry under a seed).
+  "2168:31313": review(includedDesign()),
   // list-preview · idle (top) and full scroll (F+scroll), on the square hero crop.
   "2097:30938": preview,
   "2096:29125": preview,
