@@ -80,7 +80,7 @@ Two kit links are not the Text button, so build them as plain text, not with `Bu
 | `MapPlaceholder` | `core/map-placeholder.tsx` | C | 2100:29942 | `style?: StyleProp<ViewStyle>` (fills the box it is given) |
 
 Shared types:
-- `BarAction = { label: string; onPress: () => void; disabled?: boolean; loading?: boolean; accessibilityLabel?: string }`, exported from `bottom-bar.tsx`.
+- `BarAction = { label: string; onPress: () => void; disabled?: boolean; loading?: boolean; accessibilityLabel?: string; haptic?: boolean }` (`haptic` ENG-435, primary only), exported from `bottom-bar.tsx`.
 - `StatusTone = "neutral" | "success" | "warning" | "danger" | "info"`. There is no brand tone; the fix pass removed it.
 - `ListRowIcon`: a heroicons component type.
 
@@ -135,6 +135,11 @@ Props added; nothing renamed or removed.
 
 - **`RingSpinner`** (`core/ring-spinner.tsx`, import by path): `{ size = 40, spinning = true }`. A full `brandPanel` track plus a 270° `brand` arc (12 to 9 o'clock), stroke `size × 0.08`, native-driver rotation; `spinning={false}` draws the still pose for fixtures. From 02/2089:28209.
 
+## ENG-435 additions
+
+- **`Stepper`** (`core/stepper.tsx`, import by path) gains `compact?: boolean`: a 32 disc, white fill, 1pt `brandPanelLine` stroke, with `hitSlop` 6 so the touch target stays 44. The default (50, `inputLine`) is unchanged for `shop/quick-block.tsx` and `rental-delivery.tsx`. From 01/2083:14692 "Minimum rental" (One day less / One day more); used by `post/plan-pricing.tsx`. Proven by a box diff of that row: `diffs/ios/2083-14692.stepper` 0.51%, `diffs/android/2083-14692.stepper` 0.56%.
+- **`BarAction`** (`core/bottom-bar.tsx`) gains `haptic?: boolean`, passed to the primary `Button` (default on). Not visual, so no frame: list-flow `preview.tsx` sets `false` because its submit already gives the commit haptic, as the old `Button haptic={false}` did.
+
 ## Group C (implemented)
 
 `StepProgress` and `MapPlaceholder` keep the props above unchanged. Added optional props, and changes to existing APIs:
@@ -173,6 +178,7 @@ Props added; nothing renamed or removed.
 - **`BottomBar`**: API as above. Strip padding 16/24, `paddingBottom` 16 + `insets.bottom` (16 with the iOS keyboard up); `cta-text` 4 + inset with a 4 gap (drawn as `full-cta` when `secondary` is missing). `children` mode is a column with gap 8 and the same insets.
 - **`SheetHeader`**: API as above; `grabber` default stays true (it draws the 21pt grabber row and the sheet's top radius, for standalone/DevKit use). Inside `CustomBottomSheetModal`, pass `grabber={false}`: gorhom draws the handle. The title row is `minHeight` 44, so a long title wraps. Close X is heroicons outline `XMarkIcon` 24 at `textDim`, 10pt hitSlop.
 - **`SheetFooter`**: API as above. The secondary link is plain SemiBold 14/20 `brandText` text (12pt hitSlop), not `Button`. `paddingBottom` 16 + `insets.bottom`.
+  - (ENG-433) Added `tone?: "default" | "danger"`; the default is unchanged. `danger` draws the primary as the kit Destructive (`variant="warning"`: red label on the neutral box) and the link in `textBody` (70% black). Proven by 2094:24597 ("Cancel the whole booking" over "Keep it"), diffed 0.66% iOS / 1.62% Android.
 - **`CustomBottomSheetModal`**: every sheet now gets the kit grabber (44×5 `line`, 8 above and below, r24 top). `frame` now only selects the 60% scrim (dark mode only since ENG-427 D1; light is 40% on every sheet, see below). With the keyboard up (ENG-438), a numeric snap keeps its height and makes room for the keyboard (iOS: grows by keyboard − inset and pads its scroll content by the same; Android: capped to the room above the keyboard) instead of being scaled by 0.9; percentage snaps still go to 90%.
 - **`ConfirmSheet`**: props as before, plus (ENG-438) `onDismiss`, `onReady(height)` and `error`. Draws 2110:30387: `SheetHeader` (no X), body 14/20 `textBody`, actions column (padding 16/24/4, gap 4) with `warning` (danger, `minHeight` 56 passed by the sheet) or `primary` (default) full width and `ghost tone="muted"` Cancel below. Snap height from the measured title and body lines (`confirmSheetHeight`; 285 + inset before they are measured), handed to `onReady(height)`; an error that appears keeps the last measured height until its lines are in.
 
