@@ -6,6 +6,12 @@ import { TextInput } from "react-native";
 import TestRenderer, { act } from "react-test-renderer";
 
 jest.mock("@/lib/theme", () => ({ useTheme: () => ({ color: require("@/lib/design-tokens").lightColors, isDark: false }) }));
+// jest's react-native reports the system text size as 2; the frames are drawn at 1.
+let mockFontScale = 1;
+jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
+  __esModule: true,
+  default: () => ({ width: 390, height: 844, scale: 3, fontScale: mockFontScale }),
+}));
 jest.mock("../core/text", () => {
   const { Text: T } = require("react-native");
   return { Text: ({ children, ...props }: any) => <T {...props}>{children}</T> };
@@ -53,6 +59,20 @@ describe("TextField grow (2083:14692, 2168:31080, 2168:31313 Usage tips)", () =>
     expect(heightAfter(20.3)).toBe(48);
     // Ten lines stop at five.
     expect(heightAfter(201.6)).toBeCloseTo(48 + 4 * 20.16);
+  });
+
+  it("scales the line with the system text size, so a large-text line is not cut off", () => {
+    mockFontScale = 1.3;
+    try {
+      const { renderer, input, style } = field({ multiline: true, grow: true, value: "" });
+      // One line at 1.3 still rounds to one line, and the box grows by the extra 0.3 × 20.16.
+      expect(style.height).toBeCloseTo(48 + 0.3 * 20.16);
+      act(() => input.props.onContentSizeChange({ nativeEvent: { contentSize: { width: 300, height: 3 * 26.2 } } }));
+      const next = Object.assign({}, ...[renderer.root.findByType(TextInput).props.style].flat(3).filter(Boolean));
+      expect(next.height).toBeCloseTo(48 - 20.16 + 3 * 1.3 * 20.16);
+    } finally {
+      mockFontScale = 1;
+    }
   });
 
   it("draws the empty field's placeholder as one line, keeps it spoken, and drops it once there is text", () => {

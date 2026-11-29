@@ -8,6 +8,7 @@ import {
   TextInputProps,
   View,
   ViewStyle,
+  useWindowDimensions,
 } from "react-native";
 import { Text } from "./text";
 
@@ -25,7 +26,7 @@ const FOCUS_BORDER = 1.5;
 const GROW_LINE = 20.16;
 const GROW_PADDING = (FIELD_HEIGHT - 2 * BORDER - GROW_LINE) / 2;
 /** Five lines, then the input scrolls. No frame draws a cap; "a sensible max" is the main thread's call. */
-const GROW_MAX_HEIGHT = FIELD_HEIGHT + 4 * GROW_LINE;
+const GROW_MAX_LINES = 5;
 
 export function RequiredMark() {
   const { color } = useTheme();
@@ -228,6 +229,9 @@ export function TextField({
   // input 56 high (8 over the frames' 48), while its text lays out at one 20-pt line. Android's content size includes
   // the padding, iOS's does not.
   const [lines, setLines] = useState(1);
+  // Font scaling is on in the kit, so a line is 20.16 × the system text size; at 1 the box is the frames' 48.
+  const line = GROW_LINE * useWindowDimensions().fontScale;
+  const growHeight = Math.max(FIELD_HEIGHT, FIELD_HEIGHT - GROW_LINE + Math.min(lines, GROW_MAX_LINES) * line);
   const surface = useFieldSurfaceStyle({
     focused,
     error: Boolean(error),
@@ -256,7 +260,7 @@ export function TextField({
       onContentSizeChange={(event) => {
         if (growing) {
           const text = event.nativeEvent.contentSize.height - (Platform.OS === "android" ? 2 * GROW_PADDING : 0);
-          setLines(Math.max(1, Math.round(text / GROW_LINE)));
+          setLines(Math.max(1, Math.round(text / line)));
         }
         onContentSizeChange?.(event);
       }}
@@ -269,7 +273,7 @@ export function TextField({
           textAlignVertical: multiline ? "top" : "center",
         },
         // Android lays the line out at the font's own 20.16 too, not with its taller font padding (see `GROW_PADDING`).
-        growing ? { includeFontPadding: false, height: Math.min(GROW_MAX_HEIGHT, FIELD_HEIGHT + (lines - 1) * GROW_LINE) } : null,
+        growing ? { includeFontPadding: false, height: growHeight } : null,
         style,
       ]}
       multiline={multiline}
