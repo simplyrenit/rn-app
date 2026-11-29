@@ -129,9 +129,10 @@ export function Confirming({ booking, receivedAt }: { booking: BookingCustomer; 
           title={booking.product.title}
           image={booking.product.cover_image}
           lines={[datesLine(booking), `${bookingHow(booking)} · ${booking.shop.name}`]}
-          // The 05 Footer pads 12/16 (24858, 32490, 32561); SummaryCard pads 16, which 06's booking details keeps.
+          // The 05 Footer pads 12/16 (24858, 32490, 32561); SummaryCard pads `space.md` (14) all round, which 06's
+          // booking details keeps, so the line moves 2 in from the sides and 2 out at the top and bottom.
           footer={
-            <View style={{ marginVertical: -4 }}>
+            <View style={{ marginVertical: -2, marginHorizontal: 2 }}>
               <MoneyLine label="Paid now · counts toward the rent" amount={amount} />
             </View>
           }

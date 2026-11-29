@@ -1,5 +1,7 @@
+import type { BookingCustomer } from "@/lib/booking";
 import type { MyDetailsResponse } from "@/lib/my-details";
 import { Image } from "react-native";
+import { booking as customerBooking } from "./05-booking";
 import type { DevFixture } from "./registry";
 
 // ENG-430 G1: review and book (2089:26998, 27091, 27180, 27264, 27349, 27469) and the booking window (2089:34317, 34379,
@@ -165,24 +167,10 @@ const windows = (earlyFrom: string | null = null) =>
     ...(earlyFrom && i === 0 ? { early_from: earlyFrom } : {}),
   }));
 
-const booking = (over: object = {}) => ({
-  number: "RN-24831",
-  stage: "confirmed",
-  ring_state: "",
-  exit: "",
-  exit_reason: "",
-  ...DATES,
-  days: 3,
-  delivery_mode: "pickup",
-  delivered_by: "shop",
-  shop: { name: SHOP, locality: "Indiranagar", hours_first_day: { open: "10:00", close: "20:00" } },
-  window: null,
-  window_request: null,
-  pay_now: null,
-  can: [],
-  server_time: SERVER_TIME,
-  ...over,
-});
+// The whole customer body (05-booking's), not just the fields the window screen reads: under a design session the
+// Booking screen a previous fixture opened stays in the stack, reads this same `GET …/RN-24831/` and needs every list.
+const booking = (over: Partial<BookingCustomer> = {}) =>
+  customerBooking({ stage: "confirmed", ring_state: "", payments: [], can: [], ...over });
 
 const windowFixture = (body: object, slots: object[], picked?: string): DevFixture => ({
   route: "BookingWindow",

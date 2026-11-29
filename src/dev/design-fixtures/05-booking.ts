@@ -70,8 +70,9 @@ const paidNow: MoneyRow = {
   at: SERVER_TIME,
 };
 
-/** One customer booking: the speaker from SkyHire, Sat 24 – Mon 26 Oct, self pickup, ₹99 paid by UPI. */
-const booking = (over: Partial<BookingCustomer> = {}, money: Partial<BookingCustomer["money"]> = {}): BookingCustomer => ({
+/** One customer booking: the speaker from SkyHire, Sat 24 – Mon 26 Oct, self pickup, ₹99 paid by UPI. Also the
+ * body of 05-review's window fixtures, so a Booking screen left under them in the stack reads a whole booking. */
+export const booking = (over: Partial<BookingCustomer> = {}, money: Partial<BookingCustomer["money"]> = {}): BookingCustomer => ({
   number: NUMBER,
   stage: "ringing",
   ring_state: "ringing",

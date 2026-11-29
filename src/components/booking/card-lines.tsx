@@ -204,7 +204,14 @@ export function LineRow({
   const chipList = chips.map(({ chip, onView }) =>
     // A chip with an action (View) keeps the local chip: the kit pill has no slot for one.
     review && !onView ? (
-      <StatusPill key={chip.text} label={chip.text} tone={chip.tone} style={{ alignSelf: "flex-start" }} />
+      <StatusPill
+        key={chip.text}
+        label={chip.text}
+        tone={chip.tone}
+        // 27469 draws "Just booked by someone else" 191 wide in the 189 text column: the pill runs over the column
+        // into the row's 12 gap. Without the room RN wrapped it to two lines.
+        style={{ alignSelf: "flex-start", marginRight: chipsUnder ? 0 : -12 }}
+      />
     ) : (
       <Chip key={chip.text} chip={chip} onView={onView} />
     )
