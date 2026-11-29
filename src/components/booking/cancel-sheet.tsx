@@ -174,10 +174,13 @@ export const CancelSheet = forwardRef<
             {line}
           </Text>
         ))
-      ) : failed ? null : (
-        <View accessible={live} accessibilityRole="progressbar" accessibilityLabel="Working out what cancelling does">
+      ) : failed ? null : live ? (
+        <View accessible accessibilityRole="progressbar" accessibilityLabel="Working out what cancelling does">
           <Skeleton width="100%" height={48} />
         </View>
+      ) : (
+        // The measuring copy only needs the height: an unseen Skeleton would keep its loop running.
+        <View style={{ height: 48 }} />
       )}
       {note ? (
         <Text
