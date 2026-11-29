@@ -496,8 +496,8 @@
 2089:30410	android	pass	1.42%, clean.
 2089:30477	ios	pending	ENG-463 added Continue with mobile number; needs a signed-out device to diff (Decision 3). Jest (rentals.test.tsx) checks the Top bar over ProfilePreAuth.
 2089:30477	android	pending	As iOS.
-2089:30544	ios	pass	0.91%: shop/home.tsx gives 16 under the shop Segments where the frame has 12 and the frame's Segments are 46 (stroke in layout), which cancel to 2pt; ENG-433 handoff.
-2089:30544	android	text-width	3.00%: as iOS plus Android text rasterising; card list lines up.
+2089:30544	ios	fail-heatmap	0.91%, but the heat map shows the Rentals heading and its Segments 2pt low: shop/home.tsx gives 16 under the shop Segments where the frame has 12 (ENG-433), less the frame's 46 Segments (stroke counted in layout); the cards line up.
+2089:30544	android	fail-heatmap	3.00%: the ENG-433 16-vs-12 gap as iOS plus Android text rasterising; the cards line up.
 2089:32884	ios	fail-heatmap	Conflicts with 05 24858/32490 (merged, passing); the 05 fix-pass layout wins (Decision 1): ring steps unboxed, 14/20 body, Get help row.
 2089:32884	android	fail-heatmap	As iOS (Decision 1).
 2089:32972	ios	fail-heatmap	As 32884: the 05 fix-pass layout wins (Decision 1).
@@ -518,12 +518,12 @@
 2089:35964	android	text-width	0.91%; crops .s628 2.15% (Android multi-line drift), .s817 1.48% (.s817 stops at the emulator's 766 max scroll).
 2089:36101	ios	fail-heatmap	1.71%: CodeBoxes 64 high on surfaceRaised where the frame draws 44x56 #F2F2F2 boxes (capture/code.tsx, ENG-432); rest clean.
 2089:36101	android	fail-heatmap	3.08%: CodeBoxes (ENG-432) plus Android text drift.
-2089:36633	ios	fail-heatmap	Sheet box at the sheet top 0.65% (diffs/ios/2089-36633.sheet); Send request is disabled until a note is typed (noteHold, behaviour) where the frame draws it live; the iOS placeholder sits 1.3pt lower (UITextView lineHeight, measured). Sheet box (body above the footer) is the diff; the split (.split, footer bottom-aligned clean) counts the 7pt status-bar crop above the sheet.
-2089:36633	android	fail-heatmap	Sheet box 1.39%: Send request disabled as iOS; Android's multiline placeholder ignores lineHeight 24 (lines 20pt apart).
-2089:36742	ios	pass	Sheet box at the sheet top 0.28%, clean; footer clean in the split (.split, which counts the 7pt status-bar crop above the sheet).
-2089:36742	android	pass	Sheet box 0.63%, clean.
-2089:36846	ios	pass	Sheet box at the sheet top 0.54% (sheet snaps at content height: 165 on iOS with the 34pt inset vs 178), clean.
-2089:36846	android	text-width	Sheet box 3.27%: Android multi-line text about 2/3pt shorter per paragraph; layout matches.
+2089:36633	ios	fail-heatmap	Hand split 8.96% counts the 7pt status-bar crop above a sheet that sits at y169 as drawn; sheet box at the sheet top 0.65% (diffs/ios/2089-36633.sheet). Send request is disabled until a note is typed (noteHold, behaviour) where the frame draws it live; the iOS placeholder sits 1.3pt lower (UITextView lineHeight, measured).
+2089:36633	android	fail-heatmap	Hand split 12.19% counts the 30pt status-bar crop difference (sheet at y169 as drawn); sheet box 1.39%: Send request disabled as iOS, and Android's multiline placeholder ignores lineHeight 24 (lines 20pt apart).
+2089:36742	ios	fail-heatmap	Hand split 2.64% is only the 7pt status-bar crop above a sheet at y169 as drawn; sheet box at the sheet top 0.28% (diffs/ios/2089-36742.sheet) and the footer are clean.
+2089:36742	android	fail-heatmap	Hand split 5.95% is only the 30pt status-bar crop difference; sheet box 0.63% (diffs/android/2089-36742.sheet), clean.
+2089:36846	ios	fail-heatmap	Hand split 6.43% is the crop: the sheet snaps at content height (y165 with the 34pt inset vs 178); sheet box at the sheet top 0.54% (diffs/ios/2089-36846.sheet), clean.
+2089:36846	android	fail-heatmap	Hand split 12.71% is the crop (sheet at y199); sheet box 3.27% (diffs/android/2089-36846.sheet): Android multi-line text about 2/3pt shorter per paragraph, layout matches.
 2089:36971	ios	fail-heatmap	Hand split 129: 2.01%; crops .s400/.s670 fail because the masked Call via Renit button stays beside the Rider row (Decision 2 open), 80pt; aligned past it 0.63%/0.55% (diffs/ios/2089-36971.s*.shift80).
 2089:36971	android	fail-heatmap	Hand split 2.02%; crops .s400/.s615 aligned past the Decision 2 Call button 2.82%/2.48% (Android text drift).
 2089:37117	ios	fail-heatmap	Hand split 129: 2.01%: Decision 2 open, masked CallButton kept beside the Rider row; the disc calls the rider's own phone (ENG-414); rest clean.

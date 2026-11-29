@@ -2,13 +2,15 @@
  "ref": "../figma/06/2089-36633.png",
  "app": "ios-2089-36633.png",
  "platform": "ios",
- "mismatch_pct": 0.65,
+ "mismatch_pct": 8.955,
  "threshold_pct": 2.0,
- "pass": true,
+ "pass": false,
  "compared_px": [
   1170,
-  1623
+  2289
  ],
- "app_scaled_height": 1623,
- "uncovered_rows": 0
+ "app_scaled_height": 2289,
+ "uncovered_rows": 0,
+ "split_bottom_pt": 113.0,
+ "seam_hidden_rows": 18
 }
