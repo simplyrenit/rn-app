@@ -287,7 +287,7 @@ export default function RentalSettingsScreen() {
           </View>
 
           {/* The Open switch above only means something if this phone can ring. 2096:26472 draws the inline card. */}
-          <RingPermissionCard enabled={shop.can_take_bookings === true} permission={ringPerm} layout="inline" />
+          <RingPermissionCard enabled={shop.can_take_bookings === true} permission={ringPerm} layout="inline" icon="warning" />
         </View>
 
         {/* Handover hours: a 1pt hairline card, r12, 16 inside, 8 between its lines. */}
@@ -406,6 +406,7 @@ export default function RentalSettingsScreen() {
       />
       {pickingDay ? (
         <DayPickerModal
+          variant="settings"
           value={shop.closed_until}
           minDate={tomorrowIst()}
           onCancel={() => setPickingDay(false)}

@@ -16,15 +16,21 @@ import { useTheme } from "@/lib/theme";
 import React, { useEffect, useState } from "react";
 import { TextInput, TouchableOpacity, View } from "react-native";
 import { ChevronRightIcon } from "react-native-heroicons/mini";
-import { MapPinIcon } from "react-native-heroicons/outline";
+import { ChevronRightIcon as OutlineChevronRightIcon, MapPinIcon } from "react-native-heroicons/outline";
 
-// The checkbox draws its 22 pt box inside a 44 pt target pulled 12 pt left, so
-// the label beside it starts here. The chips line up under the label.
-const CHECK_LABEL_INSET = 32;
+// The checkbox draws its 22 pt box inside a 44 pt target pulled (44 − 22) / 2 = 11 pt left (ENG-440 D5), so the
+// label beside it starts here. The chips line up under the label.
+const CHECK_LABEL_INSET = 33;
 /** The block's own rhythm (2083:14692 "Pickup"): label, picker and link 12 apart. */
 const BLOCK_GAP = 12;
 /** A picker is 50 (12 / 24 / 12 inside its hairline), its chevron 12 from the right edge. */
 const PICKER_HEIGHT = 50;
+/**
+ * `variant="edit"`: the edit-listing form's Pickup (11 2096:26057): the label and its hint 2 apart, the block 8
+ * apart, and the 48 field box (16 a side) with the glyph at 70%, an outline chevron at 60%, both 1.25 strokes.
+ */
+const EDIT = { blockGap: 8, labelGap: 2, stroke: 1.25 } as const;
+export type PickupFieldVariant = "review" | "edit";
 
 interface Props {
   location: LocationValue | null;
@@ -43,6 +49,8 @@ interface Props {
   onChange: () => void;
   onChangeFlat: (text: string) => void;
   onSaveAs: (type: AddressType | null) => void;
+  /** `review` (default): the listing flow's Review (10, 2083:14692). `edit`: see EDIT. */
+  variant?: PickupFieldVariant;
 }
 
 /** The flat, building and landmark line, on the shared field surface. */
@@ -94,13 +102,16 @@ export function PickerField({
   placeholder,
   onPress,
   accessibilityLabel,
+  variant = "review",
 }: {
   icon: React.ReactNode;
   value: string | null;
   placeholder: string;
   onPress: () => void;
   accessibilityLabel: string;
+  variant?: PickupFieldVariant;
 }) {
+  const edit = variant === "edit";
   const { color } = useTheme();
   const feedback = usePressFeedback();
   return (
@@ -113,12 +124,16 @@ export function PickerField({
       accessibilityLabel={accessibilityLabel}
       style={feedback.pressStyle}
     >
-      <FieldShell style={{ minHeight: PICKER_HEIGHT, paddingRight: 12 }}>
+      <FieldShell style={edit ? undefined : { minHeight: PICKER_HEIGHT, paddingRight: 12 }}>
         {icon}
         <Text fontSize="text-md" lineHeight={24} tone={value ? "default" : "dim"} numberOfLines={1} style={{ flex: 1 }}>
           {value || placeholder}
         </Text>
-        <ChevronRightIcon size={20} color={color.textDim} />
+        {edit ? (
+          <OutlineChevronRightIcon size={20} color={color.textDim} strokeWidth={EDIT.stroke} />
+        ) : (
+          <ChevronRightIcon size={20} color={color.textDim} />
+        )}
       </FieldShell>
     </TouchableOpacity>
   );
@@ -146,8 +161,10 @@ export function PickupField({
   onChange,
   onChangeFlat,
   onSaveAs,
+  variant = "review",
 }: Props) {
   const { color } = useTheme();
+  const edit = variant === "edit";
   const saved = location ? addressAtPoint(addresses, location, location.fullAddress) : undefined;
   const savedFlat = saved ? flatAndLandmark(saved) : "";
   const area = location?.locality || saved?.locality || "";
@@ -162,8 +179,8 @@ export function PickupField({
 
   return (
     // The trailing margin is the form's field gap, which the edit form (ENG-436) relies on.
-    <View style={{ marginBottom: density.fieldGap, gap: BLOCK_GAP }}>
-      <View style={{ gap: 4 }}>
+    <View style={{ marginBottom: density.fieldGap, gap: edit ? EDIT.blockGap : BLOCK_GAP }}>
+      <View style={{ gap: edit ? EDIT.labelGap : 4 }}>
         <Text role="fieldLabel">Pickup</Text>
         <Text role="fieldHint">Renters see only your area until they book.</Text>
       </View>
@@ -171,7 +188,14 @@ export function PickupField({
       {/* One picker for a saved address and any other spot (2083:14692): the area it is in. A saved address is
           named in the label; its flat line is behind "Edit flat or landmark", as the frame draws it. */}
       <PickerField
-        icon={<MapPinIcon size={20} color={location ? color.text : color.textDim} strokeWidth={1.5} />}
+        icon={
+          <MapPinIcon
+            size={20}
+            color={location ? (edit ? color.textBody : color.text) : color.textDim}
+            strokeWidth={edit ? EDIT.stroke : 1.5}
+          />
+        }
+        variant={variant}
         value={area || null}
         placeholder="Set pickup location"
         onPress={() => {

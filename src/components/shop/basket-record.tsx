@@ -112,6 +112,8 @@ function ItemCard({
       <View style={{ flexDirection: "row", alignItems: "flex-start", gap: space.sm }}>
         {moment === "return" ? (
           <CheckBox
+            // 24 r6, as the shop's tick rows draw it (09 2095:24071).
+            size={24}
             checked={item.received}
             onPress={() => (locked ? undefined : onReceived(!item.received))}
             accessibilityLabel={`${item.title} received`}

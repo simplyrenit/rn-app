@@ -39,11 +39,12 @@ export default function EditCategory() {
       <View style={{ flex: 1 }}>
         <SubpageHeader title="Edit category" />
 
-        {/* 2095:23112 Search: 8 above the field (TaxonomyList, ENG-435, owns the 12 below it). */}
+        {/* 2095:23112 Search: 8 above the field (TaxonomyList's screen variant owns the 8 below it). */}
         <View style={{ height: 8 }} />
         <TaxonomyList
           items={categories}
           onSelect={onSelect}
+          variant="screen"
           // The icon column was reserved and left empty here, while the same
           // taxonomy carried photographs on Home and identical cubes in the
           // listing flow. One glyph family, everywhere.

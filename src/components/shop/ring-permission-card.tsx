@@ -4,7 +4,7 @@ import { ringNotice } from "@/lib/ring-permission";
 import { useTheme } from "@/lib/theme";
 import React, { useEffect } from "react";
 import { TouchableOpacity, View } from "react-native";
-import { BellIcon, BellSlashIcon } from "react-native-heroicons/outline";
+import { BellIcon, BellSlashIcon, ExclamationTriangleIcon } from "react-native-heroicons/outline";
 
 /**
  * The warning for a phone that will not ring: why, and the one control that fixes it
@@ -17,16 +17,20 @@ import { BellIcon, BellSlashIcon } from "react-native-heroicons/outline";
  * - `stacked` (default; 2097:31046, the listing flow and the settings screens): a 22 bell-slash and the 16/24 title
  *   in a row, the 14/20 body, then a 44 outline button, 8 apart.
  * - `inline` (Today, 2083:16603 / 2091:20870, the kit Notice card): a 20 bell beside a column of the 14/20 title,
- *   body and a SemiBold text link, 4 apart.
+ *   body and a SemiBold text link, 4 apart. `icon="warning"` swaps the bell for the kit warning triangle, as the
+ *   settings screen draws it (12 2096:26472 "Notice · Turn on notifications…", ENG-440).
  */
 export function RingPermissionCard({
   enabled,
   permission,
   layout = "stacked",
+  icon = "bell",
 }: {
   enabled: boolean;
   permission: RingPermissionControl;
   layout?: "inline" | "stacked";
+  /** Inline only: the leading glyph. */
+  icon?: "bell" | "warning";
 }) {
   const { color } = useTheme();
   const { state, askOnce, ask, openSettings } = permission;
@@ -43,7 +47,11 @@ export function RingPermissionCard({
   if (layout === "inline") {
     return (
       <View accessible={false} accessibilityRole="alert" style={[card, { flexDirection: "row", gap: 12 }]}>
-        <BellIcon size={20} color={color.warning} strokeWidth={1.5} />
+        {icon === "warning" ? (
+          <ExclamationTriangleIcon size={20} color={color.warning} strokeWidth={1.5} />
+        ) : (
+          <BellIcon size={20} color={color.warning} strokeWidth={1.5} />
+        )}
         <View style={{ flex: 1, gap: 4, alignItems: "flex-start" }}>
           <Text fontSize="text-sm" fontWeight="font-semibold" lineHeight={20}>
             {notice.title}

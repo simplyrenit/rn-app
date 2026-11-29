@@ -55,7 +55,7 @@ const tomorrowNineIst = () => {
 };
 
 /** One quote body: 3 days × ₹550, GST inside the rent, Renit's ₹59 fee waived, ₹99 now, ₹3,000 deposit due Sat 24 Oct. */
-const quote = (over: object = {}) => ({
+export const quote = (over: object = {}) => ({
   product: speaker.name,
   ...DATES,
   days: 3,
@@ -86,7 +86,7 @@ const quote = (over: object = {}) => ({
   ...over,
 });
 
-const review = (params: object, body: object, design: object = { ticked: true }): DevFixture => ({
+export const review = (params: object, body: object, design: object = { ticked: true }): DevFixture => ({
   route: "ReviewAndBook",
   params: { item: speaker, ...DATES, delivery_mode: "pickup", ...params, design },
   responses: { "POST /api/bookings/quote/": body },

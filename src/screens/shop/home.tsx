@@ -55,8 +55,9 @@ export default function ShopHome({ mine }: { mine?: React.ReactNode }) {
   return (
     <NonScrollableContainer>
       {mine ? null : <SubpageHeader title="Your shop" />}
-      {/* 2091:20977: 8 above the segments, 16 under them to the content. */}
-      <View style={{ paddingHorizontal: SCREEN_GUTTER, paddingTop: 8, paddingBottom: 16 }}>
+      {/* 2091:20977: 8 above the segments, 16 under them to the content. My rentals starts 14 under them: 2089:30544
+          draws its heading at y66 = 8 + 44 + 14 (its Segments are 46 only because Figma counts the stroke). */}
+      <View style={{ paddingHorizontal: SCREEN_GUTTER, paddingTop: 8, paddingBottom: mode === "mine" ? 14 : 16 }}>
         <Segments options={mine ? WITH_MINE : SHOP_MODES} value={mode} onChange={setMode} />
       </View>
       <View style={{ flex: 1 }}>

@@ -179,10 +179,13 @@ export default function KycIntroScreen() {
           </Text>
         </Panel>
 
-        {/* The kit CheckBox is a 44 target whose 22 box sits 11 down and 11 in (D5, ENG-426): the row starts 10 higher
-            and the sentence 10 lower, so the sentence lands where the frame puts it, 12 right of a 24 box (x36, w306). */}
-        <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 4, marginTop: -10 }}>
+        {/* 2089:30670 "Consent tick": a 24 box, the sentence 12 right of it (x36, w306), both at the row's top. The kit
+            CheckBox's 44 target centres the box 10 down and ends 10 past it: the row starts 10 higher, the sentence
+            10 lower, and 2 after the target. */}
+        <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 2, marginTop: -10 }}>
           <CheckBox
+            size={24}
+            offLine="brandPanelLine"
             checked={agreed}
             onPress={() => setAgreed((value) => !value)}
             accessibilityLabel={words.consent}

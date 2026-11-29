@@ -512,11 +512,12 @@ export function AboutProductForm({
           onChange={openLocationPicker}
           onChangeFlat={(text) => setPickup((current) => current && { ...current, fullAddress: text })}
           onSaveAs={() => {}}
+          variant="edit"
         />
       </View>
 
       {/* Its own ₹ (2096:26057 "Price": the glyph as text, 8 before the figure). */}
-      <PlanPricing value={plans} onChange={setPlans} showErrors />
+      <PlanPricing value={plans} onChange={setPlans} showErrors variant="edit" />
 
       <AmountField
         label="Security deposit"

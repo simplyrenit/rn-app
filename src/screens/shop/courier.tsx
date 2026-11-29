@@ -410,7 +410,7 @@ export function CourierPack({ booking, courier, receivedAt, design }: Props) {
         {live ? <RiderContact rider={courier.rider} /> : null}
         {live ? <CallButton copy={courierCall(dayBlock(booking))} /> : null}
 
-        <GetHelp booking={booking} layout="list" />
+        <GetHelp booking={booking} layout="list" padded />
         <BookingDetailsRow number={number} />
       </ScrollView>
       {bar ? <BottomBar primary={bar} /> : null}
@@ -548,7 +548,7 @@ export function CourierReturn({ booking, courier, receivedAt, watching, design }
 
         {out ? <CallButton copy={courierCall(dayBlock(booking))} /> : null}
 
-        <GetHelp booking={booking} layout="list" />
+        <GetHelp booking={booking} layout="list" padded />
         <BookingDetailsRow number={number} />
       </ScrollView>
       {bar ? <BottomBar primary={bar} /> : null}
@@ -566,6 +566,8 @@ export function ReportProblemRow({ number, sub }: { number: string; sub: string 
         label="Report a problem"
         subLabel={line}
         subLines={2}
+        // 2096:27261 "List row · Report a problem": 390×70, p12/24, hugging its text like the Get help row under it.
+        padded
         accessibilityLabel={`Report a problem. ${line}`}
         onPress={() => navigation.navigate("ShopReportProblem", { number })}
       />

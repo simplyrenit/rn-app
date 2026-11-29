@@ -140,7 +140,7 @@ describe("shop handover (2094:23133, 23337)", () => {
       expect.arrayContaining([
         "Hand over the DJI Mini 4 Pro",
         "Today · RN-24812 · Self pickup",
-        "Kabir A. · collecting 10:00 – 11:00 am",
+        "Kabir A. · collecting 10:00\u00A0– 11:00\u00A0am",
         "pill:Kabir is on the way, 9:52 am:success",
         "pill:Deposit paid:success",
         "chip:Ready for you:selected",
@@ -270,7 +270,7 @@ describe("shop return (2096:26964, 27115, 27261)", () => {
 describe("courier return (2096:27377, 27556)", () => {
   it("arriving, and back at the shop with the receipt notice", () => {
     expect(texts(render(ShopReturnScreen, "2096:27377"))).toEqual(
-      expect.arrayContaining(["Item arriving", "Item arriving Thu 26 Nov, 4:00 – 6:00 pm: it is with the rider now"])
+      expect.arrayContaining(["Item arriving", "Item arriving Thu 26 Nov, 4:00\u00A0– 6:00\u00A0pm: it is with the rider now"])
     );
     expect(texts(render(ShopReturnScreen, "2096:27556"))).toEqual(
       expect.arrayContaining([

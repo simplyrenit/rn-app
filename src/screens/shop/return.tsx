@@ -120,7 +120,7 @@ function Return({
           <Steps steps={shopReturnSteps(booking, recorded)} />
         )}
 
-        {nothingLeft ? <GetHelp booking={booking} layout="list" /> : null}
+        {nothingLeft ? <GetHelp booking={booking} layout="list" padded /> : null}
 
         {/* A handover record that was never made or finished: the payout still waits for it,
             and an `out` booking lands here, so this is where it is found (review r1 #1). */}
@@ -191,7 +191,7 @@ function Return({
 
         <ClaimRows ids={booking.claims} role="owner" />
 
-        {nothingLeft ? null : <GetHelp booking={booking} layout="list" />}
+        {nothingLeft ? null : <GetHelp booking={booking} layout="list" padded />}
         <BookingDetailsRow number={number} />
       </ScrollView>
       {bar ? (

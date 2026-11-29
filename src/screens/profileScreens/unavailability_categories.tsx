@@ -37,6 +37,8 @@ export default function UnavailabilityCategories() {
         <TaxonomyList
           items={categories}
           onSelect={onPress}
+          variant="screen"
+          searchGlyph={24}
           preferRemoteIcon={false}
           // What choosing the row on the sub-category step does.
           onSearchSelect={(cat, sub) =>

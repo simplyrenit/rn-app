@@ -77,7 +77,8 @@ function OtherOwner({ product, onAsk }: { product: BackendProduct; onAsk: () => 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <View style={{ paddingTop: 8, gap: 12 }}>
-      <SectionHeader title={title} gutter={false} flush />
+      {/* "Other dates for this {title}" is one line at 390 (2089:32732) and wraps at 360 dp rather than being cut. */}
+      <SectionHeader title={title} gutter={false} flush titleLines={2} />
       {children}
     </View>
   );

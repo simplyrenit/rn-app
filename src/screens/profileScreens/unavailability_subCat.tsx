@@ -41,6 +41,7 @@ export default function UnavailabilitySubCatScreen() {
         <TaxonomyList
           items={subcategories}
           onSelect={onPress}
+          variant="screen"
           contextLabel={categoryDisplayName(category)}
           onContextPress={() => navigation.goBack()}
           // 2097:32606 draws the sub-category rows without the parent's glyph (REVIEW b1-01).

@@ -128,6 +128,8 @@ export default function ShopAddressScreen() {
       primary={{
         label: "Save shop address",
         accessibilityLabel: "Save shop address",
+        // 2097:30195 draws this half's label 14/20, so it clears the button's edges at half width (and at 360 dp).
+        labelSize: "compact",
         onPress: () => void save(),
         loading: saving,
         disabled: saving || naming || !picked.locality,

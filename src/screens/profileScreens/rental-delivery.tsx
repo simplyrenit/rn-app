@@ -594,17 +594,24 @@ function DeliveryEditor({ shop, design }: { shop: Shop; design?: DeliveryDesign 
                       ) : null}
                       {everyOff ? (
                         <View accessibilityLiveRegion="polite">
-                          <Notice tone="warning" title="Every area is off">
-                            Nobody can get delivery. Customers can still pick up.{"\n"}
-                            <Text
-                              fontSize="text-sm"
-                              fontWeight="font-semibold"
-                              tone="brand"
-                              accessibilityRole="link"
-                              onPress={() => setDelivers(false)}
-                            >
-                              Turn delivery off instead
-                            </Text>
+                          <Notice
+                            tone="warning"
+                            title="Every area is off"
+                            action={
+                              <Text
+                                fontSize="text-sm"
+                                lineHeight={20}
+                                fontWeight="font-semibold"
+                                tone="brand"
+                                accessibilityRole="link"
+                                onPress={() => setDelivers(false)}
+                                style={{ alignSelf: "flex-start" }}
+                              >
+                                Turn delivery off instead
+                              </Text>
+                            }
+                          >
+                            Nobody can get delivery. Customers can still pick up.
                           </Notice>
                         </View>
                       ) : null}

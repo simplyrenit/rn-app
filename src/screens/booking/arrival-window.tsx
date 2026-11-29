@@ -16,6 +16,7 @@ import {
   TimeWindow,
   windowErrorText,
   windowHeading,
+  nightOf,
   windowLabel,
 } from "@/lib/booking";
 import { byRenit } from "@/lib/delivery";
@@ -148,10 +149,12 @@ export default function ArrivalWindowScreen() {
         ) : (
           <View accessibilityRole="radiogroup" style={{ flexDirection: "row", flexWrap: "wrap", columnGap: 12, rowGap: 8 }}>
             {windows.map((slot: TimeWindow) => (
-              // The kit Chip is the frame's Window (40 high, r12); the hitSlop makes the 44pt target. A night slot says
-              // whose night it is in the one label, which may wrap.
+              // The kit Chip is the frame's Window (40 high, r12); the hitSlop makes the 44pt target. Given the column's
+              // width the chip drops its 16 side padding, so "11:00 am – 12:00 pm" stays on one line at 360 dp too
+              // (2089:34317). A night slot says whose night it is in the one label, which may wrap: it keeps the padding.
               <View key={slot.start} style={{ width: column, opacity: waiting ? 0.5 : 1 }}>
                 <Chip
+                  width={nightOf(slot.start) ? undefined : column}
                   label={windowLabel(slot)}
                   selected={slot.start === picked}
                   accessibilityRole="radio"
@@ -189,14 +192,17 @@ export default function ArrivalWindowScreen() {
 
         {early ? (
           // 2089:34379 "Early tick": in the body under the notice; the bar keeps the error and the button.
-          // The kit CheckBox is a 44pt target pulled 12 left, so it ends at 32: 4 more puts the text at the frame's 36.
-          <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 4 }}>
+          // A 24 box with the text 12 right of it (x36), both at the row's top. The kit CheckBox's 44 target centres the
+          // box 10 down and ends 10 past it: the row starts 10 higher, the text 10 lower, and 2 after the target.
+          <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 2, marginTop: -10 }}>
             <CheckBox
+              size={24}
+              offLine="brandPanelLine"
               checked={earlyOk}
               onPress={() => setEarlyOk(!earlyOk)}
               accessibilityLabel="OK if it arrives early"
             />
-            <View style={{ flex: 1, gap: 2 }}>
+            <View style={{ flex: 1, gap: 2, paddingTop: 10 }}>
               <Text fontSize="text-md" fontWeight="font-semibold" onPress={() => setEarlyOk(!earlyOk)}>
                 OK if it arrives early?
               </Text>

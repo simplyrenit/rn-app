@@ -698,8 +698,15 @@ export default function ListReviewScreen() {
           </View>
         </View>
 
-        {/* Photos strip */}
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: SECTION_GAP }}>
+        {/* Photos strip. It bleeds to the screen edges and pads its content back to the gutter, so on a narrow phone
+            (360 dp) the add-more tile scrolls under the screen edge instead of being cut at the gutter, and the strip
+            ends on the gutter when scrolled. At 390 it starts and fits as 2095:24558 draws it. */}
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={{ marginBottom: SECTION_GAP, marginHorizontal: -SCREEN_GUTTER }}
+          contentContainerStyle={{ paddingHorizontal: SCREEN_GUTTER }}
+        >
           <View style={{ flexDirection: "row", gap: space.sm }}>
             {photos.map((photo) => (
               <Image
@@ -718,6 +725,7 @@ export default function ListReviewScreen() {
               accessibilityLabel="Add more photos"
               style={{
                 height: THUMB,
+                flexShrink: 0,
                 paddingHorizontal: 16,
                 borderRadius: radius.button,
                 borderWidth: 1,
@@ -729,7 +737,7 @@ export default function ListReviewScreen() {
               }}
             >
               <PlusIcon size={18} color={color.textDim} />
-              <Text fontSize="text-sm" lineHeight={20} tone="dim">
+              <Text fontSize="text-sm" lineHeight={20} tone="dim" numberOfLines={1}>
                 add more any time
               </Text>
             </TouchableOpacity>

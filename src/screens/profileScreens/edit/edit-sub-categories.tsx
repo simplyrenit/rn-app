@@ -1,6 +1,6 @@
 import { useProfile } from "@/backend/profile";
 import { NonScrollableContainer } from "@/components/core/non-scrollable-container";
-import { SubpageHeader, Text } from "@/components/core";
+import { SubpageHeader } from "@/components/core";
 import { TaxonomyList } from "@/components/post/taxonomy-list";
 import { categoryDisplayName } from "@/lib/category-icons";
 import { categoryPayload } from "@/lib/list-flow/payload";
@@ -11,10 +11,7 @@ import { toast } from "@/lib/toast";
 import { RouteProps, Subcategory, useTypedNavigation } from "@/lib/types";
 import { useRoute } from "@react-navigation/native";
 import React, { useState } from "react";
-import { TouchableOpacity, View } from "react-native";
-import { ChevronLeftIcon } from "react-native-heroicons/outline";
-import { SCREEN_GUTTER } from "@/lib/design-tokens";
-import { useTheme } from "@/lib/theme";
+import { View } from "react-native";
 
 /**
  * The PATCH that re-files a product, shared with the category screen's search
@@ -74,7 +71,6 @@ export function useSaveSubcategory(
 export default function EditSubCategories() {
   const route = useRoute<RouteProps<"EditSubCategories">>();
   const navigation = useTypedNavigation();
-  const { color } = useTheme();
   const { name, category, subcategories, categoryId, pending, liveItems } = route.params;
   const design = __DEV__ ? (route.params as { design?: { saving?: string } } | undefined)?.design : undefined;
   const { save, saving } = useSaveSubcategory(name, categoryId, pending, liveItems, design?.saving ?? null);
@@ -84,29 +80,11 @@ export default function EditSubCategories() {
       <View style={{ flex: 1 }}>
         <SubpageHeader title="Edit sub category" />
 
-        {/* 2095:23240 Context row: 56 high with a bottom hairline, 14/20 Bold. TaxonomyList's own (ENG-435) is the
-            listing sheet's 36-high row, so this screen draws its own and does not pass contextLabel. */}
-        <TouchableOpacity
-          onPress={() => navigation.goBack()}
-          accessibilityRole="button"
-          accessibilityLabel={`Back to ${categoryDisplayName(category)}`}
-          style={{
-            height: 56,
-            flexDirection: "row",
-            alignItems: "center",
-            gap: 8,
-            paddingHorizontal: SCREEN_GUTTER,
-            borderBottomWidth: 1,
-            borderBottomColor: color.line,
-          }}
-        >
-          <ChevronLeftIcon size={20} color={color.text} strokeWidth={1.5} />
-          <Text fontSize="text-sm" fontWeight="font-bold" lineHeight={20} numberOfLines={1}>
-            {categoryDisplayName(category)}
-          </Text>
-        </TouchableOpacity>
         <TaxonomyList
-          // 2095:23240 hides the rows' leading icon, as the listing flow's sheet does for its sub-categories.
+          // 2095:23240: the 56 context row with its hairline, and the rows without their leading icon.
+          variant="screen"
+          contextLabel={categoryDisplayName(category)}
+          onContextPress={() => navigation.goBack()}
           hideIcon
           items={subcategories}
           onSelect={(subcategory) => save(category, subcategory)}

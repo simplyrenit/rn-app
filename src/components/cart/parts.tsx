@@ -50,9 +50,10 @@ export function CartButton({
           pointerEvents="none"
           style={{
             position: "absolute",
-            // 2089:23201 "Cart count badge": 18 at 28, 2 in the 44 button.
-            top: onPhoto ? -2 : 2,
-            right: onPhoto ? -4 : -2,
+            // In the 44 button: Home's header draws it at x24 y4 (2083:15579 "Badge"), the product page's band at x28
+            // y2 (2089:23201 "Cart count badge").
+            top: onPhoto ? -2 : from === "home" ? 4 : 2,
+            right: onPhoto ? -4 : from === "home" ? 2 : -2,
             minWidth: 18,
             // minHeight: the digit's line grows with the font scale and a fixed 18 clipped it at 1.3x and up.
             minHeight: 18,

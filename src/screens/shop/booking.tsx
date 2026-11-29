@@ -365,7 +365,8 @@ function BookingPage({
             </View>
           ) : null}
 
-          <GetHelp booking={booking} />
+          {/* The kit two-line List row inside the gutter, no icon (2093:21769, 2095:26567, 2171:31232: 342×72, p0). */}
+          <GetHelp booking={booking} layout="list" inset />
         </View>
 
         {/* Figma's shop "End the rental early" (D16): the shop has no way to end a rental, so it reaches the desk. */}

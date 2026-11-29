@@ -331,6 +331,8 @@ const UnavailabilityFormInputs: React.FC<UnavailabilityProps> = () => {
       </BottomBar>
       {open && (
         <DateRangePicker
+          // 2097:32832: the request form's card (Sun..Sat, "D MMM", footer hairline).
+          variant="request"
           startDate={range.startDate}
           endDate={range.endDate}
           onConfirm={({ startDate, endDate }) => {

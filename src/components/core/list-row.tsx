@@ -21,7 +21,7 @@ export interface ListRowProps {
   value?: string;
   /** 24pt leading glyph. */
   leadingIcon?: ListRowIcon;
-  /** Trailing chevron at 60%. Default true. */
+  /** Trailing chevron at 60%. Default: shown unless `disabled`; an explicit value wins over `disabled`. */
   chevron?: boolean;
   /** `danger` recolours the label (and icon) to dangerStrong, as Logout. Default `default`. */
   tone?: "default" | "danger";
@@ -38,6 +38,16 @@ export interface ListRowProps {
    * (Text 342×40, 06 35767/35891/35964/37117/37174), which one line would cut off.
    */
   subLines?: number;
+  /**
+   * ENG-440, opt-in (ENG-434 R1): padded 12 top and bottom with no minimum height, so the row hugs its text and grows
+   * with a wrapping sub: 70 two-line, 110 three-line (09 2094:23133 "List row · Get help" 390×70 and "Kabir hasn't
+   * come?" 390×110, both p12/24).
+   */
+  padded?: boolean;
+  /** ENG-440, opt-in (ENG-434 R2): `dim` draws the label at 60% like its sub (09 2094:23133, the closed no-show row). */
+  labelTone?: "default" | "dim";
+  /** ENG-440, opt-in: no side padding, for a row that sits in the screen's gutter (08 2093:21769 "Get help" 342×72, p0). */
+  flush?: boolean;
 }
 
 /** The kit's two-line row height; the single row is `density.row` (56). */
@@ -58,15 +68,20 @@ export function ListRow({
   subLabel,
   value,
   leadingIcon: Icon,
-  chevron = true,
+  chevron,
   tone = "default",
   onPress,
   accessibilityLabel,
   disabled = false,
   subLines = 1,
+  padded = false,
+  labelTone = "default",
+  flush = false,
 }: ListRowProps) {
   const { color } = useTheme();
-  const ink = disabled ? color.textBody : tone === "danger" ? color.dangerStrong : color.text;
+  const ink =
+    labelTone === "dim" ? color.textDim : disabled ? color.textBody : tone === "danger" ? color.dangerStrong : color.text;
+  const showChevron = chevron ?? !disabled;
 
   return (
     <TouchableOpacity
@@ -80,8 +95,9 @@ export function ListRow({
         flexDirection: "row",
         alignItems: "center",
         gap: 16,
-        minHeight: subLabel ? TWO_LINE_HEIGHT : density.row,
-        paddingHorizontal: SCREEN_GUTTER,
+        minHeight: padded ? undefined : subLabel ? TWO_LINE_HEIGHT : density.row,
+        paddingVertical: padded ? 12 : undefined,
+        paddingHorizontal: flush ? 0 : SCREEN_GUTTER,
         // No fill of its own. The kit paints surface/default (#FFFFFF), which is
         // the light canvas; in dark the canvas is #000 and `surface` #0F0F0F,
         // so a painted row would draw grey bands across a black screen or sheet.
@@ -104,7 +120,7 @@ export function ListRow({
         </Text>
       ) : null}
       {/* The kit's chevron is a filled glyph, so the mini set, not outline. */}
-      {chevron && !disabled ? <ChevronRightIcon size={CHEVRON_SIZE} color={color.textDim} /> : null}
+      {showChevron ? <ChevronRightIcon size={CHEVRON_SIZE} color={color.textDim} /> : null}
     </TouchableOpacity>
   );
 }

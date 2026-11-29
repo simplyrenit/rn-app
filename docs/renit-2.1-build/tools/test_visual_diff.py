@@ -51,4 +51,12 @@ with tempfile.TemporaryDirectory() as d:
     Image.fromarray(screen(56)).save(app)
     short = run(ref, app, os.path.join(d, 'short'), '--app-top', str(56 * S), '--split-bottom', '68')
     assert short['seam_hidden_rows'] == 2 * S and short['uncovered_rows'] == 0 and short['mismatch_pct'] < 0.01, short
+    # A 1173 px wide reference (overflow on the right, as 2083:15347) is cut to 1170, not scaled: no drift.
+    wide = np.full((844 * S, 1173, 3), 255, np.uint8)
+    wide[:, :1170] = screen(54)
+    wide[:, 1170:] = 0
+    Image.fromarray(wide).save(ref)
+    Image.fromarray(screen(54)).save(app)
+    cut = run(ref, app, os.path.join(d, 'cut'), '--app-top', str(54 * S))
+    assert cut['compared_px'][0] == 1170 and cut['mismatch_pct'] < 0.01, cut
 print('ok')

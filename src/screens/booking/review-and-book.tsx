@@ -672,10 +672,12 @@ export default function ReviewAndBookScreen() {
         ) : null}
 
         {dlCard ? (
-          <Panel style={{ padding: space.md, gap: space.sm }}>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: space.sm }}>
+          // ENG-448 has no 2.1 frame: drawn as 2089:27180's ID check card (no border or fill, 16 above and below, 12
+          // between), with its compact outline button.
+          <View style={{ paddingVertical: 16, gap: 12 }}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
               <IdentificationIcon size={24} color={color.brandText} />
-              <Text fontSize="text-md" fontWeight="font-bold" style={{ flex: 1 }}>
+              <Text fontSize="text-md" fontWeight="font-semibold" style={{ flex: 1 }}>
                 {dlCard.title}
               </Text>
             </View>
@@ -685,6 +687,7 @@ export default function ReviewAndBookScreen() {
             {dlCard.action ? (
               <Button
                 variant="outline"
+                size="compact"
                 // The licence is matched against the ID check: without a valid one, that comes first.
                 onPress={() =>
                   kycVerified(kyc)
@@ -695,7 +698,7 @@ export default function ReviewAndBookScreen() {
                 {dlCard.action}
               </Button>
             ) : null}
-          </Panel>
+          </View>
         ) : null}
 
         {/* An item whose handover needs the ID match: the customer is told to bring an ID, with or without a check above. Not for an extension: the item is already with them. */}
@@ -769,11 +772,15 @@ export default function ReviewAndBookScreen() {
         ) : null}
 
         {terms ? (
-          <RentalTermsTick
-            checked={ticked}
-            onChange={(next) => setTickedFor(next ? terms.version : null)}
-            onOpenTerms={() => void Linking.openURL(terms.url).catch(() => navigation.navigate("Terms"))}
-          />
+          // 2089:26998 "Rental terms tick": a 24 row. The box's 44 target spills 10 into the body's gap either side.
+          <View style={{ marginVertical: -10 }}>
+            <RentalTermsTick
+              size={24}
+              checked={ticked}
+              onChange={(next) => setTickedFor(next ? terms.version : null)}
+              onOpenTerms={() => void Linking.openURL(terms.url).catch(() => navigation.navigate("Terms"))}
+            />
+          </View>
         ) : null}
 
         {/* Delivery gone: the bottom bar already says why, once. A card's refusal is said at the top. */}

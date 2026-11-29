@@ -1,6 +1,7 @@
 import type { MyDetailsResponse } from "@/lib/my-details";
 import type { Category } from "@/lib/types";
 import { Image } from "react-native";
+import { fixtures as eng440 } from "./03-eng440";
 import { fixtures as results } from "./03-results";
 import { fixtures as searchOwner } from "./03-search-owner";
 import type { DevFixture } from "./registry";
@@ -189,6 +190,7 @@ const savedTab = (favorites: unknown[]): DevFixture => ({
 export const fixtures: Record<string, DevFixture> = {
   ...results,
   ...searchOwner,
+  ...eng440,
   "2083:15120": homeSignedIn,
   "2083:15347": homeSignedIn,
   // home · Cart has items: the cart button and its badge of 2 beside a narrower field.

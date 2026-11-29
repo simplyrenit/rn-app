@@ -33,9 +33,9 @@ const asha: MyDetailsResponse = {
   bills_to_business: false,
   billing_as_business: false,
 };
-const session = { user: asha };
+export const session = { user: asha };
 
-const kyc = (over: Partial<KycStatusResponse>): KycStatusResponse => ({
+export const kyc = (over: Partial<KycStatusResponse>): KycStatusResponse => ({
   kyc_status: "none",
   case_ref: null,
   business_verified: false,
@@ -45,7 +45,7 @@ const kyc = (over: Partial<KycStatusResponse>): KycStatusResponse => ({
   updated_at: null,
   ...over,
 });
-const STATUS = "GET /kyc/merchant/status/";
+export const STATUS = "GET /kyc/merchant/status/";
 
 // The intro's 1714pt scroll (30670, edited 2026-11-28: a two-line body): the first screen, then two crops covering
 // content 734 to 1714 (max scroll 1714 − 622 = 1092).

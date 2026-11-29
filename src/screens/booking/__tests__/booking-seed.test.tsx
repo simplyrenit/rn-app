@@ -95,7 +95,7 @@ describe("33282 through the booking screen's helpers", () => {
   const now = new Date(b.server_time);
 
   it("banner and summary", () => {
-    expect(bookingBanner(b)).toMatchObject({ tone: "success", title: "Ready for handover", sub: "Collect Sat 24 Oct, 10:00 – 11:00 am" });
+    expect(bookingBanner(b)).toMatchObject({ tone: "success", title: "Ready for handover", sub: "Collect Sat 24 Oct, 10:00\u00A0– 11:00\u00A0am" });
     expect([datesLine(b), `${bookingHow(b)} · rent ${money(b.money.rent)}`]).toEqual([
       // The code names the year; the frame does not (the code's words stay, text note).
       "Sat 24 – Mon 26 Oct 2026 · 3 days",
