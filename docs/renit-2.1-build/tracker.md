@@ -306,16 +306,16 @@ Pass = mismatch ≤ 2% **and** a clean heat map (see README). Check: `live` on d
 | 11 | `2094:23609` | edit-product · live, change being checked | ENG-436 | live | todo  | todo  |  |
 | 11 | `2094:23693` | edit-product · flagged | ENG-436 | live | todo  | todo  |  |
 | 11 | `2094:23771` | edit-product · product not found | ENG-436 | fixture | todo  | todo  |  |
-| 11 | `2094:23806` | archive-sheet · confirm | ENG-436 | live | todo  | todo  |  |
-| 11 | `2094:23925` | archive-sheet · open booking error | ENG-436 | fixture | todo  | todo  |  |
+| 11 | `2094:23806` | archive-sheet · confirm | ENG-436 | fixture (seed) | todo  | todo  |  |
+| 11 | `2094:23925` | archive-sheet · open booking error | ENG-436 | fixture (seed) | todo  | todo  |  |
 | 11 | `2095:23112` | edit-category · categories | ENG-436 | live | todo  | todo  |  |
-| 11 | `2095:23240` | edit-category · sub-categories, saving | ENG-436 | live | todo  | todo  |  |
-| 11 | `2095:23328` | edit-availability · no dates yet, range picked | ENG-436 | live | todo  | todo  |  |
-| 11 | `2095:23467` | edit-availability · dates blocked | ENG-436 | fixture | todo  | todo  |  |
+| 11 | `2095:23240` | edit-category · sub-categories, saving | ENG-436 | fixture (seed) + jest | todo  | todo  |  |
+| 11 | `2095:23328` | edit-availability · no dates yet, range picked | ENG-436 | fixture (seed) | todo  | todo  |  |
+| 11 | `2095:23467` | edit-availability · dates blocked | ENG-436 | fixture (seed) | todo  | todo  |  |
 | 11 | `2095:24163` | edit-images · photos | ENG-436 | live | todo  | todo  |  |
-| 11 | `2095:24211` | edit-images · add photo sheet | ENG-436 | live | todo  | todo  |  |
+| 11 | `2095:24211` | edit-images · add photo sheet | ENG-436 | fixture (seed) | todo  | todo  |  |
 | 11 | `2095:24280` | edit-images · cover, none selected | ENG-436 | live | todo  | todo  |  |
-| 11 | `2095:24328` | edit-images · cover set | ENG-436 | live | todo  | todo  |  |
+| 11 | `2095:24328` | edit-images · cover set | ENG-436 | fixture (seed) | todo  | todo  |  |
 | 11 | `2096:25867` | edit-about-product · change waiting, prompts | ENG-436 | live | todo  | todo  |  |
 | 11 | `2096:26057` | edit-about-product · full scroll (someone else contact) | ENG-436 | live | todo  | todo  |  |
 | 10 | `2094:22625` | post-tab-gate · signed out | ENG-435 | fixture | pending  | pending  | ENG-463 added "Continue with mobile number"; 3x reference re-exported. Needs a signed-out device to diff.; ENG-463 added "Continue with mobile number"; 3x reference re-exported. Needs a signed-out device to diff. |
