@@ -489,10 +489,10 @@ export default function ReviewAndBookScreen() {
             <React.Fragment key={line.label}>
               {/* CT-23a: the rent before a price change, struck beside the new one. */}
               {card && index === 0 && wasAmount(was?.rent, quote.rent) ? (
-                <MoneyLine {...line} struck={wasAmount(was?.rent, quote.rent)} amountTone="default" />
+                <MoneyLine {...line} struck={wasAmount(was?.rent, quote.rent)} amountTone={line.amountTone ?? "default"} />
               ) : (
                 // The frames draw the fee's ₹0 black beside the struck ₹59, not as a green saving (2089:27091).
-                <MoneyLine {...line} amountTone="default" />
+                <MoneyLine {...line} amountTone={line.amountTone ?? "default"} />
               )}
               {/* Under the rent, as the design draws it (ENG-281): how the plan's price came to the day rate. */}
               {index === 0 && rateLine(quote) ? (

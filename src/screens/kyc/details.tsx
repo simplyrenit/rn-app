@@ -136,6 +136,12 @@ export default function KycDetailsScreen() {
   const [regNumber, setRegNumber] = useState("");
   const [regError, setRegError] = useState<string | undefined>();
   const [banner, setBanner] = useState<string | null>(null);
+  const scrollRef = useRef<ScrollView>(null);
+  // The banner sits at the end of the body (2089:30837). Server failures give no toast or haptic, so bring it into
+  // view or a merchant on a long business form taps and sees nothing change.
+  useEffect(() => {
+    if (banner) requestAnimationFrame(() => scrollRef.current?.scrollToEnd({ animated: true }));
+  }, [banner]);
   const [blocked, setBlocked] = useState<Blocked>(null);
   // Stays true from the request until the DigiLocker session has closed, so a second tap does nothing.
   // `busy` drives the button; the ref is the guard, because two taps in one frame both see the
@@ -344,6 +350,7 @@ export default function KycDetailsScreen() {
       <SubpageHeader title={person ? "Your details" : "Your business details"} />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <ScrollView
+          ref={scrollRef}
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={{ paddingHorizontal: SCREEN_GUTTER, paddingTop: 16, paddingBottom: 24, gap: GAP }}
         >
@@ -509,8 +516,7 @@ export default function KycDetailsScreen() {
             Next you'll open DigiLocker in a secure browser window to share your Aadhaar. You'll return to
             Renit automatically.
           </Text>
-          {/* In the body under the DigiLocker line (2089:30837), no longer in the bar. With large text on a small
-              screen it can sit below the fold while the button stays in view; the alert role and live region say it. */}
+          {/* In the body under the DigiLocker line (2089:30837), no longer in the bar; the effect above scrolls to it. */}
           {banner ? (
             <Text tone="warning" fontSize="text-sm" accessibilityRole="alert" accessibilityLiveRegion="polite">
               {banner}

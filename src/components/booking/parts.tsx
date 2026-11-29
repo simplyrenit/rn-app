@@ -396,7 +396,13 @@ export function TextButton({
       disabled={held}
       onPress={onPress}
       hitSlop={{ top: 12, bottom: 12 }}
-      style={{ alignSelf: align === "start" ? "flex-start" : "stretch", alignItems: align === "start" ? "flex-start" : "center" }}
+      // Centred on both axes: in a row parent (basket-record's Retry and Take) "stretch" grows the button to the row's
+      // height, and the label would otherwise sit at its top.
+      style={{
+        alignSelf: align === "start" ? "flex-start" : "stretch",
+        alignItems: align === "start" ? "flex-start" : "center",
+        justifyContent: "center",
+      }}
     >
       <Text
         fontSize="text-sm"
