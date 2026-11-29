@@ -29,10 +29,12 @@ export type ButtonSize = "default" | "compact";
  * `tonal` and `neutral` apply to `outline` only: the kit's #EDEDFC Secondary
  * with no edge, or the white Secondary with a #E6E6E6 edge and a black 14/20
  * label (the Home request card, 2083:15120; the sign-in and owner-profile
- * buttons). `brand` (default) and `muted` apply to `ghost` only: a purple link,
- * or the 70% black of the Confirm sheet's Cancel. Any other pairing is ignored.
+ * buttons). `brand` (default), `muted` and `danger` apply to `ghost` only: a
+ * purple link, the 70% black of the Confirm sheet's Cancel, or the red
+ * "Report a problem" link (`dangerStrong`, 09 2096:26964; the same token as
+ * `booking/parts` `TextButton tone="danger"`). Any other pairing is ignored.
  */
-export type ButtonTone = "tonal" | "neutral" | "brand" | "muted";
+export type ButtonTone = "tonal" | "neutral" | "brand" | "muted" | "danger";
 
 interface ButtonLabelStyle {
   color: string;
@@ -153,6 +155,8 @@ export function resolveButtonStyle(
             ? color.textDim
             : tone === "muted"
             ? color.textBody
+            : tone === "danger"
+            ? color.dangerStrong
             : color.brandText,
           fontWeight: "font-bold",
         },
@@ -190,7 +194,7 @@ interface Props extends React.ComponentProps<typeof TouchableOpacity> {
   children: React.ReactNode;
   variant?: ButtonVariant;
   size?: ButtonSize;
-  /** See `ButtonTone`: `tonal` | `neutral` for `outline`, `brand` | `muted` for `ghost`. */
+  /** See `ButtonTone`: `tonal` | `neutral` for `outline`, `brand` | `muted` | `danger` for `ghost`. */
   tone?: ButtonTone;
   /**
    * Shows a spinner beside the label and blocks further presses. Use this for

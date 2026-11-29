@@ -11,12 +11,18 @@ export const CODE_LENGTH = 6;
 export const codeDigits = (text: string) => text.replace(/\D/g, "").slice(0, CODE_LENGTH);
 
 /**
- * A code to show the other person: big, one digit to a box, so it reads across
- * a counter. A screen reader hears the digits one by one.
+ * A code to show the other person: one digit to a box, so it reads across a counter. A screen reader hears the digits
+ * one by one.
+ *
+ * Every box is 56 high, r12, 8 apart, its digit Bold 20/28. The default is the customer's (06 2089:35767 and the other
+ * day-of frames): 44 wide and centred, `surfaceMuted` with a 1pt `line`. `variant="shop"` is the shop's (09 2096:27115):
+ * the boxes share the full width, white with a 1pt `brandPanelLine`.
  */
-export function CodeBoxes({ code, tinted = false }: { code: string; tinted?: boolean }) {
+export function CodeBoxes({ code, variant }: { code: string; variant?: "shop" }) {
   const { color } = useTheme();
   const digits = codeDigits(code).split("");
+  const shop = variant === "shop";
+  const light = shop;
   return (
     <View
       accessible
@@ -28,17 +34,17 @@ export function CodeBoxes({ code, tinted = false }: { code: string; tinted?: boo
           key={index}
           style={{
             flex: 1,
-            maxWidth: 56,
-            height: 64,
+            maxWidth: shop ? undefined : 44,
+            height: 56,
             borderRadius: radius.button,
-            borderWidth: tinted ? 1 : 0,
-            borderColor: color.brandPanelLine,
-            backgroundColor: tinted ? color.surface : color.surfaceRaised,
+            borderWidth: 1,
+            borderColor: light ? color.brandPanelLine : color.line,
+            backgroundColor: light ? color.surface : color.surfaceMuted,
             alignItems: "center",
             justifyContent: "center",
           }}
         >
-          <Text fontSize="text-2xl" fontWeight="font-bold" style={{ fontVariant: ["tabular-nums"] }}>
+          <Text fontSize="text-lg" lineHeight={28} fontWeight="font-bold" style={{ fontVariant: ["tabular-nums"] }}>
             {digit}
           </Text>
         </View>
@@ -57,6 +63,10 @@ export const activeCell = (value: string): number => Math.min(codeDigits(value).
 /**
  * Typing the other person's code: six boxes and the number pad. `round` empties the boxes (after a wrong try).
  *
+ * The boxes are 56 high, r12, 8 apart, white with a 1pt `line` (brand on the box being typed), the digit Bold 20/28: 07
+ * (2089:26263, 31299) and 09 (2094:23133) agree. They are at most 44 wide and centred (07); `fill` lets them share the full
+ * width (09, 50.33 each across 342). `initialValue` is a design fixture's seed (dev only, `shop/handover.tsx`).
+ *
  * One text input holds the whole value and the boxes are drawn from it. It used to be six inputs with focus handed from one to
  * the next, which dropped digits when they arrived fast (typed by a script, pasted, or filled in by iOS from a text message: one
  * change with several characters). Now whatever arrives is cleaned to its digits and cut to six, and a person still types digit
@@ -67,18 +77,28 @@ export function CodeInput({
   round = 0,
   autoFocus = false,
   disabled = false,
+  fill = false,
+  initialValue,
 }: {
   onChange: (code: string) => void;
   round?: number;
   autoFocus?: boolean;
   disabled?: boolean;
+  fill?: boolean;
+  initialValue?: string;
 }) {
   const { color } = useTheme();
-  const [value, setValue] = React.useState("");
+  const [value, setValue] = React.useState(() => codeDigits(initialValue ?? ""));
   const [focused, setFocused] = React.useState(false);
 
-  // A wrong try empties the boxes.
-  React.useEffect(() => setValue(""), [round]);
+  // A wrong try empties the boxes. Only a change of `round` does: an effect on [round] also runs on mount, which would
+  // wipe a seeded value.
+  const lastRound = React.useRef(round);
+  React.useEffect(() => {
+    if (lastRound.current === round) return;
+    lastRound.current = round;
+    setValue("");
+  }, [round]);
 
   const change = (text: string) => {
     const next = codeDigits(text);
@@ -91,25 +111,24 @@ export function CodeInput({
 
   return (
     <View style={{ alignItems: "center", opacity: disabled ? 0.5 : 1 }}>
-      {/* Six 46pt boxes and their gaps are 316pt: wider than a card at 375pt or 360dp. The boxes
-          shrink to fit there and stay 46 wide where there is room. */}
+      {/* The boxes shrink to fit a narrow card and stay 44 wide (or share the width, `fill`) where there is room. */}
       <View style={{ alignSelf: "stretch", flexDirection: "row", justifyContent: "center", gap: space.sm }}>
         {cells.map((digit, index) => (
           <View
             key={index}
             style={{
               flex: 1,
-              maxWidth: 46,
-              height: 60,
+              maxWidth: fill ? undefined : 44,
+              height: 56,
               borderRadius: radius.button,
               borderWidth: 1,
-              borderColor: focused && index === active ? color.brand : color.inputLine,
+              borderColor: focused && index === active ? color.brand : color.line,
               backgroundColor: color.surface,
               alignItems: "center",
               justifyContent: "center",
             }}
           >
-            <Text fontSize="text-2xl" fontWeight="font-bold" style={{ fontVariant: ["tabular-nums"] }}>
+            <Text fontSize="text-lg" lineHeight={28} fontWeight="font-bold" style={{ fontVariant: ["tabular-nums"] }}>
               {digit}
             </Text>
           </View>

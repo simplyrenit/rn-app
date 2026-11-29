@@ -16,6 +16,7 @@ import { AxiosError, AxiosInstance, AxiosResponse, InternalAxiosRequestConfig } 
 import { EVENTS, MY_DETAILS_ENDPOINT } from "@/lib/config";
 import { resetEvents } from "@/lib/events";
 import { DevFixture, FIXTURES } from "./registry";
+import { setDesignDrafts } from "./drafts";
 import { setDesignSession } from "./session";
 
 // Exported so a release bundle that contained this module would show it (README, release safety).
@@ -34,6 +35,7 @@ export function activateFixture(frameId: string): boolean {
   const fixture = FIXTURES[frameId];
   active = fixture ? { frameId, fixture } : null;
   setDesignSession(fixture?.session?.user ?? null);
+  setDesignDrafts(fixture?.drafts ?? null);
   return Boolean(fixture);
 }
 
@@ -43,6 +45,7 @@ export function deactivateFixture() {
   resetEvents();
   active = null;
   setDesignSession(null);
+  setDesignDrafts(null);
 }
 
 /** `/api/category/?page=2` from an absolute or relative request URL. */

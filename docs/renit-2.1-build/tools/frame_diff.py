@@ -2,7 +2,7 @@
 """Diff Figma frames against their design fixtures on a device (flow stories, ENG-427..439).
 
 Usage:
-  .venv/bin/python frame_diff.py --platform ios|android-emu --metro-log <metro log> [frameId ...] [--section NN] [--story ENG-xxx]
+  .venv/bin/python frame_diff.py --platform ios|android-phone --metro-log <metro log> [frameId ...] [--section NN] [--story ENG-xxx]
 
 For each frame: opens renit-qa://dev/fixture/<frameId>, waits for the Metro log line "[design-fixture] on: <frameId>",
 waits until two screenshots 1s apart are identical (else 'unstable'), and runs visual_diff.py against
@@ -23,10 +23,12 @@ from tracker import story_of  # noqa: E402
 PLATFORMS = {
     # iPhone 17e simulator, 390x844pt @3x: status bar 47pt, home indicator 34pt.
     'ios': {'device': '407A6583-B2BF-4B0F-B5AB-F9C1B3FD33FB', 'top': 141, 'bottom': 102, 'diff': 'ios', 'vd': 'ios'},
-    # AVD eng424_390, 1170x2532 @480dpi = 390x844dp: status bar 24dp (72px). Its gesture navigation gives the app no
-    # bottom inset (measured 2026-11-23: the tab bar reaches the screen's edge, insets.bottom = 0, no handle drawn),
-    # so nothing is cropped at the bottom. Re-measure if the AVD's navigation mode changes.
-    'android-emu': {'device': 'emulator-5554', 'top': 72, 'bottom': 0, 'diff': 'android', 'vd': 'android'},
+    # The OnePlus 10R (hardware serial DQVOJZDQNNJVW4L7, 1080x2412 @480). The Android emulator is never run (Yash,
+    # 2026-11-29). For the run the phone's display is overridden to 1170x2532 @480 = 390x844dp, so its screencaps are
+    # the frames' 3x size, and reset afterwards (see android_override). Measured 2026-11-29 under the override: status
+    # bar 101px (cutout), three-button navigation bar 132px at the bottom. adb reaches it over wireless debugging
+    # (mdns name adb-DQVOJZDQNNJVW4L7-….), so the serial is looked up by hardware serial.
+    'android-phone': {'device': 'DQVOJZDQNNJVW4L7', 'top': 101, 'bottom': 132, 'diff': 'android', 'vd': 'android'},
 }
 SHOTS = '/tmp/frame_diff'  # visual_diff.py records /tmp files by name only
 BAR = re.compile(r'bar|footer|tab|bottom|^new · sticky', re.I)
@@ -62,7 +64,8 @@ def split_bottom(frame_json):
 
 
 def has_fixture(fid):
-    pattern = re.compile(r'["\']' + re.escape(fid) + r'["\']\s*:')
+    # A key, or a frame spread in with its scroll crops: `...withCrops("<id>", …)` (09.ts).
+    pattern = re.compile(r'(["\']' + re.escape(fid) + r'["\']\s*:|withCrops\(\s*["\']' + re.escape(fid) + r'["\'])')
     return any(pattern.search(open(f).read()) for f in glob.glob(os.path.join(ROOT, '../../src/dev/design-fixtures/[0-9]*.ts')))
 
 
@@ -73,6 +76,24 @@ def open_url(plat, device, url):
         # The inner quotes are for the device shell.
         cmd = ['adb', '-s', device, 'shell', f"am start -a android.intent.action.VIEW -p com.renit.app -d '{url}'"]
     subprocess.run(cmd, check=True, capture_output=True)
+
+
+def adb_serial(hw):
+    """The adb name of the phone with hardware serial `hw` (a wireless mdns name changes when the phone reconnects)."""
+    out = subprocess.run(['adb', 'devices'], check=True, capture_output=True, text=True).stdout
+    names = [line.split()[0] for line in out.splitlines()[1:] if line.strip().endswith('device')]
+    for n in names:
+        if hw in n or subprocess.run(['adb', '-s', n, 'shell', 'getprop ro.serialno'], capture_output=True, text=True).stdout.strip() == hw:
+            return n
+    sys.exit(f'phone {hw} is not on adb')
+
+
+def android_override(device, on):
+    """390x844dp for the run (the frames' size at 3x), then the phone's own size and density back."""
+    cmd = 'wm size 1170x2532 && wm density 480' if on else 'wm size reset; wm density reset'
+    subprocess.run(['adb', '-s', device, 'shell', cmd], check=on, capture_output=True)
+    if on:
+        time.sleep(2)
 
 
 def screenshot(plat, device, path):
@@ -124,6 +145,8 @@ def main():
     a = ap.parse_args()
     cfg = PLATFORMS[a.platform]
     device = a.device or cfg['device']
+    if a.platform == 'android-phone':
+        device = adb_serial(device)
 
     rows = list(csv.DictReader(open(os.path.join(ROOT, 'figma/index.tsv')), delimiter='\t'))
     wanted = {f.replace('-', ':') for f in a.frames}
@@ -134,10 +157,15 @@ def main():
     vd = os.path.join(HERE, 'visual_diff.py')
 
     try:
+        if a.platform == 'android-phone':
+            android_override(device, on=True)
         run_frames(a, rows, device, cfg, vd)
     finally:
-        # Leave the device as it was found, even after a failure or Ctrl-C: fixtures (and any design session) off.
+        # Leave the device as it was found, even after a failure or Ctrl-C: fixtures (and any design session) off,
+        # and the phone's own display size back.
         open_url(a.platform, device, 'renit-qa://dev/fixture/off')
+        if a.platform == 'android-phone':
+            android_override(device, on=False)
         subprocess.run([sys.executable, os.path.join(HERE, 'tracker.py')])
 
 
