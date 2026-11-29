@@ -82,6 +82,14 @@ export function CoverImagePicker({
   );
   const scrollViewRef = useRef<ScrollView>(null);
   const seedScrolled = useRef(false);
+  // Dev seed: scroll once the content is tall enough to reach initialScrollY (it is short until the crop box draws).
+  const seedSizes = useRef({ view: 0, content: 0 });
+  const trySeedScroll = () => {
+    const { view, content } = seedSizes.current;
+    if (!initialScrollY || seedScrolled.current || !view || content - view < initialScrollY) return;
+    seedScrolled.current = true;
+    scrollViewRef.current?.scrollTo({ y: initialScrollY, animated: false });
+  };
   const [isEditing, setIsEditing] = useState(false);
   const editTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -134,10 +142,13 @@ export function CoverImagePicker({
           paddingBottom: 16,
           gap: TILE_GAP,
         }}
-        onContentSizeChange={() => {
-          if (!initialScrollY || seedScrolled.current) return;
-          seedScrolled.current = true;
-          scrollViewRef.current?.scrollTo({ y: initialScrollY, animated: false });
+        onLayout={(e) => {
+          seedSizes.current.view = e.nativeEvent.layout.height;
+          trySeedScroll();
+        }}
+        onContentSizeChange={(_, height) => {
+          seedSizes.current.content = height;
+          trySeedScroll();
         }}
       >
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: TILE_GAP }}>

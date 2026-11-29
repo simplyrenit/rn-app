@@ -41,6 +41,9 @@ import { Dropdown as RNEDropdown } from "react-native-element-dropdown";
 import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 import { ChevronDownIcon } from "react-native-heroicons/mini";
 
+
+/** 2096:26057 description fields: 16/24 lines, 98 high for three (12 inside the 1pt edge). */
+const MULTILINE = { lineHeight: 24, paddingVertical: 12 } as const;
 export type ContactPerson = "Owner" | "Other";
 
 /**
@@ -350,11 +353,11 @@ export function AboutProductForm({
 
       {prompts?.confirmPrice || prompts?.needsWorth ? (
         <View accessibilityLiveRegion="polite">
-          {/* The kit warning Notice with the lead-ins as SemiBold runs (2096:26057 "Prompts"). */}
+          {/* The kit warning Notice with the lead-ins as Bold runs (the 2096:25867 PNG; the JSON does not carry the runs). */}
           <Notice tone="warning">
             {prompts?.confirmPrice ? (
               <>
-                <Text fontSize="text-sm" fontWeight="font-semibold" tone="body">
+                <Text fontSize="text-sm" fontWeight="font-bold" tone="body">
                   Confirm your prices.
                 </Text>
                 {" Check each is what a renter pays, then update the product."}
@@ -363,7 +366,7 @@ export function AboutProductForm({
             {prompts?.confirmPrice && prompts?.needsWorth ? "\n" : null}
             {prompts?.needsWorth ? (
               <>
-                <Text fontSize="text-sm" fontWeight="font-semibold" tone="body">
+                <Text fontSize="text-sm" fontWeight="font-bold" tone="body">
                   Worth is missing.
                 </Text>
                 {" Add what it would cost to replace. It is needed to publish."}
@@ -478,6 +481,7 @@ export function AboutProductForm({
           value={productDescription}
           onChangeText={setProductDescription}
           multiline
+          style={MULTILINE}
         />
       </View>
 
@@ -489,6 +493,7 @@ export function AboutProductForm({
           value={usageDescription}
           onChangeText={setUsageDescription}
           multiline
+          style={MULTILINE}
         />
       </View>
 
@@ -612,8 +617,9 @@ export function AboutProductForm({
               <FieldLabel label="Phone number" />
               <View style={{ flexDirection: "row", gap: 8 }}>
                 {/* The code sits in this box (2096:26057 "Country code"). It hugs rather than taking the frame's 96:
-                    the picker's Flag is a 30-wide box with a 10 margin, not the frame's emoji, and "+91" would wrap. */}
-                <FieldShell>
+                    the picker's Flag is a 30-wide box with a 10 margin, not the frame's emoji, and "+91" would wrap.
+                    No vertical padding: the 44 target fits the 48 box, so the row stays 48 high as drawn. */}
+                <FieldShell style={{ paddingVertical: 0 }}>
                   {/* The library's own filter sheet, which honours DARK_THEME.
                       The create twin replaced it with a hand-rolled TextInput
                       that carried a hardcoded black border and no placeholder

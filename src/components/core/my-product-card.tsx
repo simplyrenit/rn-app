@@ -99,16 +99,6 @@ export function MyProductCard({
             <View style={[imageStyle, { backgroundColor: color.surfaceMuted }]} />
           )}
 
-          <View
-            pointerEvents="none"
-            style={{
-              ...imageStyle,
-              position: "absolute",
-              borderWidth: 1,
-              borderColor: color.line,
-            }}
-          />
-
           {isFlagged && (
             <View
               style={{

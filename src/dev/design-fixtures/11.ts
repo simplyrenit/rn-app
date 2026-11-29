@@ -38,6 +38,8 @@ const SHELF: Product[] = [
   listing("boxing-bag-with-stand", "Boxing bag with stand", "2100", PHOTOS.boxingBag, {
     rate_needs_confirming: true,
     worth: null,
+    // 2093:22300 prices it by the week.
+    plans: [{ unit: "week", price: "2100", min: 1 }],
   }),
   // A dashboard draft with no photo and no price: "Needs photos" only.
   listing("studio-light-kit", "Studio light kit", "", null, { status: "draft" }),
