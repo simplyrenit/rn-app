@@ -1,16 +1,16 @@
 {
  "ref": "../figma/14/2097-32832.png",
- "app": "../../../../../../../../private/tmp/claude-501/-Users-zineone-git-renit/17984c55-3674-4a35-8b8b-17c62090d120/scratchpad/android-32832.png",
+ "app": "android-phone-2097-32832.png",
  "platform": "android",
- "mismatch_pct": 7.283,
+ "mismatch_pct": 1.376,
  "threshold_pct": 2.0,
- "pass": false,
+ "pass": true,
  "compared_px": [
   1170,
-  2307
+  2299
  ],
- "app_scaled_height": 2391,
+ "app_scaled_height": 2299,
  "uncovered_rows": 0,
  "split_bottom_pt": 85.0,
- "seam_hidden_rows": 0
+ "seam_hidden_rows": 8
 }

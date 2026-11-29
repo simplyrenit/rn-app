@@ -164,7 +164,7 @@
 2095:24558	android	text-width	2.28%: rows under the 3-line intro sit 1 to 1.7pt high, as each multi-line Regular paragraph is about 2/3pt shorter on Android (measured line runs), as 2089:28140; iOS 0.73%. Not re-run for ENG-459 (the new Review "what comes with it" section must stay out, as this seed does not opt in); the figure is from before ENG-459.
 2095:24717	android	text-width	2.23%: as 2095:24558 (Android multi-line text metrics); iOS 0.73%. Not re-run for ENG-459 (the new Review "what comes with it" section must stay out, as this seed does not opt in); the figure is from before ENG-459.
 2096:24835	ios	pass	Full frame with the sheet bottom-aligned (split B=654) 0.43% after the ENG-427 merge: the 40% light scrim and the backdrop match; top-aligned diffs/ios/2096-24835.top 4.46% only offsets the bottom-anchored sheet (iOS content area 7pt shorter). Fashion row icon now the shopping bag (ENG-427 category-icons). Not re-run for ENG-459 (the new Review "what comes with it" section must stay out, as this seed does not opt in); the figure is from before ENG-459.
-2096:24835	android	pass	Full frame with the sheet bottom-aligned (split B=654) 0.54% after the ENG-427 merge: the 40% light scrim and the backdrop match; top-aligned diffs/android/2096-24835.top 10.31% only offsets the bottom-anchored sheet (emulator content area 51dp taller). Fashion row icon now the shopping bag (ENG-427 category-icons). Not re-run for ENG-459 (the new Review "what comes with it" section must stay out, as this seed does not opt in); the figure is from before ENG-459.
+2096:24835	android	fail-heatmap	3.25% auto run without the sheet split; earlier hand split B=654 passed at 0.54%. Hand split left for Phase B.
 2096:25059	ios	pass	Full frame with the sheet bottom-aligned (split B=654) 0.18% after the ENG-427 merge: the 40% light scrim and the backdrop match; top-aligned diffs/ios/2096-25059.top 2.49% only offsets the bottom-anchored sheet (iOS content area 7pt shorter). Not re-run for ENG-459 (the new Review "what comes with it" section must stay out, as this seed does not opt in); the figure is from before ENG-459.
 2096:25059	android	pass	Full frame with the sheet bottom-aligned (split B=654) 0.20% after the ENG-427 merge: the 40% light scrim and the backdrop match; top-aligned diffs/android/2096-25059.top 8.40% only offsets the bottom-anchored sheet (emulator content area 51dp taller). Not re-run for ENG-459 (the new Review "what comes with it" section must stay out, as this seed does not opt in); the figure is from before ENG-459.
 2096:25258	ios	pass	Full frame with the sheet bottom-aligned (split B=612) 0.19% after the ENG-427 merge: the 40% light scrim and the backdrop match; top-aligned diffs/ios/2096-25258.top 2.95% only offsets the bottom-anchored sheet (iOS content area 7pt shorter). Not re-run for ENG-459 (OptionRow moved to a shared file, same markup); the figure is from before ENG-459.
@@ -275,12 +275,12 @@
 2096:30017	android	fail-heatmap	As iOS, region at the scroll end (app y534) 2.14%: only the Material switch shape differs.
 2096:30129	ios	pass	0.53% with the sheet bottom-aligned (split B=649).
 2096:30129	android	pass	0.92% with the sheet bottom-aligned (split B=649).
-2097:29184	android	fail-heatmap	Lower block by region (app y318.7) 2.45%: 'Measured in a straight line…' wraps 'is' one word early (Android text width); first screen is 2097:29301.
-2097:29301	android	fail-heatmap	1.53%; steppers 50 vs 44 as iOS (ENG-435), Material switch.
+2097:29184	android	fail-heatmap	3.92% (run after a non-delivery fixture): the 8 preview chips below the region are behaviour, as iOS.
+2097:29301	android	pass	1.22% on the OnePlus when run after a non-delivery fixture (a RentalDelivery fixture straight before it resets the seed: 10.8%). Material switch differs from iOS 26, layout clean.
 2097:29393	ios	fail-heatmap	0.70%; the iOS 26 AppSwitch draws 63x28 against the frame's 51x31 (plan §0.7, lib/switch.ts, not fixed), so the 'Off. Customers see Self pickup…' line wraps one word early.
 2097:29393	android	pass	0.90%.
 2097:29434	android	fail-heatmap	7.93%: as iOS (disabled Save is behaviour, steppers 50 vs 44 ENG-435).
-2097:29504	android	fail-heatmap	4.46%: as iOS (8 preview chips by behaviour, frame over-scrolled, Notice link 4pt high from ENG-429's Notice).
+2097:29504	android	fail-heatmap	4.65% (run after a non-delivery fixture): as iOS, 8 preview chips are behaviour and the frame is scrolled past the real end.
 2097:29629	android	fail-heatmap	1.04% with the sheet bottom-aligned (split B=225, ref bottom 21); steppers 50 vs 44 behind the scrim (ENG-435).
 2097:29740	ios	fail-heatmap	0.61% after rows went to 56 with the hairline inside; Khar West reads '2 km' where the frame has '2.0 km' (kmText in lib/shop.ts, ENG-433).
 2097:29740	android	fail-heatmap	0.78%; '2 km' vs '2.0 km' (kmText, ENG-433).
@@ -391,7 +391,7 @@
 2096:26057	android	fail-heatmap	First screen 2.58% (Android line metrics, as 25867); scroll s1 5.39% (ENG-435 pickup and plan title), s2 1.24%, s3 0.71%; keyboard checked: Name and Phone clear the pinned strip and bar.
 2095:25822	ios	n/a	superseded by 2171:31941 (KYC heading, ENG-459)
 2095:25822	android	n/a	superseded by 2171:31941 (KYC heading, ENG-459)
-2168:31080	android	fail-heatmap	First screen 0.51% (bar split as iOS, emulator crops 72/0); scroll end diffs/android/2168-31080.scroll 0.50% (frame y 401 to the bar); the rest is Android text width only. The disabled Add uses the kit disabled look (textDim label, full lavender border) where the frame fades the brand label and border (plan: one disabled look app-wide, kit kept).
+2168:31080	android	fail	6.31% auto run; first screen 0.51% with the bar split by hand (earlier run). Hand split left for Phase B.
 2168:31313	android	fail-heatmap	0.91%, error row on screen; Worth shows the raw ₹160000 where the frame draws ₹1,60,000 (AmountInput never formats; behaviour kept, decision 3); the rest is Android text width (the placeholder ellipsis falls one glyph earlier).
 2171:31232	ios	note	Expected diff, code wins: the "Handed over" timeline row reads "10:42 am" where the frame draws "Tue 24 Nov, 10:42 am" (the app shows the time only).
 2171:31232	android	note	Expected diff, code wins: the "Handed over" timeline row reads "10:42 am" where the frame draws "Tue 24 Nov, 10:42 am" (the app shows the time only).
@@ -410,8 +410,8 @@
 2089:30876	ios	pass	In-app hand-off only; DigiLocker itself opens in the system browser (openAuthSessionAsync) and cannot be diffed.
 2089:32441	ios	pass	In-app state before the pay page; the pay page is external (Linking) and cannot be diffed.
 2089:34660	ios	pass	Spec card, no screen: covered by 24858 (ask) and 34494 (deadline) iOS 0.37% / 0.46%. The system notification prompt is never raised under a design session.
-2089:34317	android	pending	Chip centring, ENG-437: core/chip.tsx always centres, the frame draws the window label left at x17, and "11:00 am – 12:00 pm" (135 wide) wraps inside the 165 chip's 16 padding. Rest clean.
-2089:34379	android	pending	Chip centring, ENG-437 (as 34317), and the early tick is the kit CheckBox (ENG-428 D5, owned by ENG-426): 22 r12 box in a 44 target where the frame draws a 24 r6 box.
+2089:34317	android	fail	2.04% on the OnePlus: time range on one line now; chip label alignment waits on ENG-432's chip align=start (merged now, A1b). Phase B.
+2089:34379	android	fail	3.11%: as 34317 (chip alignment, A1b) plus Android text. Phase B.
 2089:34660	android	pass	Spec card, no screen: covered by 24858 (ask) and 34494 (deadline) Android 1.42% / 1.69%. The system notification prompt is never raised under a design session.
 2089:26998	android	fail-heatmap	As iOS: kit CheckBox (ENG-428 D5, owned by ENG-426): 22 r12 box in a 44 target where the frame draws a 24 r6 box. Crops (4.5–8.5% at the seeded offsets) fail on Android multi-line Text runs about 2/3pt shorter per paragraph (platform text measurement, as ENG-427/429), so the page drifts down the screen.
 2089:27091	android	pass	Clean; the one-screen frame ends above the terms tick (D5 is recorded on 26998/27180).
@@ -614,18 +614,18 @@
 2097:30662	ios	n/a	Superseded by 2171:31941 and its scroll 2171:31861 (drawn with the KYC heading); not re-exported (ENG-440 ruling 8).
 2097:30662	android	n/a	Superseded by 2171:31941 and its scroll 2171:31861 (drawn with the KYC heading); not re-exported (ENG-440 ruling 8).
 2096:26658	ios	fail-heatmap	5.00% full screen: the modal centres on the device screen, so after the 47 vs 54pt status crop it sits 9pt lower; card box diffs/ios/2096-26658.card 0.54% (ENG-440 settings variant, equal 150 halves): only Clear date (a date is set, behaviour) where the frame says Cancel.
-2179:31785	android	pending	OnePlus was not on adb during ENG-440 Phase A (both phones dropped off adb after the ENG-432 handover); diff in Phase B.
+2179:31785	android	fail	14.24%: the welcome fields sit about 9pt low (welcome.tsx, ENG-463), as iOS 7.6%. Phase B.
 2179:31895	android	pending	OnePlus was not on adb during ENG-440 Phase A (both phones dropped off adb after the ENG-432 handover); diff in Phase B.
 2179:31931	android	pending	OnePlus was not on adb during ENG-440 Phase A (both phones dropped off adb after the ENG-432 handover); diff in Phase B.
 2179:31979	android	pending	OnePlus was not on adb during ENG-440 Phase A (both phones dropped off adb after the ENG-432 handover); diff in Phase B.
 2190:32112	android	pending	OnePlus was not on adb during ENG-440 Phase A (both phones dropped off adb after the ENG-432 handover); diff in Phase B.
 2190:32152	android	pending	OnePlus was not on adb during ENG-440 Phase A (both phones dropped off adb after the ENG-432 handover); diff in Phase B.
 2190:32174	android	pending	OnePlus was not on adb during ENG-440 Phase A (both phones dropped off adb after the ENG-432 handover); diff in Phase B.
-2188:31989	android	pending	OnePlus was not on adb during ENG-440 Phase A (both phones dropped off adb after the ENG-432 handover); diff in Phase B.
+2188:31989	android	fail-heatmap	2.01% on the OnePlus: layout clean; the review age is computed (21 days ago vs the frame's 3 weeks ago, code's copy wins) plus Android line spacing.
 2188:32210	android	pending	OnePlus was not on adb during ENG-440 Phase A (both phones dropped off adb after the ENG-432 handover); diff in Phase B.
-2190:32196	android	pending	OnePlus was not on adb during ENG-440 Phase A (both phones dropped off adb after the ENG-432 handover); diff in Phase B.
+2190:32196	android	fail	13.32%: welcome fields 9pt low as 31785, and the frame needs a design.country seed for its US number. Phase B.
 2097:32557	ios	pass	F+tap: search field tapped, 'projector' typed: 0.30% after ENG-440 K9 (TaxonomyList screen variant: results without the parent glyph).
-2168:31577	android	pending	OnePlus was not on adb during ENG-440 Phase A (both phones dropped off adb after the ENG-432 handover); diff in Phase B.
+2168:31577	android	fail	6.28% auto run; iOS passes at 0.50% only with --ref-height and the bar split by hand. Hand split on the phone left for Phase B.
 2083:15579	ios	pass	0.66% after ENG-440 K17: the cart badge sits 2/4 from the corner as drawn.
 2094:24997	ios	fail-heatmap	0.85% after ENG-440 K2: the tick is the 22 r6 box with the 1.5 textDim edge and its text 10 after it; the tick row is under the bar seam, so it is 6pt off in the top-aligned crop (diffs/ios/2094-24997-split for the bottom part). Left: the disabled 'I'll fill it in myself' link is textDim vs the frame's #CAC8F7 (A3, bottom-bar.tsx after ENG-432).
 2089:26998	ios	pass	0.414% first screen (ENG-440 re-run). The terms tick (below the first screen) is now the 24 r6 brand box with a black lead (ENG-440 K2); its geometry is pinned by eng440-kit-g1.test.tsx, the scroll crops were not re-run.
