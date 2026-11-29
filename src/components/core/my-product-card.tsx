@@ -1,5 +1,6 @@
 import { formatCurrency } from "@/lib/format";
 import { plansOf, smallestPlan } from "@/lib/plans";
+import { lightColors } from "@/lib/design-tokens";
 import { useTheme } from "@/lib/theme";
 import { ItemCard, useTypedNavigation } from "@/lib/types";
 import { Image } from "expo-image";
@@ -106,6 +107,7 @@ export function MyProductCard({
                 position: "absolute",
                 // The frame's white wash over the photo (`Flagged overlay`
                 // #FFFFFFD9), the same in both themes, as the heart disc is.
+                // Its ink stays the light red too: dark's #F97066 is ~2.6:1 on it.
                 backgroundColor: FLAGGED_WASH,
                 justifyContent: "center",
                 alignItems: "center",
@@ -113,11 +115,11 @@ export function MyProductCard({
                 paddingHorizontal: 8,
               }}
             >
-              <InformationCircleIcon size={22} color={color.dangerStrong} />
+              <InformationCircleIcon size={22} color={lightColors.dangerStrong} />
               <Text
                 fontSize="text-xs"
                 fontWeight="font-semibold"
-                style={{ color: color.dangerStrong, textAlign: "center" }}
+                style={{ color: lightColors.dangerStrong, textAlign: "center" }}
               >
                 Flagged for review
               </Text>

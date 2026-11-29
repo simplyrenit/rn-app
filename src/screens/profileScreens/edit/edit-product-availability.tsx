@@ -20,9 +20,8 @@ import React, { useMemo } from "react";
 type AvailabilityDesign = { today?: string; selected?: DateRange };
 
 /**
- * Editing the unavailability of a product that already exists. The calendar is
- * shared with step 6 of the listing flow; this adapter owns the hydration from
- * the API's shape and the PATCH back to it.
+ * Editing the unavailability of a product that already exists. This adapter
+ * owns the hydration from the API's shape and the PATCH back to it.
  */
 export default function EditProductAvailability() {
   const route = useRoute<RouteProps<"EditProductAvailability">>();

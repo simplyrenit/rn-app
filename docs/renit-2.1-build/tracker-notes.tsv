@@ -428,5 +428,5 @@
 2096:25867	android	fail-heatmap	Hand split 117: 2.55%, multi-line text sits up to 1pt tighter per line (Android line metrics) so the fields drift 4pt; address picker as iOS.
 2096:26057	ios	fail-heatmap	First screen 0.52%; scroll s1 3.09% / s2 2.94%: PickupField gaps and PlanPricing title, stepper and dividers are ENG-435, figures unformatted (1500 vs 1,500), iOS multiline TextInput draws 16/24 at a 22pt pitch (measured); s3 0.94%: phone digits unformatted, flag box hugs (124 vs 96), the picker's Flag draws a missing-glyph box on the iOS simulator (same <Flag> as before this story; Android shows the flag), iOS 26 switch.
 2096:26057	android	fail-heatmap	First screen 2.58% (Android line metrics, as 25867); scroll s1 5.39% (ENG-435 pickup and plan title), s2 1.24%, s3 0.71%; keyboard checked: Name and Phone clear the pinned strip and bar.
-2168:31577	ios	fail-heatmap	Header and intro match; the checklist body is the old TickRow look until ENG-459 (included-items.tsx) merges, then re-diff.
-2168:31577	android	fail-heatmap	As iOS: checklist body waits on ENG-459.
+2168:31577	ios	blocked	Header and intro match; the checklist body is the old TickRow look until ENG-459 (included-items.tsx) merges, then re-diff.
+2168:31577	android	blocked	As iOS: checklist body waits on ENG-459.
