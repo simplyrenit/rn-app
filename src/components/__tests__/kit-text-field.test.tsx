@@ -33,17 +33,26 @@ describe("TextField grow (2083:14692, 2168:31080, 2168:31313 Usage tips)", () =>
   it("leaves a plain multiline field as it was: 76 min, padding 10, its own placeholder", () => {
     const { input, style, drawn } = field({ multiline: true, value: "" });
     expect(style).toMatchObject({ minHeight: 76, paddingVertical: 10 });
-    expect(style.maxHeight).toBeUndefined();
+    expect(style.height).toBeUndefined();
     expect(input.props.placeholder).toBe(PLACEHOLDER);
     expect(drawn).toHaveLength(0);
   });
 
   it("starts at the one-line 48, caps at five lines, and lays its line at 12.92 so the glyphs sit as the frame's", () => {
-    const { style } = field({ multiline: true, grow: true, value: "" });
-    expect(style.minHeight).toBe(48);
-    expect(style.maxHeight).toBeCloseTo(48 + 4 * 20.16);
+    const { renderer, input, style } = field({ multiline: true, grow: true, value: "" });
+    expect(style.height).toBe(48);
     expect(style.paddingVertical).toBeCloseTo((48 - 2 - 20.16) / 2);
     expect(style.includeFontPadding).toBe(false);
+    const heightAfter = (contentHeight: number) => {
+      act(() => input.props.onContentSizeChange({ nativeEvent: { contentSize: { width: 300, height: contentHeight } } }));
+      const next = renderer.root.findByType(TextInput);
+      return Object.assign({}, ...[next.props.style].flat(3).filter(Boolean)).height;
+    };
+    // iOS reports the text alone (jest runs as iOS): three 20.16 lines.
+    expect(heightAfter(60.5)).toBeCloseTo(48 + 2 * 20.16);
+    expect(heightAfter(20.3)).toBe(48);
+    // Ten lines stop at five.
+    expect(heightAfter(201.6)).toBeCloseTo(48 + 4 * 20.16);
   });
 
   it("draws the empty field's placeholder as one line, keeps it spoken, and drops it once there is text", () => {
@@ -51,6 +60,8 @@ describe("TextField grow (2083:14692, 2168:31080, 2168:31313 Usage tips)", () =>
     expect(empty.input.props.placeholder).toBeUndefined();
     expect(empty.input.props.accessibilityHint).toBe(PLACEHOLDER);
     expect(empty.drawn).toHaveLength(1);
+    // The kit's Value is 16/24: `text-md` (16), not `text-base` (18, Body Large).
+    expect(empty.drawn[0].props).toMatchObject({ fontSize: "text-md", lineHeight: 24 });
     expect(field({ multiline: true, grow: true, value: "Charge it first" }).drawn).toHaveLength(0);
   });
 

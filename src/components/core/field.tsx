@@ -2,6 +2,7 @@ import { density, radius } from "@/lib/design-tokens";
 import { useTheme } from "@/lib/theme";
 import React, { useState } from "react";
 import {
+  Platform,
   StyleProp,
   TextInput,
   TextInputProps,
@@ -142,8 +143,6 @@ export function useFieldSurfaceStyle({
 
   return {
     minHeight: multiline && !growing ? 76 : FIELD_HEIGHT,
-    // A multiline input with no fixed height already grows with its content; the cap is all `grow` adds.
-    ...(growing ? { maxHeight: GROW_MAX_HEIGHT } : null),
     paddingHorizontal: FIELD_PADDING - inset,
     paddingVertical: (growing ? GROW_PADDING : multiline ? 10 : 8) - inset,
     borderRadius: radius.input,
@@ -219,11 +218,16 @@ export function TextField({
   placeholder,
   onFocus,
   onBlur,
+  onContentSizeChange,
   ...props
 }: TextFieldProps) {
   const { color } = useTheme();
   const [focused, setFocused] = useState(false);
   const growing = Boolean(multiline && grow);
+  // `grow` sets the height from the line count, not from the input's own sizing: Android measures an empty multiline
+  // input 56 high (8 over the frames' 48), while its text lays out at one 20-pt line. Android's content size includes
+  // the padding, iOS's does not.
+  const [lines, setLines] = useState(1);
   const surface = useFieldSurfaceStyle({
     focused,
     error: Boolean(error),
@@ -249,6 +253,13 @@ export function TextField({
         setFocused(false);
         onBlur?.(event);
       }}
+      onContentSizeChange={(event) => {
+        if (growing) {
+          const text = event.nativeEvent.contentSize.height - (Platform.OS === "android" ? 2 * GROW_PADDING : 0);
+          setLines(Math.max(1, Math.round(text / GROW_LINE)));
+        }
+        onContentSizeChange?.(event);
+      }}
       style={[
         surface,
         {
@@ -258,7 +269,7 @@ export function TextField({
           textAlignVertical: multiline ? "top" : "center",
         },
         // Android lays the line out at the font's own 20.16 too, not with its taller font padding (see `GROW_PADDING`).
-        growing ? { includeFontPadding: false } : null,
+        growing ? { includeFontPadding: false, height: Math.min(GROW_MAX_HEIGHT, FIELD_HEIGHT + (lines - 1) * GROW_LINE) } : null,
         style,
       ]}
       multiline={multiline}
@@ -286,7 +297,7 @@ export function TextField({
               }}
             >
               <Text
-                fontSize="text-base"
+                fontSize="text-md"
                 lineHeight={24}
                 numberOfLines={1}
                 style={{ color: color.placeholder }}
