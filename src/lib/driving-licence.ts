@@ -53,8 +53,9 @@ export function dlClasses(dl: DrivingLicence | null | undefined, now: Date = new
  */
 export const DL_RENEW_DAYS = 30;
 
-/** A licence in force that may be checked again now. */
+/** A licence in force that may be checked again now: not while a re-check waits for a reviewer. */
 export function dlRenewable(dl: DrivingLicence | null | undefined, now: Date = new Date()): boolean {
+  if (dl?.state === "awaiting_review") return false;
   const until = dl?.valid_until ? new Date(dl.valid_until).getTime() : 0;
   return dlClasses(dl, now).length > 0 && until - now.getTime() <= DL_RENEW_DAYS * 86_400_000;
 }
@@ -80,6 +81,14 @@ export function dlFieldErrors(details: Record<string, unknown> | null) {
 /** What the screen says after a submit, from the state the answer came back with. */
 export function dlResult(dl: DrivingLicence | null | undefined, now: Date = new Date()) {
   const held = dlClasses(dl, now);
+  // A re-check waiting for review (its state is the newest check's; the classes are the licence still in force).
+  if (dl?.state === "awaiting_review") {
+    return {
+      ok: true,
+      title: "Your driving licence is being reviewed",
+      body: "Our team is checking it. You'll see the result in Profile, under KYC.",
+    };
+  }
   if (held.length && dl?.valid_until) {
     const body = `${held.join(", ")} · valid until ${kycDate(dl.valid_until)}`;
     if (dlRenewable(dl, now)) {
@@ -92,13 +101,6 @@ export function dlResult(dl: DrivingLicence | null | undefined, now: Date = new 
       };
     }
     return { ok: true, title: "Driving licence verified", body };
-  }
-  if (dl?.state === "awaiting_review") {
-    return {
-      ok: true,
-      title: "Your driving licence is being reviewed",
-      body: "Our team is checking it. You'll see the result in Profile, under KYC.",
-    };
   }
   return {
     ok: false,

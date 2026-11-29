@@ -131,6 +131,11 @@ describe("the Profile row", () => {
     expect(dlResult(in30, NOW)).toMatchObject({ ok: true, renew: true, title: "Driving licence verified" });
     expect(dlResult(in30, NOW).body).toMatch(/^LMV · valid until 29 Dec 2026\. Check it again/);
     expect(dlResult(in31, NOW)).not.toHaveProperty("renew");
+    // A re-check waiting for a reviewer: no second check, and the screen says it is being reviewed.
+    const reviewing = { ...in30, state: "awaiting_review" as const };
+    expect(dlRenewable(reviewing, NOW)).toBe(false);
+    expect(dlRow(reviewing, NOW)).toEqual({ text: "✓ LMV · valid until 29 Dec 2026", action: null });
+    expect(dlResult(reviewing, NOW)).toMatchObject({ ok: true, title: "Your driving licence is being reviewed" });
   });
 
   it("is absent with an older API, which sends no driving_licence at all", () => {
