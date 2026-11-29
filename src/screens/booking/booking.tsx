@@ -19,6 +19,9 @@ import { PayBookingAmount } from "./pay-booking-amount";
 import { PayRent } from "./pay-rent";
 import { RentalActive } from "./rental-active";
 
+// What `apiError` reads as a failed read that is not a 404 (axios.isAxiosError checks `isAxiosError`).
+const SEEDED_LOAD_ERROR = { isAxiosError: true, response: { status: 503 } };
+
 /** The header's words for each view. The number shows from the first screen, so it can be quoted to the desk. */
 const TITLE: Record<BookingView, (number: string) => string> = {
   pay_booking_amount: bookingLabel,
@@ -61,6 +64,9 @@ export default function BookingScreen() {
   }, [watching, refetch]);
 
   const refresh = async () => (await refetch()).data;
+  // Dev-only seed (ENG-431 design fixture 06 2089:33060): the load error as a failed read (503) would draw it. Under a
+  // design session the real read 404s, which says "We couldn't find…" instead.
+  const loadError = __DEV__ && (params as { design?: { loadError?: boolean } }).design?.loadError;
   const receivedAt = query.dataUpdatedAt;
   useReadAt(
     booking?.ring_state === "waiting_to_open" ? booking.shop.opens_at : null,
@@ -68,11 +74,13 @@ export default function BookingScreen() {
     clockSkewMs(booking?.server_time, receivedAt)
   );
 
-  if (!booking) {
+  if (!booking || loadError) {
     return (
       <NonScrollableContainer>
         <SubpageHeader title={bookingLabel(params.number)} />
-        {query.isError ? (
+        {loadError ? (
+          <BookingLoadError error={SEEDED_LOAD_ERROR} what="this booking" onRetry={() => void refetch()} />
+        ) : query.isError ? (
           <BookingLoadError error={query.error} what="this booking" onRetry={() => void refetch()} />
         ) : (
           <BookingLoading label="Loading your booking" />

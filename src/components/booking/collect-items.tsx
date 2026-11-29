@@ -1,9 +1,13 @@
 import { bookingQueryKey } from "@/backend/bookings";
 import { postReceived } from "@/backend/handover";
 import { ItemRow } from "@/components/booking/items";
-import { Panel, Pill, TextButton } from "@/components/booking/parts";
-import { Button, Text } from "@/components/core";
+import { Pill, TextButton } from "@/components/booking/parts";
+import { Text } from "@/components/core";
 import CustomBottomSheetModal from "@/components/core/custom-bottom-sheet-modal";
+// By path, not the barrel: tests mock the barrel.
+import { SheetFooter } from "@/components/core/sheet-footer";
+import { SheetHeader } from "@/components/core/sheet-header";
+import { StatusChip } from "@/components/handover/parts";
 import { apiError } from "@/lib/api-error";
 import { BookingCustomer, BookingLine } from "@/lib/booking";
 import {
@@ -19,13 +23,13 @@ import {
 } from "@/lib/booking-lines";
 import { dayErrorText, telUrl } from "@/lib/day-of";
 import { track } from "@/lib/events";
-import { MIN_TOUCH_TARGET, SCREEN_GUTTER, radius, space } from "@/lib/design-tokens";
+import { SCREEN_GUTTER, radius, space } from "@/lib/design-tokens";
 import { useTheme } from "@/lib/theme";
 import { toast } from "@/lib/toast";
 import { BottomSheetModal } from "@gorhom/bottom-sheet";
 import React, { forwardRef, useState } from "react";
 import { Linking, TouchableOpacity, View } from "react-native";
-import { CheckCircleIcon, CheckIcon, XMarkIcon } from "react-native-heroicons/outline";
+import { CheckCircleIcon } from "react-native-heroicons/outline";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useQueryClient } from "react-query";
 
@@ -34,13 +38,17 @@ import { useQueryClient } from "react-query";
  * every item has one; the ticks then go to the server as evidence (logged once). They never hold the code back: a counter
  * with no signal must still be able to hand over, so a send that fails is offered again (`retry`) while the code stays.
  * Undo works until the server has them; this phone keeps the server's answer for the rest of the run.
+ *
+ * `seed` (dev only, a design fixture's `design.ticks`, 06 2089:35964): the first draft when this phone holds nothing for
+ * the booking. Never sent and never remembered (`rememberTicks` would outlive the fixture and reach the rental screen),
+ * so a seed short of every item posts nothing.
  */
-export function useItemTicks(booking: BookingCustomer, now: Date) {
+export function useItemTicks(booking: BookingCustomer, now: Date, seed?: Ticks) {
   const queryClient = useQueryClient();
   // Back on this screen in the same run: the server's ticks, or the phone's whose send failed (offered again).
   const kept = rememberedTicks(booking.number);
   const [posted, setPosted] = useState<Received | null>(kept?.logged ? kept.received : null);
-  const [draft, setDraft] = useState<Ticks>(kept && !kept.logged ? ticksOf(kept.received) : {});
+  const [draft, setDraft] = useState<Ticks>(kept && !kept.logged ? ticksOf(kept.received) : kept ? {} : (__DEV__ && seed) || {});
   const [sending, setSending] = useState(false);
   const [failed, setFailed] = useState(Boolean(kept && !kept.logged));
 
@@ -99,36 +107,6 @@ export function useItemTicks(booking: BookingCustomer, now: Date) {
   return { ticks, posted, sending, failed, done: receivedBody(booking, ticks) !== null, tick, undo, retry };
 }
 
-function TickButton({ label, Icon, disabled, onPress }: { label: string; Icon: typeof CheckIcon; disabled: boolean; onPress: () => void }) {
-  const { color } = useTheme();
-  return (
-    <TouchableOpacity
-      accessibilityRole="button"
-      accessibilityState={{ disabled }}
-      disabled={disabled}
-      activeOpacity={0.7}
-      onPress={onPress}
-      style={{
-        flex: 1,
-        minHeight: MIN_TOUCH_TARGET,
-        flexDirection: "row",
-        alignItems: "center",
-        justifyContent: "center",
-        gap: space.xs,
-        borderRadius: radius.button,
-        borderWidth: 1,
-        borderColor: color.inputLine,
-        opacity: disabled ? 0.5 : 1,
-      }}
-    >
-      <Icon size={18} color={color.text} />
-      <Text fontSize="text-md" fontWeight="font-bold">
-        {label}
-      </Text>
-    </TouchableOpacity>
-  );
-}
-
 /**
  * CT-34a, "Collect these 3 items". `open`: ticks can be sent (from two hours before the window, as the server allows);
  * before then the buttons wait and `closedNote` says when. `onNotHere` opens the sheet for that item instead of ticking it.
@@ -161,30 +139,33 @@ export function CollectItems({
 }) {
   const { color } = useTheme();
   const live = liveLines(booking);
+  // 06 2089:35964 "Collect items": the header, its line and the rows 8 apart; the rows are 2.1 Item rows with no card
+  // around them (REVIEW b3-02), a hairline between each.
   return (
     <View style={{ gap: space.sm }}>
       <Text role="sectionTitle" accessibilityRole="header">
         {`Collect these ${live.length} items`}
       </Text>
-      <Text fontSize="text-sm" tone="body">
+      <Text fontSize="text-sm" lineHeight={20} tone="body">
         {sent
           ? "Your ticks are with Renit."
           : (open ? null : closedNote) ??
             `Tap Undo if you ticked the wrong item. Your code shows once all ${live.length} are ticked.`}
       </Text>
-      <Panel style={{ paddingHorizontal: space.md }}>
+      <View>
         {live.map((line, index) => {
           const tick = ticks[line.id];
           return (
             <ItemRow
               key={line.id}
+              compact
               first={index === 0}
               title={line.product.title}
               image={line.product.cover_image}
               right={tick === "got" ? <CheckCircleIcon size={22} color={color.success} accessibilityLabel="Got it" /> : null}
             >
               {tick ? (
-                <View style={{ flexDirection: "row", alignItems: "center", gap: space.md }}>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 16 }}>
                   <Pill label={tick === "got" ? "Got it" : "Not here"} tone={tick === "got" ? "success" : "warning"} />
                   {sent ? null : (
                     <TouchableOpacity
@@ -192,9 +173,10 @@ export function CollectItems({
                       accessibilityLabel={`Undo: ${line.product.title}`}
                       disabled={sending}
                       onPress={() => onUndo(line)}
-                      style={{ minHeight: MIN_TOUCH_TARGET, minWidth: MIN_TOUCH_TARGET, justifyContent: "center" }}
+                      // The frame's 76 row holds a 20pt word; the slop takes it to the 44pt floor.
+                      hitSlop={UNDO_SLOP}
                     >
-                      <Text fontSize="text-sm" fontWeight="font-bold" tone="brand">
+                      <Text fontSize="text-sm" lineHeight={20} fontWeight="font-semibold" tone="brand">
                         Undo
                       </Text>
                     </TouchableOpacity>
@@ -202,23 +184,55 @@ export function CollectItems({
                 </View>
               ) : (
                 <View style={{ flexDirection: "row", gap: space.sm }}>
-                  <TickButton label="Got it" Icon={CheckIcon} disabled={!open || sending} onPress={() => onTick(line)} />
-                  <TickButton label="Not here" Icon={XMarkIcon} disabled={!open || sending} onPress={() => onNotHere(line)} />
+                  <StatusChip
+                    label="Got it"
+                    accessibilityLabel={`Got it: ${line.product.title}`}
+                    disabled={!open || sending}
+                    onPress={() => onTick(line)}
+                  />
+                  <StatusChip
+                    label="Not here"
+                    accessibilityLabel={`Not here: ${line.product.title}`}
+                    disabled={!open || sending}
+                    onPress={() => onNotHere(line)}
+                  />
                 </View>
               )}
             </ItemRow>
           );
         })}
-      </Panel>
+      </View>
       {failed ? <TextButton label="Your ticks didn't reach Renit. Send them again" disabled={sending} onPress={onRetry} /> : null}
     </View>
   );
 }
 
+const UNDO_SLOP = { top: 12, bottom: 12, left: 12, right: 12 };
+
 type Choice = "ask" | "take" | "refuse";
 
-/** A radio choice with a line under it: the "Not here" sheet's three, the problem report's two. */
-export function ChoiceRow({ title, sub, selected, onPress }: { title: string; sub: string; selected: boolean; onPress: () => void }) {
+/** 06 2089:36846's sheet (666) less its 21pt home-indicator strip. */
+const NOT_HERE_HEIGHT = 666 - 21;
+
+/**
+ * A radio choice with a line under it: the "Not here" sheet's three, the problem report's two. 06 2089:36846 "Choices":
+ * padded 16, 12 between the radio and the words, a SemiBold 16/24 title over 14/20 at 70%; chosen, `brandPanel` with a
+ * 2pt `brand` edge. `ring="line"` (ENG-431, opt-in): an unchosen radio in `line` as 36846 draws it; 07 2089:33643 draws
+ * its own radio (ENG-432), so the default keeps `inputLine`.
+ */
+export function ChoiceRow({
+  title,
+  sub,
+  selected,
+  onPress,
+  ring = "input",
+}: {
+  title: string;
+  sub: string;
+  selected: boolean;
+  onPress: () => void;
+  ring?: "input" | "line";
+}) {
   const { color } = useTheme();
   return (
     <TouchableOpacity
@@ -228,22 +242,21 @@ export function ChoiceRow({ title, sub, selected, onPress }: { title: string; su
       onPress={onPress}
       style={{
         flexDirection: "row",
-        gap: space.sm,
-        padding: space.md,
+        gap: 12,
+        padding: 16,
         borderRadius: radius.input,
         borderWidth: selected ? 2 : 1,
         borderColor: selected ? color.brand : color.line,
-        backgroundColor: selected ? color.brandWash : color.surface,
+        backgroundColor: selected ? color.brandPanel : color.surface,
       }}
     >
       <View
         style={{
           width: 22,
           height: 22,
-          marginTop: 1,
           borderRadius: radius.full,
           borderWidth: 2,
-          borderColor: selected ? color.brand : color.inputLine,
+          borderColor: selected ? color.brand : ring === "line" ? color.line : color.inputLine,
           alignItems: "center",
           justifyContent: "center",
         }}
@@ -251,10 +264,10 @@ export function ChoiceRow({ title, sub, selected, onPress }: { title: string; su
         {selected ? <View style={{ width: 10, height: 10, borderRadius: radius.full, backgroundColor: color.brand }} /> : null}
       </View>
       <View style={{ flex: 1, gap: 2 }}>
-        <Text fontSize="text-md" fontWeight="font-bold">
+        <Text fontSize="text-md" lineHeight={24} fontWeight="font-semibold">
           {title}
         </Text>
-        <Text fontSize="text-sm" tone="body">
+        <Text fontSize="text-sm" lineHeight={20} tone="body">
           {sub}
         </Text>
       </View>
@@ -301,32 +314,38 @@ export const NotHereSheet = forwardRef<
     else onRefuse();
   };
 
+  // 06 2089:36846: the sheet less the frame's 21pt home-indicator strip, which `insets.bottom` stands in for (the
+  // RefuseSheet pattern). Longer words scroll; the footer stays at the foot.
   return (
-    <CustomBottomSheetModal ref={ref} isDark={isDark} snapPoints={[600 + insets.bottom]} frame onDismiss={() => setChoice("ask")}>
+    <CustomBottomSheetModal ref={ref} isDark={isDark} snapPoints={[NOT_HERE_HEIGHT + insets.bottom]} frame onDismiss={() => setChoice("ask")}>
       {copy ? (
-        <View style={{ paddingHorizontal: SCREEN_GUTTER, paddingTop: space.sm, paddingBottom: insets.bottom + space.sm, gap: space.md }}>
-          <View style={{ gap: space.xs }}>
-            <Text role="sectionTitle" accessibilityRole="header">
-              {copy.title}
-            </Text>
-            <Text fontSize="text-sm" tone="body">
+        <>
+          <SheetHeader title={copy.title} grabber={false} />
+          <View style={{ paddingTop: 8, paddingHorizontal: SCREEN_GUTTER, paddingBottom: 24, gap: 16 }}>
+            <Text fontSize="text-sm" lineHeight={20} tone="body">
               {copy.sub}
             </Text>
+            <View accessibilityRole="radiogroup" style={{ gap: space.sm }}>
+              <ChoiceRow {...copy.ask} ring="line" selected={choice === "ask"} onPress={() => setChoice("ask")} />
+              {copy.take ? <ChoiceRow {...copy.take} ring="line" selected={choice === "take"} onPress={() => setChoice("take")} /> : null}
+              {canRefuse ? <ChoiceRow {...copy.refuse} ring="line" selected={choice === "refuse"} onPress={() => setChoice("refuse")} /> : null}
+            </View>
+            {choice === "ask" && !callNumber ? (
+              <Text fontSize="text-xs" lineHeight={16} tone="dim" style={{ textAlign: "center" }}>
+                Calls open shortly before the arrival window. Renit's desk is on Get help.
+              </Text>
+            ) : null}
           </View>
-          <View accessibilityRole="radiogroup" style={{ gap: space.sm }}>
-            <ChoiceRow {...copy.ask} selected={choice === "ask"} onPress={() => setChoice("ask")} />
-            {copy.take ? <ChoiceRow {...copy.take} selected={choice === "take"} onPress={() => setChoice("take")} /> : null}
-            {canRefuse ? <ChoiceRow {...copy.refuse} selected={choice === "refuse"} onPress={() => setChoice("refuse")} /> : null}
-          </View>
-          <Button variant={choice === "refuse" ? "warning" : "primary"} disabled={choice === "ask" && !callNumber} onPress={go}>
-            {choice === "ask" ? `Call ${booking.shop.name}` : choice === "take" ? "Take the rest" : "Refuse everything"}
-          </Button>
-          {choice === "ask" && !callNumber ? (
-            <Text fontSize="text-xs" tone="body" style={{ textAlign: "center" }}>
-              Calls open shortly before the arrival window. Renit's desk is on Get help.
-            </Text>
-          ) : null}
-        </View>
+          <View style={{ flex: 1 }} />
+          <SheetFooter
+            tone={choice === "refuse" ? "danger" : "default"}
+            primary={{
+              label: choice === "ask" ? `Call ${booking.shop.name}` : choice === "take" ? "Take the rest" : "Refuse everything",
+              disabled: choice === "ask" && !callNumber,
+              onPress: go,
+            }}
+          />
+        </>
       ) : null}
     </CustomBottomSheetModal>
   );

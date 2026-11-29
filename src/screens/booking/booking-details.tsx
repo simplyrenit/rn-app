@@ -5,6 +5,8 @@ import { GetHelp } from "@/components/booking/get-help";
 import { ClaimRows } from "@/components/claims/claim-rows";
 import { Records } from "@/components/capture/record-card";
 import { Notice, Panel, SummaryCard } from "@/components/booking/parts";
+// By path, not the barrel: tests mock the barrel, and SectionHeader is not in their mocks.
+import { SectionHeader } from "@/components/core/section-header";
 import { PaymentSchedule } from "@/components/booking/payment-schedule";
 import { PaymentsList } from "@/components/booking/payments-list";
 import { Timeline } from "@/components/booking/timeline";
@@ -28,16 +30,16 @@ import {
 } from "@/lib/booking";
 import { isBasket, lapseBanner, lapseNotice, moreBadge } from "@/lib/booking-lines";
 import { COURIER, byRenit } from "@/lib/delivery";
-import { MIN_TOUCH_TARGET, SCREEN_GUTTER, radius, space } from "@/lib/design-tokens";
+import { SCREEN_GUTTER, radius, space } from "@/lib/design-tokens";
 import { correctedNow } from "@/lib/server-clock";
 import { kmText } from "@/lib/shop";
 import { useTheme } from "@/lib/theme";
 import { toast } from "@/lib/toast";
 import { useTypedNavigation } from "@/lib/types";
+import { useRoute } from "@react-navigation/native";
 import React, { useRef, useState } from "react";
 import { ScrollView, TouchableOpacity, View } from "react-native";
-import { ChevronRightIcon } from "react-native-heroicons/mini";
-import { CheckCircleIcon, ClockIcon, MapPinIcon, XCircleIcon } from "react-native-heroicons/outline";
+import { CheckCircleIcon, ChevronRightIcon, ClockIcon, MapPinIcon, XCircleIcon } from "react-native-heroicons/outline";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useQuery, useQueryClient } from "react-query";
 
@@ -53,6 +55,13 @@ import { useQuery, useQueryClient } from "react-query";
  */
 export function BookingDetails({ booking, receivedAt }: { booking: BookingCustomer; receivedAt: number }) {
   const navigation = useTypedNavigation();
+  // Dev-only seed (ENG-431 design fixtures, 06 2089:33282's lower crops): scroll the page by `scrollY`.
+  const route = useRoute();
+  const design = __DEV__ ? (route.params as { design?: { scrollY?: number } } | undefined)?.design : undefined;
+  const scroll = useRef<ScrollView>(null);
+  const seedScroll = design?.scrollY
+    ? () => requestAnimationFrame(() => scroll.current?.scrollTo({ y: design.scrollY, animated: false }))
+    : undefined;
   const { color } = useTheme();
   const insets = useSafeAreaInsets();
   const queryClient = useQueryClient();
@@ -96,7 +105,8 @@ export function BookingDetails({ booking, receivedAt }: { booking: BookingCustom
   };
 
   const tint = {
-    success: { bg: color.successWash, fg: color.success, Icon: CheckCircleIcon },
+    // Ready waits for the handover window: the frame's clock (06 2089:33282), still on the success wash.
+    success: { bg: color.successWash, fg: color.success, Icon: booking.stage === "ready" ? ClockIcon : CheckCircleIcon },
     brand: { bg: color.brandPanel, fg: color.brandText, Icon: ClockIcon },
     warning: { bg: color.warningWash, fg: color.warning, Icon: XCircleIcon },
     neutral: { bg: color.surfaceRaised, fg: color.textBody, Icon: booking.exit ? XCircleIcon : CheckCircleIcon },
@@ -124,30 +134,35 @@ export function BookingDetails({ booking, receivedAt }: { booking: BookingCustom
           : "The shop brings it to your address.";
 
   return (
+    // 06 2089:33282 Body: 16 above, 24 between, 24 at the sides (the Get help List row bleeds to the edge), 8 below.
     <ScrollView
+      ref={scroll}
       showsVerticalScrollIndicator={false}
+      onContentSizeChange={seedScroll}
+      onLayout={seedScroll}
       contentContainerStyle={{
         paddingHorizontal: SCREEN_GUTTER,
-        paddingTop: space.md,
-        paddingBottom: insets.bottom + space.lg,
-        gap: space.lg,
+        paddingTop: 16,
+        paddingBottom: insets.bottom + 8,
+        gap: 24,
       }}
     >
+      {/* Status banner: r12, 16 padding, 12 to the text; title 18/24 Bold over the sub at 70%. */}
       <View
         accessible
         accessibilityLabel={banner.sub ? `${banner.title}. ${banner.sub}` : banner.title}
         style={{
           flexDirection: "row",
           alignItems: "center",
-          gap: space.md,
-          padding: space.md,
-          borderRadius: radius.card,
+          gap: 12,
+          padding: 16,
+          borderRadius: radius.button,
           backgroundColor: tint.bg,
         }}
       >
         <tint.Icon size={32} color={tint.fg} />
         <View style={{ flex: 1, gap: 2 }}>
-          <Text fontSize="text-lg" fontWeight="font-bold">
+          <Text fontSize="text-base" lineHeight={24} fontWeight="font-bold">
             {banner.title}
           </Text>
           {banner.sub ? (
@@ -236,11 +251,13 @@ export function BookingDetails({ booking, receivedAt }: { booking: BookingCustom
         image={booking.product.cover_image}
         more={moreBadge(booking)}
         lines={[datesLine(booking), `${bookingHow(booking)} · rent ${money(booking.money.rent)}`]}
+        // "Where": 16 under the hairline, a 20 pin at 60%, 12 to the shop · area (SemiBold 14/20) over the address.
+        footerPadding={16}
         footer={
-          <View style={{ flexDirection: "row", gap: space.sm }}>
-            <MapPinIcon size={20} color={color.text} />
+          <View style={{ flexDirection: "row", gap: 12 }}>
+            <MapPinIcon size={20} color={color.textDim} />
             <View style={{ flex: 1, gap: 2 }}>
-              <Text fontSize="text-md" fontWeight="font-bold">
+              <Text fontSize="text-sm" lineHeight={20} fontWeight="font-semibold">
                 {[booking.shop.name, booking.shop.locality].filter(Boolean).join(" · ")}
               </Text>
               {where ? (
@@ -255,14 +272,11 @@ export function BookingDetails({ booking, receivedAt }: { booking: BookingCustom
 
       <BookingItems booking={booking} />
 
+      {/* "Section · Timeline": no card (REVIEW b3-02); the header 8 below the section's top, the steps 12 under it. */}
       {rows.length > 0 ? (
-        <View style={{ gap: space.sm }}>
-          <Text role="sectionTitle" accessibilityRole="header">
-            Timeline
-          </Text>
-          <Panel style={{ padding: space.md }}>
-            <Timeline rows={rows} />
-          </Panel>
+        <View style={{ paddingTop: 8, gap: 12 }}>
+          <SectionHeader title="Timeline" gutter={false} flush />
+          <Timeline rows={rows} />
         </View>
       ) : null}
 
@@ -277,7 +291,7 @@ export function BookingDetails({ booking, receivedAt }: { booking: BookingCustom
         />
       ) : null}
 
-      <PaymentsList booking={booking} />
+      <PaymentsList booking={booking} amountWeight="bold" />
 
       {/* ENG-352: the business this booking is billed to, as it was at Book now. */}
       {booking.bill_to ? (
@@ -292,6 +306,7 @@ export function BookingDetails({ booking, receivedAt }: { booking: BookingCustom
         </Panel>
       ) : null}
 
+      {/* "Change time / cancel": local 56 rows padded 16 (not the kit's 24-gutter List row), 16 to the words. */}
       {can("request_window_change") || can("cancel") ? (
         <Panel>
           {can("request_window_change") ? (
@@ -300,18 +315,18 @@ export function BookingDetails({ booking, receivedAt }: { booking: BookingCustom
               activeOpacity={0.7}
               onPress={() => navigation.navigate("BookingWindow", { number: booking.number })}
               style={{
-                minHeight: MIN_TOUCH_TARGET + 8,
+                minHeight: 56,
                 flexDirection: "row",
                 alignItems: "center",
-                gap: space.md,
-                paddingHorizontal: space.md,
+                gap: 16,
+                paddingHorizontal: 16,
               }}
             >
               <ClockIcon size={20} color={color.text} />
-              <Text fontSize="text-md" style={{ flex: 1 }}>
+              <Text fontSize="text-md" lineHeight={24} style={{ flex: 1 }}>
                 Change my arrival time
               </Text>
-              <ChevronRightIcon size={20} color={color.text} />
+              <ChevronRightIcon size={20} color={color.textDim} />
             </TouchableOpacity>
           ) : null}
           {can("cancel") ? (
@@ -322,17 +337,18 @@ export function BookingDetails({ booking, receivedAt }: { booking: BookingCustom
               activeOpacity={0.7}
               onPress={() => cancelSheet.current?.present()}
               style={{
-                minHeight: MIN_TOUCH_TARGET + 8,
+                minHeight: 56,
                 flexDirection: "row",
-                gap: space.md,
-                padding: space.md,
+                alignItems: "center",
+                gap: 16,
+                padding: 16,
                 borderTopWidth: can("request_window_change") ? 1 : 0,
                 borderTopColor: color.line,
               }}
             >
-              <XCircleIcon size={20} color={color.danger} />
+              <XCircleIcon size={20} color={color.dangerStrong} />
               <View style={{ flex: 1, gap: 2 }}>
-                <Text fontSize="text-md" fontWeight="font-bold" tone="danger">
+                <Text fontSize="text-md" lineHeight={24} fontWeight="font-semibold" style={{ color: color.dangerStrong }}>
                   Cancel booking
                 </Text>
                 {cancelQuery.data ? (
@@ -346,9 +362,7 @@ export function BookingDetails({ booking, receivedAt }: { booking: BookingCustom
         </Panel>
       ) : null}
 
-      <Panel>
-        <GetHelp booking={booking} />
-      </Panel>
+      <GetHelp booking={booking} layout="list" />
 
       <CancelSheet ref={cancelSheet} number={booking.number} courier={byRenit(booking)} booking={booking} />
     </ScrollView>

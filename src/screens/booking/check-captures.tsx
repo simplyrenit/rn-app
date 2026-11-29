@@ -6,25 +6,44 @@ import { CodeBoxes } from "@/components/capture/code";
 import { MomentSets } from "@/components/capture/moment-sets";
 import { RecordCardBody, useRecord } from "@/components/capture/record-card";
 import { Button, SubpageHeader, Text } from "@/components/core";
+import { SCREEN_GUTTER, space } from "@/lib/design-tokens";
 import { NonScrollableContainer } from "@/components/core/non-scrollable-container";
 import { Block } from "@/components/handover/parts";
 import { BookingCustomer } from "@/lib/booking";
 import { otherSetOffered, recordOpens, videoRequired } from "@/lib/capture";
 import { captured, dayBlock } from "@/lib/day-of";
 import { byRenit } from "@/lib/delivery";
-import { SCREEN_GUTTER, space } from "@/lib/design-tokens";
 import { RouteProps, useTypedNavigation } from "@/lib/types";
 import { useIsFocused, useRoute } from "@react-navigation/native";
-import React, { useEffect, useState } from "react";
+import { useTheme } from "@/lib/theme";
+import React, { useEffect, useRef, useState } from "react";
 import { ScrollView, View } from "react-native";
 import { useQueryClient } from "react-query";
 
-function Check({ booking, receivedAt, watching }: { booking: BookingCustomer; receivedAt: number; watching: boolean }) {
+/** Dev only (ENG-431, the route-param seed): the code shown (2090:20980) and a scroll offset for its crop. */
+type CheckDesign = { shown?: true; scrollY?: number };
+
+function Check({
+  booking,
+  receivedAt,
+  watching,
+  design,
+}: {
+  booking: BookingCustomer;
+  receivedAt: number;
+  watching: boolean;
+  design?: CheckDesign;
+}) {
   const navigation = useTypedNavigation();
+  const { color } = useTheme();
   const { number } = booking;
   const day = dayBlock(booking);
   const flags = captured(booking, "handover");
-  const [showCode, setShowCode] = useState(false);
+  const [showCode, setShowCode] = useState(Boolean(design?.shown));
+  const scrollRef = useRef<ScrollView>(null);
+  const seedScroll = design?.scrollY
+    ? () => requestAnimationFrame(() => scrollRef.current?.scrollTo({ y: design.scrollY, animated: false }))
+    : undefined;
   // The customer's own record and, if the shop's phone failed, the shop's: one rule for both (`recordState`).
   const names = { title: `${booking.product.title} · ${booking.shop.name}`, other: "the shop" };
   const record = useRecord({ moment: "handover", role: "customer", booking, receivedAt, ...names });
@@ -36,12 +55,17 @@ function Check({ booking, receivedAt, watching }: { booking: BookingCustomer; re
   const courier = byRenit(booking);
   const both = flags.mine && flags.theirs;
   const can = (action: string) => booking.can.includes(action);
+  const refusable = can("refuse_at_door") && !booking.claim_open;
 
   return (
     <View style={{ flex: 1 }}>
       <ScrollView
+        ref={scrollRef}
+        onContentSizeChange={seedScroll}
+        onLayout={seedScroll}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingHorizontal: SCREEN_GUTTER, paddingVertical: space.md, gap: space.md }}
+        // 2090:20880 Body: 16 above, 24 below, 16 between.
+        contentContainerStyle={{ paddingHorizontal: SCREEN_GUTTER, paddingTop: space.md, paddingBottom: 24, gap: space.md }}
       >
         <View style={{ gap: 2 }}>
           <Text role="screenTitle" accessibilityRole="header">
@@ -75,7 +99,8 @@ function Check({ booking, receivedAt, watching }: { booking: BookingCustomer; re
         ) : null}
 
         {showCode && day.handover_code ? (
-          <Block title="Your handover code">
+          // b3-02: unboxed (2090:21075): title, the boxes 16 below, the note 16 below them.
+          <Block title="Your handover code" boxed={false} titleWeight="semibold">
             <CodeBoxes code={day.handover_code} />
             <Text fontSize="text-sm" tone="body" style={{ textAlign: "center" }}>
               The shop types your code to start the rental.
@@ -92,23 +117,36 @@ function Check({ booking, receivedAt, watching }: { booking: BookingCustomer; re
         ) : null}
       </ScrollView>
 
-      <BottomBar>
+      {/* 2090:20802 / 20980: the kit CTA+Text bar, a primary over the brand "Not as described" link, and the small print
+          strip above it while the code is hidden. */}
+      <BottomBar
+        layout={refusable ? "cta-text" : undefined}
+        smallPrint={
+          !showCode && recorded && !booking.claim_open
+            ? courier
+              ? "Your rental starts as soon as your recording reaches Renit."
+              : "The shop types your code to start the rental."
+            : undefined
+        }
+      >
         {record.state === "start" ? (
           <Button onPress={record.open}>Start recording the condition</Button>
         ) : !recorded || booking.claim_open || !day.handover_code ? null : showCode ? (
-          <Button variant="outline" onPress={() => setShowCode(false)}>
-            Hide my code
+          // The kit Secondary box with the Primary's 16/24 SemiBold label in brand (20980 "Hide my code").
+          <Button variant="outline" onPress={() => setShowCode(false)} accessibilityLabel="Hide my code">
+            <Text fontSize="text-md" lineHeight={24} fontWeight="font-semibold" style={{ color: color.brandText }}>
+              Hide my code
+            </Text>
           </Button>
         ) : (
           <Button onPress={() => setShowCode(true)}>All good · show my code</Button>
         )}
-        {can("refuse_at_door") && !booking.claim_open ? (
-          <TextButton label={courier ? "Problem at the door" : "Not as described"} tone="danger" onPress={() => navigation.navigate("BookingRefuse", { number })} />
-        ) : null}
-        {!showCode && recorded && !booking.claim_open ? (
-          <Text fontSize="text-xs" tone="body" style={{ textAlign: "center" }}>
-            {courier ? "Your rental starts as soon as your recording reaches Renit." : "The shop types your code to start the rental."}
-          </Text>
+        {refusable ? (
+          <TextButton
+            size="bar"
+            label={courier ? "Problem at the door" : "Not as described"}
+            onPress={() => navigation.navigate("BookingRefuse", { number })}
+          />
         ) : null}
       </BottomBar>
     </View>
@@ -124,6 +162,8 @@ function Check({ booking, receivedAt, watching }: { booking: BookingCustomer; re
  */
 export default function CheckCapturesScreen() {
   const { params } = useRoute<RouteProps<"BookingCheck">>();
+  // Release builds constant-fold `__DEV__`, so the seed is never read there.
+  const design = __DEV__ ? (params as { design?: CheckDesign }).design : undefined;
   const navigation = useTypedNavigation();
   const focused = useIsFocused();
   const active = useAppActive();
@@ -149,7 +189,7 @@ export default function CheckCapturesScreen() {
     <NonScrollableContainer>
       <SubpageHeader title="Handover" />
       {booking ? (
-        <Check booking={booking} receivedAt={query.dataUpdatedAt} watching={watching} />
+        <Check booking={booking} receivedAt={query.dataUpdatedAt} watching={watching} design={design} />
       ) : query.isError ? (
         <BookingLoadError error={query.error} what="this booking" onRetry={() => void refetch()} />
       ) : (

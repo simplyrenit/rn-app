@@ -1873,7 +1873,7 @@ describe("the Rentals tab", () => {
     expect(stagePill(ringing("calling")).label).toBe("Asking the owner");
     expect(stagePill(ringing("awaiting_payment"))).toEqual({ label: "Not sent yet", tone: "neutral" });
     expect(stagePill(ringing("waiting_to_open")).label).toBe("Asked at opening");
-    expect(stagePill(booking({ stage: "accepted" }))).toEqual({ label: "Accepted", tone: "brand" });
+    expect(stagePill(booking({ stage: "accepted" }))).toEqual({ label: "Accepted", tone: "success" });
     expect(stagePill(booking())).toEqual({ label: "Confirmed", tone: "brand" });
     expect(stagePill(booking({ stage: "ready" }))).toEqual({ label: "Ready", tone: "success" });
     expect(stagePill(booking({ stage: "out" })).label).toBe("Active");
@@ -1886,7 +1886,7 @@ describe("the Rentals tab", () => {
     expect(stagePill(ringing("ringing", { exit: "no_answer" })).label).toBe("No answer");
     expect(stagePill(booking({ exit: "cancelled_by_customer" })).label).toBe("Cancelled");
     expect(stagePill(booking({ exit: "cancelled_by_owner" })).label).toBe("Cancelled by owner");
-    expect(stagePill(booking({ stage: "accepted", exit: "lapsed_unpaid" })).label).toBe("Lapsed");
+    expect(stagePill(booking({ stage: "accepted", exit: "lapsed_unpaid" }))).toEqual({ label: "Lapsed", tone: "neutral" });
     expect(stagePill(booking({ stage: "ready", exit: "no_show", exit_reason: "customer" })).label).toBe("No-show");
   });
 

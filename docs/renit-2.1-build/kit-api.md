@@ -240,6 +240,31 @@ Props added; defaults unchanged.
 - **DevFixture (`screens/dev/fixture.tsx`)** resets the stack to `MainTabs` + the fixture's route instead of replacing itself, so an earlier fixture's screens no longer sit below (they re-read the new fixture's responses).
 - **`CancelSheet`** is Sheet · Confirm destructive (05 32636); it is also opened by `pay-rent.tsx` and `booking-details.tsx` (ENG-431).
 
+## ENG-431 additions
+
+Props added; defaults unchanged unless a line says so.
+
+- **`booking/parts.tsx`:**
+  - `Thumb inset?: number` (06 2089:30076: the 64 thumb holds the photo at 52 on `surfaceMuted`). The `more` badge is now solid black r999, padding 2/6, SemiBold 12/16, 4 from the right and 2 from the bottom (default changed; only `rentals.tsx` and `booking-details.tsx` pass `more`).
+  - `SummaryCard` opt-ins: `lineTone?: "body" | "default"`, `footerTone?: "plain" | "brand"` (`brandPanel` strip, padding 10/16, no hairline), `footerPadding?: number` (33282 uses 16), `thumbInset?: number`. The title row is top-aligned (30076); no 05/08 caller passes `right`.
+  - `TextButton size?: "inline" | "bar"`: `bar` is Bold 14/21 in a 44 box with no hitSlop (33096, 33177, 20802).
+  - `BottomBar smallPrint?: ReactNode | string`: a strip above the bar that carries the hairline, 12 padding (text at 13), 24 sides, 12/16 at 60%, centred (33096, 33177, 36971, 37117, 37174, 20802). `layout?: "cta-text"`: gap 4, bottom padding 4 + inset.
+- **`booking/items.tsx` `ItemRow compact?: boolean`**: the 2.1 Item row, 48 thumb, padding 12, gap 12, right-aligned amount column, struck look; `children` sit 8 under the title, `chip` on its own line with 12 below (33177, 35964).
+- **`booking/payments-list.tsx` `PaymentsList amountWeight?: "semibold" | "bold"`** (33282 Bold; 05 keeps SemiBold).
+- **`shop/segments.tsx`**: option `accessibilityLabel?` ("Active, 3"), additive, no look change (Decision 4).
+- **`lib/booking.ts` `stagePill`**: Accepted is `success`, Lapsed is `neutral` (30076, 30215; REVIEW b3-09).
+- **`core/list-row.tsx` `ListRow`**: `disabled?` (35891: label at 70%, no chevron, `accessibilityState` disabled) and `subLines?` (default 1; 35767, 35891, 35964, 37117, 37174 draw two-line subs).
+- **`handover/parts.tsx`:**
+  - `Block` opt-ins `boxed?` (default true), `gap?`, `padding?` (both default 14), `titleWeight?` (`"bold"` default, `"semibold"` for 06: 35891, 35964, 37117, 20980).
+  - `StatusChip` (new export): 44 high, r12, `line` edge, Medium 14/20; chosen is `brandPanel` with a `brand` edge and SemiBold brand; 50% when shut.
+  - `StatusButtons`: default look changed to the `line` edge and Medium/SemiBold labels (06 and 09 2094:23133 agree; geometry unchanged).
+  - `CallButton`: default changed to compact 44, no icon, 14/20 SemiBold brand, note 12/16 at 60% (06 35891 and 09 2095:23664 agree). Opt-in `faded` (36101) fades the whole button to 50%.
+- **`booking/collect-items.tsx` `ChoiceRow`**: defaults now `brandPanel` fill, padding 16, gap 12, SemiBold title (06 36846 and 07 33643 agree). Opt-in `ring="line"` for the unchosen radio.
+- **`booking/get-help.tsx`**: `GetHelp seed?: "open" | "sent"` (dev only, passed by `day-of.tsx`); `GetHelpSheet` is `SheetHeader` + `SheetFooter`, content 8/24/24 gap 16, a 110 note box. Every `GetHelp layout="row"` caller in 07/08/09 opens the restyled sheet.
+- **`handover/rider-row.tsx` `RiderRow({ rider, call, caption })`** (new; NEW · Rider row 2114:30685): name 16 SemiBold, vehicle and plate 12/15 at 60%, two 40 `brandPanel` discs with 20 outline brand icons 12 apart, `hitSlop` 2, caption 8 below. Shows only when `rider?.name && riderContact(rider)`.
+- **`handover/photo-row.tsx` `PhotoRow layout?: "row" | "grid"`** (default `row` unchanged): `grid` draws 78 tiles r12, 10 apart, and a dashed `brandPanelLine` add tile (21117, 21182; 07 2089:25743 and 09 2097:28524 draw the row look).
+- **Not changed:** `BookingLoadError` (06 33060 draws lavender, 08/13 draw danger; Decision 5 default), `card-lines` `Chip` (no 06 frame draws it), `booking/timeline.tsx`.
+
 ## ENG-437 (implemented)
 
 Props added; nothing renamed or removed.

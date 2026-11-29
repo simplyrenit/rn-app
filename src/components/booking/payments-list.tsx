@@ -17,7 +17,14 @@ import { View } from "react-native";
  * the card; each row 12/16, the amount SemiBold 16/24 beside its status as a semantic pill (REVIEW b3-09), the line
  * under it 12/16 at 60%.
  */
-export function PaymentsList({ booking }: { booking: BookingCustomer }) {
+export function PaymentsList({
+  booking,
+  amountWeight = "semibold",
+}: {
+  booking: BookingCustomer;
+  /** ENG-431, opt-in: the booking screen's Payments card draws the amount Bold 16/24 (06 2089:33282); 05 keeps SemiBold. */
+  amountWeight?: "semibold" | "bold";
+}) {
   const { color } = useTheme();
   const rows = paymentRows(booking);
   if (rows.length === 0) return null;
@@ -40,7 +47,7 @@ export function PaymentsList({ booking }: { booking: BookingCustomer }) {
             }}
           >
             <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-              <Text fontSize="text-md" fontWeight="font-semibold" style={{ flex: 1 }}>
+              <Text fontSize="text-md" fontWeight={amountWeight === "bold" ? "font-bold" : "font-semibold"} style={{ flex: 1 }}>
                 {row.title}
               </Text>
               <StatusPill label={row.status} tone={row.tone} />
