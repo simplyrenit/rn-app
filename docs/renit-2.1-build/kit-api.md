@@ -261,7 +261,7 @@ Props added; defaults unchanged unless a line says so.
   - `CallButton`: default changed to compact 44, no icon, 14/20 SemiBold brand, note 12/16 at 60% (06 35891 and 09 2095:23664 agree). Opt-in `faded` (36101) fades the whole button to 50%.
 - **`booking/collect-items.tsx` `ChoiceRow`**: defaults now `brandPanel` fill, padding 16, gap 12, SemiBold title (06 36846 and 07 33643 agree). Opt-in `ring="line"` for the unchosen radio.
 - **`booking/get-help.tsx`**: `GetHelp seed?: "open" | "sent"` (dev only, passed by `day-of.tsx`); `GetHelpSheet` is `SheetHeader` + `SheetFooter`, content 8/24/24 gap 16, a 110 note box. Every `GetHelp layout="row"` caller in 07/08/09 opens the restyled sheet.
-- **`handover/rider-row.tsx` `RiderRow({ rider, call, caption })`** (new; NEW · Rider row 2114:30685): name 16 SemiBold, vehicle and plate 12/15 at 60%, two 40 `brandPanel` discs with 20 outline brand icons 12 apart, `hitSlop` 2, caption 8 below. Shows only when `rider?.name && riderContact(rider)`.
+- **`handover/rider-row.tsx` `RiderRow({ rider, call, caption })`** (new; NEW · Rider row 2114:30685): name 16 SemiBold, vehicle and plate 12/15 at 60%, two 40 `brandPanel` discs with 20 outline brand icons 12 apart, `hitSlop` 2, caption 8 below. Shows whenever `riderContact(rider)` is non-null, as `RiderContact` did; with no rider name the title is "Your rider".
 - **`handover/photo-row.tsx` `PhotoRow layout?: "row" | "grid"`** (default `row` unchanged): `grid` draws 78 tiles r12, 10 apart, and a dashed `brandPanelLine` add tile (21117, 21182; 07 2089:25743 and 09 2097:28524 draw the row look).
 - **Not changed:** `BookingLoadError` (06 33060 draws lavender, 08/13 draw danger; Decision 5 default), `card-lines` `Chip` (no 06 frame draws it), `booking/timeline.tsx`.
 

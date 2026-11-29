@@ -110,6 +110,8 @@ describe("NotAsDescribed design seed", () => {
     expect(selected()).toEqual(["The seal is broken"]);
     expect(texts).toContain("Anything to add? (optional)");
     expect(texts.some((t: unknown) => typeof t === "string" && t.startsWith("Damage on the way is on Renit"))).toBe(true);
+    // Send is live, so the hold line above the bar is not drawn in the diffed state.
+    expect(texts).toContain("secondary-primary: Go back | Send to Renit");
   });
 
   it("ignores the seed outside __DEV__ and never sends", () => {
