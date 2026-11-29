@@ -74,7 +74,11 @@ describe("SpecsCard (ENG-474)", () => {
       r = TestRenderer.create(<SpecsCard specs={[]} loading onPressSpec={jest.fn()} />);
     });
     expect(labelled(r).length).toBeGreaterThan(0);
+    // The card's box: a new instance once loaded, not the old one relabelled (Android keeps a stale label then).
+    const box = (x: any) => x.root.find((n: any) => typeof n.type === "string" && n.props.style?.overflow === "hidden");
+    const loading = box(r);
     act(() => r.update(<SpecsCard specs={[spec]} loading={false} onPressSpec={jest.fn()} />));
     expect(labelled(r)).toHaveLength(0);
+    expect(box(r)).not.toBe(loading);
   });
 });
