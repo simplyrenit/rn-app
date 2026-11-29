@@ -366,6 +366,8 @@ export type RootStackParamList = {
   KycIntro: { source?: "profile" | "post_listing" | "push" | "booking" | "listing" | "reverify"; supersede?: boolean } | undefined;
   KycDetails: { supersede?: boolean; source?: "booking" | "listing" } | undefined;
   KycStatus: { justReturned?: boolean; source?: "booking" | "listing" } | undefined;
+  // ENG-448: pushed over the price screen (`booking`) or Profile, and back to it.
+  KycDrivingLicence: { source?: "booking" | "profile" } | undefined;
   OwnersProducts: { products: BackendProduct[]; name: string; shopUrl?: string | null };
   /** The owner's bank account: add, verify, change (ENG-135). */
   BankAccount: undefined;
@@ -926,6 +928,26 @@ export interface KycStatusResponse {
   valid_months?: number;
   /** Within 30 days of expiry, with no re-verification open: offer Re-verify. */
   can_reverify?: boolean;
+  /** ENG-448, absent on an older API: the driving licence check, null when none was ever started. */
+  driving_licence?: DrivingLicence | null;
+}
+
+/**
+ * ENG-448: `state` is the latest licence check's; `classes` and `valid_until` are the approved one's ([] and null when
+ * none is approved).
+ */
+export interface DrivingLicence {
+  state: "approved" | "awaiting_review" | "rejected" | "revoked" | "renewed";
+  classes: string[];
+  valid_until: string | null;
+}
+
+/** `POST kyc/merchant/driving-licence/` (ENG-448). Held in the screen's state only, never stored or logged. */
+export interface DrivingLicenceBody {
+  dl_number: string;
+  /** "YYYY-MM-DD" */
+  dob: string;
+  consent_version: string;
 }
 
 /** Optional evidence a merchant can add when they verify (ENG-348). */
@@ -957,4 +979,6 @@ export type KycErrorCode =
   | "retry_limit"
   | "rate_limited"
   | "provider_unavailable"
-  | "kyc_unavailable";
+  | "kyc_unavailable"
+  // ENG-448: the driving licence needs a valid ID check first
+  | "identity_required";

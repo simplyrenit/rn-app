@@ -1295,8 +1295,8 @@ export function handoverIdLine(quote: Pick<Quote, "id_check">, extending: boolea
 
 // ---- Why Book now would fail ------------------------------------------------------------
 
-/** Blockers with their own place on the screen (the tick, the ID check card). */
-const OWN_PLACE = new Set(["terms_not_accepted", "id_check_needed"]);
+/** Blockers with their own place on the screen (the tick, the ID check card, the driving licence card). */
+const OWN_PLACE = new Set(["terms_not_accepted", "id_check_needed", "driving_licence_needed"]);
 
 /** Blockers that picking other dates or another way to get it can fix. */
 const FIXED_BY_DATES = new Set([
@@ -1412,7 +1412,8 @@ export function datesBlocker(quote: Quote | null | undefined, requested: string 
 }
 
 /**
- * The first thing in the way on the price screen, leaving out the tick and the ID check. `requested`: the earlier
+ * The first thing in the way on the price screen, leaving out the tick, the ID check and the driving licence (each has
+ * its own card). `requested`: the earlier
  * request Book now's `already_requested` named.
  */
 export function reviewBlocker(
@@ -1462,6 +1463,8 @@ export function bookErrorText(error: ApiError | null): string {
   switch (error?.code) {
     case "id_check_needed":
       return "Verify your ID to book this item.";
+    case "driving_licence_needed":
+      return "Verify your driving licence to book this vehicle.";
     case "terms_not_accepted":
       return "The rental terms have changed. Read them and tick the box again.";
     case "price_changed":

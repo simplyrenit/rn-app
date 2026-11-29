@@ -49,6 +49,9 @@ const REDACTED_KEYS = new Set([
   "pan",
   "gstin",
   "next_action",
+  // The driving licence check (ENG-448): never logged, even in a dev build.
+  "dl_number",
+  "dob",
   // The owner's bank account (ENG-135). The server never stores it either.
   "account_number",
 ]);
@@ -158,7 +161,9 @@ const getAuthAttached = (config?: AxiosRequestConfig): boolean => {
 // 3 (ENG-351): the first build with the customer's ID check. Below the server's `ID_CHECK_MIN_CLIENT`, a customer who
 // needs the check is told to update the app (`app_update_needed`).
 // 4 (ENG-408): courier slots at any hour, labelled "Fri night" before 4 am, and "OK if it arrives early" on the first pick.
-export const RENIT_CLIENT = 4;
+// 5 (ENG-448): the first build with the driving licence check. Below the server's `DL_CHECK_MIN_CLIENT`, a customer
+// booking a vehicle that needs a licence is told to update the app (`app_update_needed`).
+export const RENIT_CLIENT = 5;
 
 // Create axios instance with shared timeout/header defaults.
 const axiosInstance = axios.create({

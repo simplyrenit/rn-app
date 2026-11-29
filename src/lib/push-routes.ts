@@ -57,7 +57,9 @@ export type PushRoute =
    * Business verification moved on (ENG-72). The screen reads the status; nothing in the push is shown.
    * `justReturned`: back from DigiLocker (a return link), so the screen polls until the result lands.
    */
-  | { screen: "KycStatus"; justReturned?: boolean };
+  | { screen: "KycStatus"; justReturned?: boolean }
+  /** ENG-448: a reviewer decided the driving licence (the push carries `dl_state`). */
+  | { screen: "KycDrivingLicence" };
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
@@ -86,7 +88,8 @@ export function pushRoute(data: unknown): PushRoute | null {
   const number = typeof data.booking === "string" && data.booking ? data.booking : null;
 
   // Sent by the KYC sweep with no booking, and only to the person it is about (a merchant, or a customer's ID check).
-  if (data.type === "kyc_status") return { screen: "KycStatus" };
+  // A driving licence decision (ENG-448) carries `dl_state`: it opens the licence, not the ID check.
+  if (data.type === "kyc_status") return typeof data.dl_state === "string" ? { screen: "KycDrivingLicence" } : { screen: "KycStatus" };
 
   // B1: a desk alarm, pushed to Renit's desk staff (ENG-303). The notification itself is the message; the booking is
   // not theirs to open on the phone (the server marks the push `customer` for anyone who is not its owner), so a tap

@@ -17,12 +17,16 @@ describe("the network log", () => {
     const logged = JSON.stringify(summarizeValue(JSON.stringify(body)));
     expect(logged).not.toContain(body.pan);
     expect(logged).not.toContain(body.gstin);
+    // ENG-448: a synthetic DL number (no state has ZZ) and date of birth.
+    const dl = JSON.stringify(summarizeValue(JSON.stringify({ dl_number: "ZZ9920200000000", dob: "2000-01-15" })));
+    expect(dl).not.toContain("ZZ9920200000000");
+    expect(dl).not.toContain("2000-01-15");
   });
 });
 
 describe("the client header (unified delivery B1)", () => {
   it("sends this build's contract number on every call", () => {
-    expect(RENIT_CLIENT).toBe(4);
-    expect(axiosInstance.defaults.headers["X-Renit-Client"]).toBe("4");
+    expect(RENIT_CLIENT).toBe(5);
+    expect(axiosInstance.defaults.headers["X-Renit-Client"]).toBe("5");
   });
 });
