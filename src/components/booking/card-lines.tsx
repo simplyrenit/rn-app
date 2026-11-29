@@ -1,4 +1,4 @@
-import { Thumb } from "@/components/booking/parts";
+import { THUMB, Thumb } from "@/components/booking/parts";
 import { Text } from "@/components/core";
 // By path, not the barrel: tests mock the barrel.
 import { StatusPill } from "@/components/core/status-pill";
@@ -201,6 +201,7 @@ export function LineRow({
   // they wrapped two letters a line (ENG-336): they then take the row's full width under the item.
   const chipsUnder = narrow || fontScale >= 1.3;
   const review = variant === "review";
+  const { color } = useTheme();
   const chipList = chips.map(({ chip, onView }) =>
     // A chip with an action (View) keeps the local chip: the kit pill has no slot for one.
     review && !onView ? (
@@ -221,7 +222,12 @@ export function LineRow({
       <View style={{ gap: space.xs, paddingVertical: 8 }}>
         <View style={{ flexDirection: "row", gap: 12 }}>
           <View style={{ opacity: left ? 0.5 : 1 }}>
-            <Thumb uri={image} size={thumbSize} />
+            {image ? (
+              <Thumb uri={image} size={thumbSize} />
+            ) : (
+              // 27349/27469 draw a line with no photo as a bare `surfaceMuted` tile, without Thumb's camera.
+              <View style={{ width: thumbSize ?? THUMB, height: thumbSize ?? THUMB, borderRadius: 8, backgroundColor: color.surfaceMuted }} />
+            )}
           </View>
           <View style={{ flex: 1, gap: 2 }}>
             <Text fontSize="text-sm" fontWeight="font-semibold" tone={left ? "dim" : "default"} numberOfLines={2}>

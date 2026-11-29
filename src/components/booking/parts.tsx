@@ -118,7 +118,7 @@ export function TickRow({
   );
 }
 
-const THUMB = 56;
+export const THUMB = 56;
 
 /**
  * The product's photo, or the frames' grey tile with a camera when there is none. `more`: a booking's other items, "+2",
@@ -258,16 +258,19 @@ export function MoneyLine({
         >
           {label}
         </Text>
-        {struck ? (
-          <Text fontSize={size} tone="dim" style={{ textDecorationLine: "line-through" }}>
-            {struck}
-          </Text>
-        ) : null}
+        {/* The 2.1 Price row's Value is one text, "₹59 ₹0" (05 2089:27091): the struck amount sits a space before. */}
         <Text
           fontSize={size}
           fontWeight={strong ? "font-bold" : "font-semibold"}
           tone={amountTone ?? (struck ? "success" : "default")}
         >
+          {struck ? (
+            <>
+              <Text fontSize={size} tone="dim" style={{ textDecorationLine: "line-through" }}>
+                {struck}
+              </Text>{" "}
+            </>
+          ) : null}
           {amount}
         </Text>
       </View>
