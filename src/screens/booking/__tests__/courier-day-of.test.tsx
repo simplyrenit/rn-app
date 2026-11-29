@@ -91,8 +91,9 @@ describe("CourierDayOf, rider on the way (2089:37117)", () => {
     expect(texts).toEqual(expect.arrayContaining(["Packed and sealed", "Rider booked", "Picked up", "Delivered", "Rental started"]));
     expect(texts).toContain("Ravi");
     expect(texts).toContain("Bike MH02AB1234");
-    // The caption is the masked line's note, with the desk number set.
-    expect(texts.filter((t: unknown) => t === "Calls go through Renit, so your number stays private.")).toHaveLength(1);
+    // The caption names the number the disc dials (the rider's own); the privacy note belongs to Call via Renit only.
+    expect(texts.some((t: unknown) => typeof t === "string" && t.startsWith("The rider's own phone: "))).toBe(true);
+    expect(texts).not.toContain("Calls go through Renit, so your number stays private.");
     expect(texts).toContain("Open it on camera");
     expect(texts).toContain("Start recording as soon as the rider hands it to you, with the seal in view.");
     expect(texts).toContain("Renit courier partner brings it to Home");

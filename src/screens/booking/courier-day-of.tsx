@@ -103,7 +103,8 @@ export function CourierDayOf({ booking, receivedAt }: { booking: BookingCustomer
         <Panel style={{ padding: 16, paddingBottom: 16 + 20 }}>
           <Timeline rows={courierRows(courier?.steps, "out", now).map((row) => ({ label: row.label, when: row.sub, state: row.state }))} />
         </Panel>
-        <RiderRow rider={courier?.rider} call={riderCall} caption={call.note} />
+        {/* The caption speaks for the disc: it dials the rider's own phone, so it says so (the masked line's privacy note stays with Call via Renit below). */}
+        <RiderRow rider={courier?.rider} call={riderCall} caption={riderCall?.note} />
 
         {/* The record's own state while it uploads, waits or needs the customer; its first button is in the bar. */}
         <RecordCardBody record={record} skip={["start"]} />

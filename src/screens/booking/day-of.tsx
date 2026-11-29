@@ -319,7 +319,7 @@ export function DayOf({ booking, receivedAt }: { booking: BookingCustomer; recei
           <ListRow
             label={noShow.title}
             subLabel={noShow.sub}
-            subLines={2}
+            subLines={4}
             disabled={!noShow.open || !can("no_show")}
             accessibilityLabel={`${noShow.title} ${noShow.sub}`}
             onPress={() => navigation.navigate("BookingReport", { number, kind: "no_show", role: "customer" })}

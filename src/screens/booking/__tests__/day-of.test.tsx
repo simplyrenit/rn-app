@@ -147,10 +147,10 @@ describe("DayOf, pickup with the calls open (2089:35891)", () => {
     expect(renderer.root.findByType(CallButton).findAllByType(View)[1].props.style).toEqual({ opacity: 1 });
   });
 
-  it("the link rows: no-show shut until 11:30 am, two-line subs, Get help as a List row", () => {
+  it("the link rows: no-show shut until 11:30 am (its long sub is never cut short), two-line subs, Get help as a List row", () => {
     const texts = render("2089:35891");
     expect(texts).toContain(
-      "The shop isn't here? | You can report it from 11:30 am, once the window has ended. You get everything back. | off | 2"
+      "The shop isn't here? | You can report it from 11:30 am, once the window has ended. You get everything back. | off | 4"
     );
     expect(texts).toContain("Not as described? | Tell Renit before you show the code, with photos. | on | 2");
     expect(texts).toContain("Booking details | The timeline, your payments, changing the time or cancelling. | on | 2");
