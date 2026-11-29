@@ -47,6 +47,18 @@ export function dlClasses(dl: DrivingLicence | null | undefined, now: Date = new
   return dl?.valid_until && new Date(dl.valid_until).getTime() > now.getTime() ? dl.classes : [];
 }
 
+/**
+ * ENG-470: a licence in force can be checked again from this many days before it runs out, rn-kyc's RENEW_WINDOW
+ * (earlier, rn-kyc answers `already_verified`). The expiry reminders send people here.
+ */
+export const DL_RENEW_DAYS = 30;
+
+/** A licence in force that may be checked again now. */
+export function dlRenewable(dl: DrivingLicence | null | undefined, now: Date = new Date()): boolean {
+  const until = dl?.valid_until ? new Date(dl.valid_until).getTime() : 0;
+  return dlClasses(dl, now).length > 0 && until - now.getTime() <= DL_RENEW_DAYS * 86_400_000;
+}
+
 /** A category asks for any one of its classes (`licence_classes`). */
 export const dlCovers = (held: string[], needed: string[]) => needed.some((code) => held.includes(code));
 
@@ -69,7 +81,17 @@ export function dlFieldErrors(details: Record<string, unknown> | null) {
 export function dlResult(dl: DrivingLicence | null | undefined, now: Date = new Date()) {
   const held = dlClasses(dl, now);
   if (held.length && dl?.valid_until) {
-    return { ok: true, title: "Driving licence verified", body: `${held.join(", ")} · valid until ${kycDate(dl.valid_until)}` };
+    const body = `${held.join(", ")} · valid until ${kycDate(dl.valid_until)}`;
+    if (dlRenewable(dl, now)) {
+      // Checking again gives the same date while the licence itself is the one running out: it is renewed first.
+      return {
+        ok: true,
+        renew: true,
+        title: "Driving licence verified",
+        body: `${body}. Check it again to keep booking vehicles after that; if the licence itself expires, renew it first.`,
+      };
+    }
+    return { ok: true, title: "Driving licence verified", body };
   }
   if (dl?.state === "awaiting_review") {
     return {
@@ -92,7 +114,9 @@ export function dlResult(dl: DrivingLicence | null | undefined, now: Date = new 
 export function dlRow(dl: DrivingLicence | null | undefined, now: Date = new Date()): { text: string | null; action: string | null } | null {
   if (dl === undefined) return null;
   const held = dlClasses(dl, now);
-  if (held.length && dl?.valid_until) return { text: `✓ ${held.join(", ")} · valid until ${kycDate(dl.valid_until)}`, action: null };
+  if (held.length && dl?.valid_until) {
+    return { text: `✓ ${held.join(", ")} · valid until ${kycDate(dl.valid_until)}`, action: dlRenewable(dl, now) ? "Check again" : null };
+  }
   if (dl?.state === "awaiting_review") return { text: "Being reviewed", action: null };
   if (dl?.state === "rejected") return { text: "We couldn't verify it. Check the number and date of birth.", action: "Try again" };
   return { text: null, action: "Add driving licence" };

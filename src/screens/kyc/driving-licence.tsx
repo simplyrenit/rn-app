@@ -158,6 +158,7 @@ export default function KycDrivingLicenceScreen() {
 
   if (shown !== undefined) {
     const result = dlResult(shown);
+    const done = fromBooking ? "Back to your booking" : "Done";
     return (
       <NonScrollableContainer>
         {header}
@@ -165,16 +166,18 @@ export default function KycDrivingLicenceScreen() {
           variant={result.ok ? "empty" : "error"}
           title={result.title}
           body={result.body}
-          actionLabel={result.ok ? (fromBooking ? "Back to your booking" : "Done") : "Try again"}
-          // Try again: back to the form, with what was typed still in it.
+          actionLabel={result.renew ? "Check again" : result.ok ? done : "Try again"}
+          // Try again or Check again (ENG-470, the last 30 days): back to the form, with what was typed still in it.
           onAction={
-            result.ok
+            result.ok && !result.renew
               ? () => navigation.goBack()
               : () => {
                   setAnswer(undefined);
                   setForm(true);
                 }
           }
+          secondaryActionLabel={result.renew ? done : undefined}
+          onSecondaryAction={result.renew ? () => navigation.goBack() : undefined}
         />
       </NonScrollableContainer>
     );
