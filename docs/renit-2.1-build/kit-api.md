@@ -227,6 +227,19 @@ Props added; nothing renamed or removed.
   - `toast.test.tsx` pins both frames' numbers. App.tsx `AppToast` is unchanged; a toast fired over a `BottomBar` passes `bottomOffset: barHeight + 8` with the bar measured by `onLayout` (report-a-problem, feedback-review), as `products-screen.tsx` does.
 - **Avatar (D3) and notifications:** `profileScreens/notification.tsx` draws its 48 initials disc locally (`brandPanel`, no ring, SemiBold 16/24 `brandText`: ENG-438's `ProfileAvatar` disc without the ring) and keeps kit `Avatar` only for a photo. Kit `Avatar` draws as before; `avatar.tsx` now exports `initialsOf`, which notifications imports instead of keeping a copy.
 
+## ENG-430 additions
+
+Props added; defaults unchanged.
+
+- **`BottomBar` `BarAction.variant?: "outline"`** (05 2172:31760): the primary drawn as the neutral Secondary box (white, 1px `line`) with the Primary's 16/24 SemiBold label in the button's resolved colour (black when live). Used by `kyc/status.tsx` while Re-verify is the body's main action.
+- **Kit `Button` gap:** there is no 56-high Primary with a 14/21 Bold label. `kyc/status.tsx` draws Re-verify (31760) locally with a `ReverifyLabel` child that reads `useButtonLabelColor`.
+- **`booking/card-lines.tsx`:** `ShopHead` and `LineRow` take `variant?: "cart" | "review"` (default `"cart"`, unchanged); `LineRow blocked?` draws the amount at 60% (27469).
+- **`booking/get-help.tsx` `GetHelp layout?: "list"`**: the `ListRow` list (05). `GetHelpSheet` is still ENG-431's.
+- **`booking/timeline.tsx` `Timeline`**: an empty `when` draws no time line; steps carry `a11yState`. **`PaymentsList`**: status as kit `StatusPill`s.
+- **`booking/parts.tsx`:** `TextButton` is SemiBold 14/20 with `align`, `loading` and `accessibilityHint`, and uses `dangerStrong` for the danger tone; `Panel` is r12; the `MoneyLine` note is at 60%. Inherited by 06, 07, 08 and 09. `MoneyLine struck` now draws the struck amount and the amount as one text, a space apart ("₹59 ₹0", 05 2089:27091), instead of two texts 12 apart: `shop/booking.tsx` and `shop/handover.tsx` (ENG-433, ENG-434) re-diff their fee rows. `THUMB` (56) is exported.
+- **DevFixture (`screens/dev/fixture.tsx`)** resets the stack to `MainTabs` + the fixture's route instead of replacing itself, so an earlier fixture's screens no longer sit below (they re-read the new fixture's responses).
+- **`CancelSheet`** is Sheet · Confirm destructive (05 32636); it is also opened by `pay-rent.tsx` and `booking-details.tsx` (ENG-431).
+
 ## ENG-437 (implemented)
 
 Props added; nothing renamed or removed.

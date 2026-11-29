@@ -68,8 +68,8 @@
 2089:28263	android	fail-heatmap	As iOS (frame truncates the content), plus the Android multi-line drift of 28232.
 2095:26235	ios	n/a	State board: the 4 states checked by jest src/components/profile/post-auth/__tests__/merchant-status-card.test.tsx; pending and rejected also pixel-checked through 2171:31941 (2095:25822 and 2095:26102 were drawn before the KYC heading).
 2095:26235	android	n/a	State board: the 4 states checked by jest src/components/profile/post-auth/__tests__/merchant-status-card.test.tsx; pending and rejected also pixel-checked through 2171:31941 (2095:25822 and 2095:26102 were drawn before the KYC heading).
-2095:26508	ios	n/a	State board: all 17 states on the board checked by jest src/components/kyc/__tests__/kyc-card.test.tsx; the person check with dates is pixel-checked through 2171:31778, merchant none through 2171:31941.
-2095:26508	android	n/a	State board: all 17 states on the board checked by jest src/components/kyc/__tests__/kyc-card.test.tsx; the person check with dates is pixel-checked through 2171:31778, merchant none through 2171:31941.
+2095:26508	ios	n/a	State board: all 17 states on the board checked by jest src/components/kyc/__tests__/kyc-card.test.tsx; the person check with dates is pixel-checked through 2171:31778, merchant none through 2171:31941. Cross-story (ENG-430, 2026-11-29): KycChip brand fill is now brandPanel #EDEDFC, as every 13 KycChip draws it (2095:26508, 2171:31778/31861/31941); 2095:25822 and 2095:26102 % predate the change and need a re-run.
+2095:26508	android	n/a	State board: all 17 states on the board checked by jest src/components/kyc/__tests__/kyc-card.test.tsx; the person check with dates is pixel-checked through 2171:31778, merchant none through 2171:31941. Cross-story (ENG-430, 2026-11-29): KycChip brand fill is now brandPanel #EDEDFC, as every 13 KycChip draws it (2095:26508, 2171:31778/31861/31941); 2095:25822 and 2095:26102 % predate the change and need a re-run.
 2096:27891	ios	n/a	Needs the system photo picker and its permission prompt; checked by jest src/components/profile/post-auth/sheets/__tests__/personal-details-sheet.test.tsx.
 2096:27891	android	n/a	Needs the system photo picker and its permission prompt; checked by jest src/components/profile/post-auth/sheets/__tests__/personal-details-sheet.test.tsx.
 2096:30681	ios	n/a	Verify sends a real email code through bare axios (plan safety rule 1); checked by jest src/components/profile/post-auth/sheets/__tests__/personal-details-sheet.test.tsx.
@@ -190,8 +190,8 @@
 2096:29125	android	pass	First screen 0.28%; scroll end diffs/android/2096-29125.scroll 0.93% (ref rows 1136-1815), rows under 1pt off from Android text metrics.
 2097:30938	ios	pass	0.27% after the ENG-429 merge: SpecStrip variant detail (131 high) and the frame's square hero photo in the fixture.
 2097:30938	android	pass	0.28% after the ENG-429 merge, as iOS.
-2096:29335	ios	pass	0.38% after the ENG-429 merge: the bar's equal unpadded halves match.
-2096:29335	android	pass	1.70%: bar halves match; the intro wraps "it," one word early (Android text width).
+2096:29335	ios	pass	0.38% after the ENG-429 merge: the bar's equal unpadded halves match. Cross-story (ENG-430, 2026-11-29): KycChip brand fill moved from brandWash to brandPanel #EDEDFC, which is what this frame's "KycChip · shield, brand" draws; this % predates the change and needs a re-run.
+2096:29335	android	pass	1.70%: bar halves match; the intro wraps "it," one word early (Android text width). Cross-story (ENG-430, 2026-11-29): KycChip brand fill moved from brandWash to brandPanel #EDEDFC, which is what this frame's "KycChip · shield, brand" draws; this % predates the change and needs a re-run.
 2096:29395	ios	pass	0.17% after the ENG-429 merge: bar halves match, as 29335.
 2096:29395	android	pass	0.43% after the ENG-429 merge: bar halves match.
 2096:29435	ios	pass	0.23% after the ENG-429 merge: bar halves match, as 29335.
@@ -423,3 +423,44 @@
 2093:21659	android	note	Not re-run for ENG-459 (the request block is now drawn by the shared AnswerBlock with the same markup); the figure is from before ENG-459.
 2095:24558	ios	note	Not re-run for ENG-459 (the new Review "what comes with it" section must stay out, as this seed does not opt in); the figure is from before ENG-459.
 2095:24717	ios	note	Not re-run for ENG-459 (the new Review "what comes with it" section must stay out, as this seed does not opt in); the figure is from before ENG-459.
+2089:26998	ios	fail-heatmap	Clean apart from the terms tick: kit CheckBox (ENG-428 D5, owned by ENG-426): 22 r12 box in a 44 target where the frame draws a 24 r6 box. crop .s560 1.41%.
+2089:27091	ios	pass	Clean; the one-screen frame ends above the terms tick (D5 is recorded on 26998/27180).
+2089:27180	ios	fail-heatmap	Clean apart from the terms tick: kit CheckBox (ENG-428 D5, owned by ENG-426): 22 r12 box in a 44 target where the frame draws a 24 r6 box. crops .s500 0.62%, .s851 1.06%.
+2089:27349	ios	fail-heatmap	Terms tick: kit CheckBox (ENG-428 D5, owned by ENG-426): 22 r12 box in a 44 target where the frame draws a 24 r6 box. Computed copy: initials() "SR" vs "S", aUnitLabel "₹550 a day" vs "/day". Crops .s500 0.45%, .s980 1.17%.
+2089:27469	ios	fail-heatmap	Computed copy only: initials() "SR" vs "S", aUnitLabel "₹550 a day" vs "/day" (pill and photo-less tile fixed in ENG-430).
+2186:31869	ios	fail-heatmap	ID card clean; terms tick: kit CheckBox (ENG-428 D5, owned by ENG-426): 22 r12 box in a 44 target where the frame draws a 24 r6 box. Crop .s851 1.05%.
+2186:31960	ios	fail-heatmap	ID card clean; terms tick: kit CheckBox (ENG-428 D5, owned by ENG-426): 22 r12 box in a 44 target where the frame draws a 24 r6 box. Crop .s851 1.04%.
+2089:30670	ios	fail-heatmap	Consent tick: kit CheckBox (ENG-428 D5, owned by ENG-426): 22 r12 box in a 44 target where the frame draws a 24 r6 box. Crops .s734 0.84%, .s1092 0.78% at the seeded offsets.
+2089:30920	ios	fail-heatmap	Computed copy: retryLimitBody prints the retry date in the device locale ("Dec 12" on the en-US simulator) where the frame has "12 Dec".
+2172:31760	ios	fail-heatmap	Computed dates: the fixture counts from today so "Expires in 12 days" shows, so the dates read about 11 Dec 2025/2026 instead of 9 Nov (both can't be true on 29 Nov 2026).
+2089:32732	ios	fail-heatmap	Computed copy: formatDistance "2.4 km away" vs "2.4 km", "₹600 a day" one Bold run vs Bold ₹600 + 12 dim "/day". Crop .s350 0.24%.
+2089:24858	ios	pass	Hand split (--split-bottom 54 --ref-bottom 21): 0.37%; crop .s140 0.30% after the scroll seed re-applies on layout.
+2089:32490	ios	pass	Hand split (--split-bottom 54 --ref-bottom 21): 0.37%.
+2089:32561	ios	pass	Hand split (--split-bottom 190 --ref-bottom 21): 0.46%; the auto split (177/34) misreads the notice-in-bar.
+2089:32636	ios	pass	Hand split (--split-bottom 245 --ref-bottom 21): 0.21%, sheet settled.
+2089:30955	ios	pass	Hand split (--split-bottom 82 --ref-bottom 21; the link bar's indicator is a RECTANGLE so the auto split used 69/34): 0.29%.
+2089:30876	ios	pass	In-app hand-off only; DigiLocker itself opens in the system browser (openAuthSessionAsync) and cannot be diffed.
+2089:32441	ios	pass	In-app state before the pay page; the pay page is external (Linking) and cannot be diffed.
+2089:34317	ios	pending	Chip centring, ENG-437: core/chip.tsx always centres, the frame draws the window label left at x17, and "11:00 am – 12:00 pm" (135 wide) wraps inside the 165 chip's 16 padding. Rest clean.
+2089:34379	ios	pending	Chip centring, ENG-437 (as 34317), and the early tick is the kit CheckBox (ENG-428 D5, owned by ENG-426): 22 r12 box in a 44 target where the frame draws a 24 r6 box.
+2089:34660	ios	pass	Spec card, no screen: covered by 24858 (ask) and 34494 (deadline) iOS 0.37% / 0.46%. The system notification prompt is never raised under a design session.
+2089:34317	android	pending	Chip centring, ENG-437: core/chip.tsx always centres, the frame draws the window label left at x17, and "11:00 am – 12:00 pm" (135 wide) wraps inside the 165 chip's 16 padding. Rest clean.
+2089:34379	android	pending	Chip centring, ENG-437 (as 34317), and the early tick is the kit CheckBox (ENG-428 D5, owned by ENG-426): 22 r12 box in a 44 target where the frame draws a 24 r6 box.
+2089:34660	android	pass	Spec card, no screen: covered by 24858 (ask) and 34494 (deadline) Android 1.42% / 1.69%. The system notification prompt is never raised under a design session.
+2089:26998	android	fail-heatmap	As iOS: kit CheckBox (ENG-428 D5, owned by ENG-426): 22 r12 box in a 44 target where the frame draws a 24 r6 box. Crops (4.5–8.5% at the seeded offsets) fail on Android multi-line Text runs about 2/3pt shorter per paragraph (platform text measurement, as ENG-427/429), so the page drifts down the screen.
+2089:27091	android	pass	Clean; the one-screen frame ends above the terms tick (D5 is recorded on 26998/27180).
+2089:27180	android	fail-heatmap	As iOS: kit CheckBox (ENG-428 D5, owned by ENG-426): 22 r12 box in a 44 target where the frame draws a 24 r6 box. Crops (4.5–8.5% at the seeded offsets) fail on Android multi-line Text runs about 2/3pt shorter per paragraph (platform text measurement, as ENG-427/429), so the page drifts down the screen.
+2186:31869	android	fail-heatmap	As iOS: kit CheckBox (ENG-428 D5, owned by ENG-426): 22 r12 box in a 44 target where the frame draws a 24 r6 box. Crops (4.5–8.5% at the seeded offsets) fail on Android multi-line Text runs about 2/3pt shorter per paragraph (platform text measurement, as ENG-427/429), so the page drifts down the screen.
+2186:31960	android	fail-heatmap	As iOS: kit CheckBox (ENG-428 D5, owned by ENG-426): 22 r12 box in a 44 target where the frame draws a 24 r6 box. Crops (4.5–8.5% at the seeded offsets) fail on Android multi-line Text runs about 2/3pt shorter per paragraph (platform text measurement, as ENG-427/429), so the page drifts down the screen.
+2089:27349	android	fail	2.05%: as iOS (D5 tick, initials, "a day") plus Android multi-line Text runs about 2/3pt shorter per paragraph (platform text measurement, as ENG-427/429), so the page drifts down the screen.
+2089:27469	android	fail	2.02%: as iOS (initials, "a day") plus Android multi-line Text runs about 2/3pt shorter per paragraph (platform text measurement, as ENG-427/429), so the page drifts down the screen.
+2089:30670	android	fail	2.04%: Android multi-line Text runs about 2/3pt shorter per paragraph (platform text measurement, as ENG-427/429), so the page drifts down the screen; D5 consent tick. Crops .s734 10.11%, .s1092 3.27%: the drift plus Android wrapping "higher-value" a word earlier in the consent text.
+2089:32732	android	fail	3.94%: iOS copy notes (2.4 km away, ₹600 a day) plus Android multi-line Text runs about 2/3pt shorter per paragraph (platform text measurement, as ENG-427/429), so the page drifts down the screen. Crop .s350 0.48%.
+2089:32824	android	fail	2.25%: Android multi-line Text runs about 2/3pt shorter per paragraph (platform text measurement, as ENG-427/429), so the page drifts down the screen; nothing else in the heat map.
+2089:30920	android	fail-heatmap	As iOS: retry date in the device locale.
+2172:31760	android	fail-heatmap	As iOS: computed dates from today's clock.
+2089:24858	android	pass	Hand split as iOS: 1.42%, crop .s140 0.30%.
+2089:32490	android	pass	Hand split as iOS: 1.23%.
+2089:32561	android	pass	Hand split as iOS: 1.25%.
+2089:32636	android	pass	Hand split as iOS: 0.62%.
+2089:30955	android	pass	Hand split as iOS: 1.20%.

@@ -13,7 +13,7 @@ import { useGlobalContext } from "@/context/global-context";
 import { activateFixture, deactivateFixture } from "@/dev/design-fixtures/interceptor";
 import { FIXTURES } from "@/dev/design-fixtures/registry";
 import { RouteProps, useTypedNavigation } from "@/lib/types";
-import { StackActions, useRoute } from "@react-navigation/native";
+import { useRoute } from "@react-navigation/native";
 import React, { useEffect } from "react";
 import { LogBox, View } from "react-native";
 import { useQueryClient } from "react-query";
@@ -40,8 +40,12 @@ export default function DevFixtureScreen() {
     // Settled, not all: a failed reload must still open the screen, which shows the failure itself.
     void Promise.allSettled([fetchUserDetails(), fetchCategories()]).then(() => {
       const fixture = on ? FIXTURES[frameId] : null;
-      if (fixture) navigation.dispatch(StackActions.replace(fixture.route, fixture.params));
-      else navigation.reset({ index: 0, routes: [{ name: "MainTabs" }] });
+      // A reset, not a replace: screens a previous fixture opened stayed under this one, re-read this fixture's
+      // responses (a Booking screen crashed on the window fixture's body) and changed what stack-aware screens
+      // drew (KycStatus's "Back to your booking" when a ReviewAndBook was left below; ENG-430).
+      if (!fixture) navigation.reset({ index: 0, routes: [{ name: "MainTabs" }] });
+      else if (fixture.route === "MainTabs") navigation.reset({ index: 0, routes: [{ name: "MainTabs", params: fixture.params }] });
+      else navigation.reset({ index: 1, routes: [{ name: "MainTabs" }, { name: fixture.route, params: fixture.params }] });
     });
   }, [params.frameId]);
 

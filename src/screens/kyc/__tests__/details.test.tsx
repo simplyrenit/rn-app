@@ -15,7 +15,8 @@ jest.mock("@/context/global-context", () => ({
     userDetails: { username: "ravi", name: "Ravi", business_name: "Ravi Rentals", account_type: mockAccountType },
   }),
 }));
-jest.mock("@/backend/kyc", () => ({ useStartKyc: () => mockStart, openDigiLocker: jest.fn() }));
+const mockOpenDigiLocker = jest.fn();
+jest.mock("@/backend/kyc", () => ({ useStartKyc: () => mockStart, openDigiLocker: mockOpenDigiLocker }));
 jest.mock("@react-navigation/native", () => ({
   useRoute: () => ({ params: mockParams }),
   CommonActions: { reset: (state: any) => ({ type: "RESET", state }) },
@@ -25,6 +26,14 @@ jest.mock("@/lib/types", () => ({
 }));
 jest.mock("@/lib/theme", () => ({ useTheme: () => ({ color: {} }) }));
 jest.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) }));
+jest.mock("@/components/core/bottom-bar", () => {
+  const { View: V } = require("react-native");
+  return { BottomBar: ({ children }: any) => <V>{children}</V> };
+});
+jest.mock("@/components/booking/parts", () => {
+  const { View: V } = require("react-native");
+  return { Panel: ({ children }: any) => <V>{children}</V> };
+});
 jest.mock("@/components/core/non-scrollable-container", () => ({ NonScrollableContainer: ({ children }: any) => children }));
 // A plain View that keeps the props, so a test can find a choice by its label and call onChange.
 jest.mock("@/components/core/segmented-choice", () => {
@@ -38,7 +47,13 @@ jest.mock("@/components/core", () => {
     FieldLabel: ({ label }: any) => <T>{label}</T>,
     FieldError: ({ children }: any) => (children ? <T>{children}</T> : null),
     SubpageHeader: ({ title }: any) => <T>{title}</T>,
-    EmptyState: ({ title }: any) => <T>{title}</T>,
+    EmptyState: ({ title, body, actionLabel }: any) => (
+      <V>
+        <T>{title}</T>
+        {body ? <T>{body}</T> : null}
+        {actionLabel ? <T>{actionLabel}</T> : null}
+      </V>
+    ),
     TextField: ({ label, error, ...props }: any) => (
       <V>
         <I accessibilityLabel={label} {...props} />
@@ -278,5 +293,87 @@ describe("a person's ID check (ENG-351)", () => {
     expect(next.routes.map((r: any) => r.name)).toEqual(["MainTabs", "ReviewAndBook", "KycStatus"]);
     expect(next.routes[2].params).toEqual({ source: "booking" });
     expect(next.index).toBe(2);
+  });
+});
+
+// Plan (Dev seams): the KycDetails seeds draw the 05 states without sending anything. Each seeded case is paired with
+// the same screen unseeded, and with `__DEV__` off, so a seeded assertion cannot pass just because nothing rendered.
+describe("design seeds (ENG-430)", () => {
+  const OWN_PAN_ERROR = "Use your own PAN. A person's PAN has P as its 4th letter.";
+  const dev = (global as any).__DEV__;
+  beforeEach(() => {
+    mockAccountType = "user";
+    mockStart.mockReset();
+    mockOpenDigiLocker.mockReset();
+  });
+  afterEach(() => {
+    mockAccountType = "merchant";
+    mockParams = undefined;
+    (global as any).__DEV__ = dev;
+  });
+  const seeded = (design: object) => {
+    mockParams = { design };
+    return render();
+  };
+
+  it("fills the frames' PAN from the `pan` enum, never from a PAN in the params", () => {
+    const renderer = seeded({ pan: "own" });
+    expect(panInput(renderer).props.value).toBe("ABCPM1234K");
+    expect(JSON.stringify(mockParams)).not.toMatch(/[A-Z]{5}[0-9]{4}[A-Z]/);
+    expect(button(renderer, "Continue to DigiLocker").props.disabled).toBe(false);
+    mockParams = undefined;
+    expect(panInput(render()).props.value).toBe("");
+    expect(mockStart).not.toHaveBeenCalled();
+    expect(mockOpenDigiLocker).not.toHaveBeenCalled();
+  });
+
+  it("`validate` shows the code's own error for a business PAN on the first render", () => {
+    expect(texts(seeded({ pan: "business", validate: true }))).toContain(OWN_PAN_ERROR);
+    expect(texts(seeded({ pan: "business" }))).not.toContain(OWN_PAN_ERROR);
+    expect(texts(seeded({ pan: "own", validate: true }))).not.toContain(OWN_PAN_ERROR);
+  });
+
+  it("`failure` runs the failure handling: the partner banner in the body, or the retry limit", () => {
+    const banner = "We couldn't reach our verification partner. Nothing was saved. Try again in a few minutes.";
+    const renderer = seeded({ pan: "own", failure: { status: 503, code: "provider_unavailable" } });
+    expect(texts(renderer)).toContain(banner);
+    const shown = renderer.root.findAllByType(Text).find((t: any) => t.props.children === banner);
+    expect(shown).toBeDefined();
+
+    const blocked = texts(
+      seeded({
+        failure: {
+          status: 429,
+          code: "retry_limit",
+          details: { max_cases: 3, window_days: 30, retry_at: "2026-12-12T06:30:00Z" },
+        },
+      })
+    );
+    expect(blocked).toContain("Too many attempts");
+    expect(blocked).toContain("Contact support");
+    expect(blocked.some((t) => t.startsWith("You've sent 3 verifications for review in the last 30 days"))).toBe(true);
+
+    mockParams = undefined;
+    expect(texts(render())).not.toContain(banner);
+    expect(mockStart).not.toHaveBeenCalled();
+  });
+
+  it("`busy` holds the in-flight label, disabled, with no spinner", () => {
+    const renderer = seeded({ pan: "own", busy: true });
+    const busy = button(renderer, "Checking your details…");
+    expect(busy.props.disabled).toBe(true);
+    expect(busy.props.loading).toBe(false);
+    mockParams = undefined;
+    expect(button(render(), "Continue to DigiLocker")).toBeDefined();
+    expect(mockStart).not.toHaveBeenCalled();
+  });
+
+  it("is ignored when __DEV__ is false", () => {
+    (global as any).__DEV__ = false;
+    const renderer = seeded({ pan: "business", validate: true, busy: true, failure: { status: 503, code: "provider_unavailable" } });
+    expect(panInput(renderer).props.value).toBe("");
+    expect(texts(renderer)).not.toContain(OWN_PAN_ERROR);
+    expect(button(renderer, "Continue to DigiLocker")).toBeDefined();
+    expect(texts(renderer).some((t) => t.startsWith("We couldn't reach"))).toBe(false);
   });
 });
