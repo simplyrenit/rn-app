@@ -6,6 +6,7 @@ import {
 } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import React from "react";
+import * as SplashScreen from "expo-splash-screen";
 
 import OnboardingScreen from "@/screens/welcome";
 import AboutScreen from "../screens/auth/about";
@@ -743,7 +744,16 @@ export default function Navigation() {
   }
 
   return (
-    <NavigationContainer ref={navigationRef} onReady={openWaiting}>
+    <NavigationContainer
+      ref={navigationRef}
+      onReady={() => {
+        // The native splash (logo) stays up from launch until here: App no longer
+        // hides it when the fonts are in, because this component draws nothing
+        // until auth has settled and that gap showed black (ENG-477).
+        SplashScreen.hideAsync().catch(() => {});
+        openWaiting();
+      }}
+    >
       <Stack.Navigator
         initialRouteName={isAuthenticated || hasSeenWelcome ? "MainTabs" : "Welcome"}
         screenOptions={{

@@ -64,6 +64,16 @@
       }
     },
     "ios": {
+      "splash": {
+        "image": "./assets/splash-light.png",
+        "resizeMode": "contain",
+        "backgroundColor": "#ffffff",
+        "dark": {
+          "image": "./assets/splash-dark.png",
+          "resizeMode": "contain",
+          "backgroundColor": "#000000"
+        }
+      },
       "supportsTablet": false,
       "infoPlist": {
         "UIBackgroundModes": ["fetch", "remote-notification"],
@@ -88,6 +98,16 @@
       "bundleIdentifier": "com.renit.app"
     },
     "android": {
+      "splash": {
+        "image": "./assets/splash-light.png",
+        "resizeMode": "contain",
+        "backgroundColor": "#ffffff",
+        "dark": {
+          "image": "./assets/splash-dark.png",
+          "resizeMode": "contain",
+          "backgroundColor": "#000000"
+        }
+      },
       "package": "com.renit.app",
       "usesCleartextTraffic": true,
       "adaptiveIcon": {

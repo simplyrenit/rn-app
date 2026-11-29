@@ -1,6 +1,7 @@
 import { EmptyState } from "@/components/core/empty-state";
 import { useTheme } from "@/lib/theme";
-import React from "react";
+import * as SplashScreen from "expo-splash-screen";
+import React, { useEffect } from "react";
 import { View } from "react-native";
 import { ExclamationTriangleIcon } from "react-native-heroicons/outline";
 
@@ -10,6 +11,11 @@ import { ExclamationTriangleIcon } from "react-native-heroicons/outline";
  */
 function Fallback({ onRetry }: { onRetry: () => void }) {
   const { color } = useTheme();
+  // Navigation hides the splash once its first screen is up; a render error can
+  // come before that, and this must not stay hidden behind the logo (ENG-477).
+  useEffect(() => {
+    SplashScreen.hideAsync().catch(() => {});
+  }, []);
   return (
     <View style={{ flex: 1, justifyContent: "center", backgroundColor: color.canvas }}>
       <EmptyState
