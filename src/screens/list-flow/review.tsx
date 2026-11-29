@@ -545,7 +545,8 @@ export default function ListReviewScreen() {
   const categoryLabel = f.category.value
     ? `${categoryDisplayName(f.category.value.title)} · ${categoryDisplayName(f.category.value.parent)}`
     : null;
-  // ENG-468: step 2 already filled the fields for the first guess, so picking it needs no second run.
+  // ENG-468: the server sends guesses only when step 2 filled the fields for the first one, so picking it needs no
+  // second run.
   const firstGuess = draft.categorySuggestions?.[0];
   const pickedFirstGuess = Boolean(firstGuess?.id && f.category.value?.id === firstGuess.id);
   const showFillRest =
