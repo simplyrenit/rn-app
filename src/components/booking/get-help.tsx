@@ -1,6 +1,8 @@
 import { fetchHelp, helpQueryKey, sendHelp, useHelp } from "@/backend/help";
 import { Pill } from "@/components/booking/parts";
 import { Button, Text } from "@/components/core";
+// By path, not the barrel: tests mock the barrel, and ListRow is not in their mocks.
+import { ListRow } from "@/components/core/list-row";
 import CustomBottomSheetModal from "@/components/core/custom-bottom-sheet-modal";
 import { useFieldSurfaceStyle } from "@/components/core/field";
 import { LinkRow } from "@/components/handover/parts";
@@ -271,32 +273,47 @@ const GetHelpSheet = forwardRef<SheetHandle, { number: string }>(({ number }, re
  * its hours shown"). It is a row for a card of rows: wrap it in a `Panel`, or put
  * it among the rows of one (`first={false}`). It shows only where the server's
  * `can` list offers `get_help`, so it never offers what the server would refuse.
+ *
+ * `layout="list"` (ENG-430, 05 2089:24809 and every 05 booking stage): the kit two-line List row, full bleed and with
+ * no card around it. It sits straight in a screen's gutter-padded column and undoes the gutter itself, so when the
+ * row is not offered nothing is left behind.
  */
 export function GetHelp({
   booking,
   first = true,
   title,
   danger = false,
+  layout = "row",
 }: {
   booking: HelpBooking;
   first?: boolean;
   /** Another way into the same sheet: the shop's "End the rental early" (ENG-282, D16), in red, without the hours line. */
   title?: string;
   danger?: boolean;
+  layout?: "row" | "list";
 }) {
   const sheet = useRef<SheetHandle>(null);
   const offered = booking.can.includes("get_help");
   const query = useHelp(booking.number, offered);
   if (!offered) return null;
+  const label = title ?? "Get help";
+  const sub = title ? null : helpRowSub(query.data, booking.number);
+  const open = () => sheet.current?.present();
   return (
     <>
-      <LinkRow
-        title={title ?? "Get help"}
-        sub={title ? null : helpRowSub(query.data, booking.number)}
-        first={first}
-        danger={danger}
-        onPress={() => sheet.current?.present()}
-      />
+      {layout === "list" ? (
+        <View style={{ marginHorizontal: -SCREEN_GUTTER }}>
+          <ListRow
+            label={label}
+            subLabel={sub ?? undefined}
+            tone={danger ? "danger" : "default"}
+            onPress={open}
+            accessibilityLabel={sub ? `${label}. ${sub}` : label}
+          />
+        </View>
+      ) : (
+        <LinkRow title={label} sub={sub} first={first} danger={danger} onPress={open} />
+      )}
       <GetHelpSheet ref={sheet} number={booking.number} />
     </>
   );

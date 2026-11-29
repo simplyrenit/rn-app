@@ -73,4 +73,9 @@ describe("BottomBar on the 2.1 kit (ENG-426)", () => {
     expect(texts(renderer)).toEqual(["legacy"]);
     expect(root(renderer).flexDirection).toBeUndefined();
   });
+  it("draws the outlined primary with the Primary's 16/24 label in black (2172:31760)", () => {
+    const renderer = render({ layout: "cta-text", primary: { label: "Back to your booking", onPress: noop, variant: "outline" } });
+    const label = renderer.root.findAllByType(Text).find((t: any) => t.props.children === "Back to your booking");
+    expect(StyleSheet.flatten(label.props.style)).toMatchObject({ fontSize: 16, lineHeight: 24, color: "#000000" });
+  });
 });

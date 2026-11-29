@@ -13,7 +13,7 @@ import { apiError } from "@/lib/api-error";
 import { UPI_LIMIT } from "@/lib/card-checkout";
 import { BookingCustomer, SLOW_POLL_MS, money, payButtonLabel, payPhaseText } from "@/lib/booking";
 import { dayErrorText, depositCharge, depositCopy, depositOverdue } from "@/lib/day-of";
-import { SCREEN_GUTTER, radius, space } from "@/lib/design-tokens";
+import { SCREEN_GUTTER, radius } from "@/lib/design-tokens";
 import { clockSkewMs } from "@/lib/server-clock";
 import { useTheme } from "@/lib/theme";
 import { toast } from "@/lib/toast";
@@ -116,13 +116,15 @@ function Deposit({
     const paid = copy.state === "paid";
     return (
       <View style={{ flex: 1 }}>
-        <View style={{ flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: SCREEN_GUTTER, gap: space.md }}>
+        {/* 2089:34623: laid out from the top as the frame places it (200 above the disc), not centred in the body.
+            The disc stays 88 on its tone (REVIEW b2-07, still open). */}
+        <View style={{ flex: 1, alignItems: "center", paddingTop: 200, paddingHorizontal: SCREEN_GUTTER, gap: 12 }}>
           <View
             style={{
               width: 88,
               height: 88,
               borderRadius: radius.full,
-              backgroundColor: paid ? color.successWash : color.surfaceRaised,
+              backgroundColor: paid ? color.successWash : color.surfaceMuted,
               alignItems: "center",
               justifyContent: "center",
             }}
@@ -132,7 +134,7 @@ function Deposit({
           <Text role="screenTitle" accessibilityRole="header" style={{ textAlign: "center" }}>
             {paid ? "Deposit paid" : "No deposit to pay"}
           </Text>
-          <Text fontSize="text-md" tone="body" style={{ textAlign: "center" }}>
+          <Text fontSize="text-sm" lineHeight={20} tone="body" style={{ textAlign: "center" }}>
             {paid
               ? booking.stage === "ready"
                 ? "Your handover code is ready."
@@ -151,45 +153,44 @@ function Deposit({
 
   return (
     <View style={{ flex: 1 }}>
+      {/* 2089:34494: padding 16/24, 24 between blocks. */}
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingHorizontal: SCREEN_GUTTER, paddingVertical: space.md, gap: space.lg }}
+        contentContainerStyle={{ paddingHorizontal: SCREEN_GUTTER, paddingTop: 16, paddingBottom: 24, gap: 24 }}
       >
-        <View style={{ alignItems: "center", gap: space.xs }}>
-          <Text fontSize="text-sm" tone="body">
+        <View style={{ alignItems: "center", gap: 4 }}>
+          <Text fontSize="text-sm" lineHeight={20} tone="body" style={{ textAlign: "center" }}>
             {copy.sub}
           </Text>
-          <Text fontSize="text-3xl" fontWeight="font-bold" accessibilityRole="header" accessibilityLabel={`Deposit ${copy.amount}`}>
+          <Text fontSize="text-lg" lineHeight={28} fontWeight="font-bold" accessibilityRole="header" accessibilityLabel={`Deposit ${copy.amount}`}>
             {copy.amount}
           </Text>
-          <Text fontSize="text-md" tone="body" style={{ textAlign: "center" }}>
+          <Text fontSize="text-sm" lineHeight={20} tone="body" style={{ textAlign: "center" }}>
             {copy.refund}
           </Text>
           {copy.madeOf ? (
-            <Text fontSize="text-sm" tone="body" style={{ textAlign: "center" }}>
+            <Text fontSize="text-sm" lineHeight={20} tone="body" style={{ textAlign: "center" }}>
               {copy.madeOf}
             </Text>
           ) : null}
         </View>
 
         {changed ? (
-          <Notice tone="warning" icon="warning">
-            The amount to pay has changed. Check it above, then tap Pay.
-          </Notice>
+          <Notice tone="warning">The amount to pay has changed. Check it above, then tap Pay.</Notice>
         ) : null}
 
         {/* CT-43b, D48: one UPI payment can't be over ₹1 lakh. */}
         {Number(depositCharge(booking).amount) > UPI_LIMIT ? (
-          <Notice tone="info" icon="info" title="Pay by card or net banking">
+          <Notice tone="info" title="Pay by card or net banking">
             This deposit is over ₹1 lakh.
           </Notice>
         ) : null}
 
         <Panel>
           {copy.payBy ? (
-            <View style={{ flexDirection: "row", alignItems: "center", gap: space.md, padding: space.md }}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 12, padding: 16 }}>
               <ClockIcon size={20} color={color.brandText} />
-              <Text fontSize="text-md" fontWeight="font-bold" style={{ flex: 1 }}>
+              <Text fontSize="text-md" fontWeight="font-semibold" style={{ flex: 1 }}>
                 {copy.payBy}
               </Text>
             </View>
@@ -199,8 +200,8 @@ function Deposit({
               style={{
                 flexDirection: "row",
                 alignItems: "center",
-                gap: space.md,
-                padding: space.md,
+                gap: 12,
+                padding: 16,
                 borderTopWidth: copy.payBy ? 1 : 0,
                 borderTopColor: color.line,
               }}
@@ -213,28 +214,25 @@ function Deposit({
           ) : null}
         </Panel>
 
+        {/* The kit's tone glyphs (2089:34564 warning, 34494 info). */}
         {copy.state === "window_first" ? (
-          <Notice tone="warning" icon="clock">
+          <Notice tone="warning">
             Pick your arrival window first. The deposit can be paid once the shop knows when you are coming.
           </Notice>
         ) : (
-          <Notice tone="brand" icon="info">
-            {copy.unlocks}
-          </Notice>
+          <Notice tone="info">{copy.unlocks}</Notice>
         )}
 
-        <View style={{ flexDirection: "row", gap: space.sm }}>
+        <View style={{ flexDirection: "row", gap: 8 }}>
           <ExclamationTriangleIcon size={18} color={color.warning} />
-          <Text fontSize="text-sm" tone="body" style={{ flex: 1 }}>
+          <Text fontSize="text-sm" lineHeight={20} tone="body" style={{ flex: 1 }}>
             {copy.warning}
           </Text>
         </View>
 
         <PushNotice deadline />
 
-        <Panel>
-          <GetHelp booking={booking} />
-        </Panel>
+        <GetHelp booking={booking} layout="list" />
       </ScrollView>
 
       <BottomBar>
