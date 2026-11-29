@@ -1,6 +1,6 @@
 import { useProfile } from "@/backend/profile";
-import { StaticContainer } from "@/components/core";
-import { EditStepHeader } from "@/components/post/edit-step-header";
+import { SubpageHeader } from "@/components/core";
+import { NonScrollableContainer } from "@/components/core/non-scrollable-container";
 import {
   DateRange,
   UnavailabilityEditor,
@@ -14,13 +14,19 @@ import moment from "moment";
 import React, { useMemo } from "react";
 
 /**
- * Editing the unavailability of a product that already exists. The calendar is
- * shared with step 6 of the listing flow; this adapter owns the hydration from
- * the API's shape and the PATCH back to it.
+ * Dev builds only (design fixtures, section 11): the calendar's "today" and a picked range not yet added
+ * (2095:23328, 2095:23467). Initial state only; nothing is saved.
+ */
+type AvailabilityDesign = { today?: string; selected?: DateRange };
+
+/**
+ * Editing the unavailability of a product that already exists. This adapter
+ * owns the hydration from the API's shape and the PATCH back to it.
  */
 export default function EditProductAvailability() {
   const route = useRoute<RouteProps<"EditProductAvailability">>();
   const { name, dates_blocked } = route.params;
+  const design = __DEV__ ? (route.params as { design?: AvailabilityDesign } | undefined)?.design : undefined;
   const navigation = useTypedNavigation();
   const { updateMyProductDetails, loading } = useProfile();
 
@@ -68,15 +74,17 @@ export default function EditProductAvailability() {
   };
 
   return (
-    <StaticContainer width={100}>
-      <EditStepHeader title="Edit Unavailability" />
+    <NonScrollableContainer>
+      <SubpageHeader title="Edit unavailability" />
 
       <UnavailabilityEditor
         initialRanges={initialRanges}
         submitLabel="Update"
         onSubmit={onSubmit}
         submitting={loading}
+        today={design?.today}
+        initialSelection={design?.selected}
       />
-    </StaticContainer>
+    </NonScrollableContainer>
   );
 }

@@ -4,6 +4,7 @@ import { BottomSheetModal } from "@gorhom/bottom-sheet";
 import React, { forwardRef, useEffect, useRef, useState } from "react";
 import { NativeSyntheticEvent, TextLayoutEventData, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Notice } from "@/components/booking/parts";
 import { Button } from "./button";
 import CustomBottomSheetModal from "./custom-bottom-sheet-modal";
 import { SheetHeader } from "./sheet-header";
@@ -31,6 +32,11 @@ interface Props {
   onReady?: (height: number) => void;
   /** Why the confirmed action failed, said in the body slot in danger 14/20. */
   error?: string;
+  /**
+   * Why the action cannot be confirmed at all (an archive with an open booking, 2094:23925): a danger Notice under the
+   * body, and the confirm drawn disabled. Unlike `error`, there is nothing to retry until the reason goes away.
+   */
+  blocked?: string;
 }
 
 // The 2.1 kit's `Sheet · Confirm destructive` (figma/00 2110:30387; 2097:28985, 2096:31063), less the home
@@ -46,19 +52,29 @@ const BODY_LINE = 20;
 const BODY_BOTTOM = 8;
 // 16 + 56 Destructive + 4 + 44 Cancel + 4; a default-tone sheet's 52 Primary leaves 4 spare.
 const ACTIONS = 124;
+// The blocked Notice (2094:23925 `Error (open booking)`): 16 under the body, padded 16 all round, its text 20 a line at
+// 342 − 16 − 20 icon − 12 gap − 16 = 278 wide.
+const BLOCKED_GAP = 16;
+const BLOCKED_PAD = 16;
+const BLOCKED_TEXT_INSET = 2 * BLOCKED_PAD + 20 + 12;
 
 /**
  * The sheet's height without the home indicator, from its measured line counts. 2097:28985 (one-line title, two-line
- * body): 245; 2096:31063 (two-line title, no body): 217. Exported for the tests; DevKit gets the result from `onReady`.
+ * body): 245; 2096:31063 (two-line title, no body): 217; 2094:23806 (three-line body): 265, and 353 with 2094:23925's
+ * two-line blocked Notice. Exported for the tests; DevKit gets the result from `onReady`.
  */
-export function confirmSheetHeight(titleLines: number, bodyLines: number): number {
+export function confirmSheetHeight(titleLines: number, bodyLines: number, blockedLines = 0): number {
   const titleRow = titleLines > 1 ? titleLines * TITLE_LINE + 2 * WRAPPED_TITLE_PAD : 44;
-  return GRABBER + titleRow + HEADER_BOTTOM + (bodyLines > 0 ? bodyLines * BODY_LINE + BODY_BOTTOM : 0) + ACTIONS;
+  const blocked = blockedLines > 0 ? BLOCKED_GAP + 2 * BLOCKED_PAD + blockedLines * BODY_LINE : 0;
+  return GRABBER + titleRow + HEADER_BOTTOM + (bodyLines > 0 ? bodyLines * BODY_LINE + BODY_BOTTOM : 0) + blocked + ACTIONS;
 }
 
 // Before the lines are measured: today's four-line body when there is one (so no caller gets shorter than it was),
-// else a one-line title alone. The sheet's own scroll view takes any overflow.
-const startHeight = (hasBody: boolean) => (hasBody ? GRABBER + 52 + 4 * BODY_LINE + BODY_BOTTOM + ACTIONS : GRABBER + 52 + ACTIONS);
+// else a one-line title alone, plus a two-line blocked Notice when there is one. The sheet's own scroll view takes any
+// overflow.
+const startHeight = (hasBody: boolean, hasBlocked: boolean) =>
+  (hasBody ? GRABBER + 52 + 4 * BODY_LINE + BODY_BOTTOM + ACTIONS : GRABBER + 52 + ACTIONS) +
+  (hasBlocked ? BLOCKED_GAP + 2 * BLOCKED_PAD + 2 * BODY_LINE : 0);
 
 const linesOf = (event: NativeSyntheticEvent<TextLayoutEventData>) => event.nativeEvent.lines.length;
 
@@ -72,23 +88,25 @@ const linesOf = (event: NativeSyntheticEvent<TextLayoutEventData>) => event.nati
  * screen and presents it on a later tap gets the final height; one that presents on mount does it from `onReady`.
  */
 export const ConfirmSheet = forwardRef<BottomSheetModal, Props>(
-  ({ title, body, confirmLabel, tone = "default", onConfirm, loading = false, onDismiss, onReady, error }, ref) => {
+  ({ title, body, confirmLabel, tone = "default", onConfirm, loading = false, onDismiss, onReady, error, blocked }, ref) => {
     const { isDark, color } = useTheme();
     const insets = useSafeAreaInsets();
     const { width } = useWindowDimensions();
     const [titleLines, setTitleLines] = useState<number | null>(null);
     const [bodyLines, setBodyLines] = useState<number | null>(null);
     const [errorLines, setErrorLines] = useState<number | null>(null);
+    const [blockedLines, setBlockedLines] = useState<number | null>(null);
     const ready = useRef(false);
     // An error that appears while the sheet is open is unmeasured for a frame: it keeps the height it had until the
     // error's lines are in, rather than dropping to the start height and back (a visible double jump).
     const lastHeight = useRef<number | null>(null);
 
     const hasBody = Boolean(body);
-    const measured = titleLines !== null && (!body || bodyLines !== null) && (!error || errorLines !== null);
+    const measured =
+      titleLines !== null && (!body || bodyLines !== null) && (!error || errorLines !== null) && (!blocked || blockedLines !== null);
     const height = measured
-      ? confirmSheetHeight(titleLines, (body ? bodyLines ?? 0 : 0) + (error ? errorLines ?? 0 : 0))
-      : lastHeight.current ?? startHeight(hasBody || Boolean(error));
+      ? confirmSheetHeight(titleLines, (body ? bodyLines ?? 0 : 0) + (error ? errorLines ?? 0 : 0), blocked ? blockedLines ?? 0 : 0)
+      : lastHeight.current ?? startHeight(hasBody || Boolean(error), Boolean(blocked));
     if (measured) lastHeight.current = height;
 
     // After the measured height has committed, so a present() from here opens at it.
@@ -126,13 +144,24 @@ export const ConfirmSheet = forwardRef<BottomSheetModal, Props>(
               {error}
             </Text>
           ) : null}
+          {/* The Notice's text is narrower than the body: inside its padding and beside its icon. */}
+          {blocked ? (
+            <Text
+              fontSize="text-sm"
+              lineHeight={BODY_LINE}
+              style={{ width: textWidth - BLOCKED_TEXT_INSET }}
+              onTextLayout={(event) => setBlockedLines(linesOf(event))}
+            >
+              {blocked}
+            </Text>
+          ) : null}
         </View>
         <CustomBottomSheetModal ref={ref} isDark={isDark} snapPoints={[height + insets.bottom]} frame onDismiss={onDismiss}>
           {/* gorhom draws the grabber above this. */}
           <View style={titleLines !== null && titleLines > 1 ? { paddingVertical: WRAPPED_TITLE_PAD } : undefined}>
             <SheetHeader title={title} grabber={false} />
           </View>
-          {body || error ? (
+          {body || error || blocked ? (
             <View style={{ paddingHorizontal: SCREEN_GUTTER, paddingBottom: BODY_BOTTOM }}>
               {body ? (
                 <Text fontSize="text-sm" lineHeight={BODY_LINE} tone="body">
@@ -150,6 +179,11 @@ export const ConfirmSheet = forwardRef<BottomSheetModal, Props>(
                   {error}
                 </Text>
               ) : null}
+              {blocked ? (
+                <View accessibilityRole="alert" accessibilityLiveRegion="polite" style={{ marginTop: BLOCKED_GAP }}>
+                  <Notice tone="danger">{blocked}</Notice>
+                </View>
+              ) : null}
             </View>
           ) : null}
           <View
@@ -164,6 +198,7 @@ export const ConfirmSheet = forwardRef<BottomSheetModal, Props>(
             <Button
               variant={tone === "danger" ? "warning" : "primary"}
               loading={loading}
+              disabled={Boolean(blocked)}
               onPress={onConfirm}
               // The kit draws this sheet's Destructive 56 high (2110:30387), taller
               // than the 52 `warning` that other screens set beside a Secondary, so

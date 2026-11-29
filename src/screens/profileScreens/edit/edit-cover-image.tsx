@@ -1,7 +1,7 @@
 import { useProfile } from "@/backend/profile";
+import { SubpageHeader } from "@/components/core";
 import { NonScrollableContainer } from "@/components/core/non-scrollable-container";
 import { CoverImagePicker } from "@/components/post/cover-image-picker";
-import { EditStepHeader } from "@/components/post/edit-step-header";
 import { ProductImage, RouteProps, useTypedNavigation } from "@/lib/types";
 import { useRoute } from "@react-navigation/native";
 import React from "react";
@@ -13,6 +13,8 @@ export default function EditCoverImage() {
   const navigation = useTypedNavigation();
   const route = useRoute<RouteProps<"EditCoverImage">>();
   const { images, name, coverImage } = route.params;
+  // Dev builds only (design fixtures, section 11): the content scrolled as 2095:24328 draws it.
+  const design = __DEV__ ? (route.params as { design?: { scrollY?: number } } | undefined)?.design : undefined;
   const { updateProductImages, loading } = useProfile();
 
   const handleSubmit = async (croppedImage: ProductImage) => {
@@ -42,15 +44,14 @@ export default function EditCoverImage() {
 
   return (
     <NonScrollableContainer>
-      <EditStepHeader title="Edit Cover Image" />
+      <SubpageHeader title="Edit cover image" />
       <CoverImagePicker
-        reserveBottomInset
         images={images}
         initialCoverImage={coverImage}
         onSubmit={handleSubmit}
-        submitLabel="Update Product"
-        showSubmitChevron={false}
+        submitLabel="Update product"
         loading={loading}
+        initialScrollY={design?.scrollY}
       />
     </NonScrollableContainer>
   );

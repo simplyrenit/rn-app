@@ -1,0 +1,14 @@
+{
+ "ref": "../figma/11/2096-26057.png",
+ "app": "../../../../../../../../private/tmp/claude-501/-Users-zineone-git-renit/17984c55-3674-4a35-8b8b-17c62090d120/scratchpad/ios-26057-s1.png",
+ "platform": "ios",
+ "mismatch_pct": 3.094,
+ "threshold_pct": 2.0,
+ "pass": false,
+ "compared_px": [
+  1170,
+  1515
+ ],
+ "app_scaled_height": 1515,
+ "uncovered_rows": 0
+}

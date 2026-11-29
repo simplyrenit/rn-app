@@ -298,16 +298,16 @@ frameId	section	frameName	inventoryId	route	state	check
 2094:23609	11	edit-product · live, change being checked	edit-product	editProduct	live, change being checked	live
 2094:23693	11	edit-product · flagged	edit-product	editProduct	flagged	live
 2094:23771	11	edit-product · product not found	edit-product	editProduct	product not found	fixture
-2094:23806	11	archive-sheet · confirm	archive-sheet	(sheet)	confirm	live
-2094:23925	11	archive-sheet · open booking error	archive-sheet	(sheet)	open booking error	fixture
+2094:23806	11	archive-sheet · confirm	archive-sheet	(sheet)	confirm	fixture (seed)
+2094:23925	11	archive-sheet · open booking error	archive-sheet	(sheet)	open booking error	fixture (seed)
 2095:23112	11	edit-category · categories	edit-category	EditCategory → EditSubCategories	categories	live
-2095:23240	11	edit-category · sub-categories, saving	edit-category	EditCategory → EditSubCategories	sub-categories, saving	live
-2095:23328	11	edit-availability · no dates yet, range picked	edit-availability	EditProductAvailability	no dates yet, range picked	live
-2095:23467	11	edit-availability · dates blocked	edit-availability	EditProductAvailability	dates blocked	fixture
+2095:23240	11	edit-category · sub-categories, saving	edit-category	EditCategory → EditSubCategories	sub-categories, saving	fixture (seed) + jest
+2095:23328	11	edit-availability · no dates yet, range picked	edit-availability	EditProductAvailability	no dates yet, range picked	fixture (seed)
+2095:23467	11	edit-availability · dates blocked	edit-availability	EditProductAvailability	dates blocked	fixture (seed)
 2095:24163	11	edit-images · photos	edit-images	EditProductImages → EditCoverImage	photos	live
-2095:24211	11	edit-images · add photo sheet	edit-images	EditProductImages → EditCoverImage	add photo sheet	live
+2095:24211	11	edit-images · add photo sheet	edit-images	EditProductImages → EditCoverImage	add photo sheet	fixture (seed)
 2095:24280	11	edit-images · cover, none selected	edit-images	EditProductImages → EditCoverImage	cover, none selected	live
-2095:24328	11	edit-images · cover set	edit-images	EditProductImages → EditCoverImage	cover set	live
+2095:24328	11	edit-images · cover set	edit-images	EditProductImages → EditCoverImage	cover set	fixture (seed)
 2096:25867	11	edit-about-product · change waiting, prompts	edit-about-product	EditAboutProduct	change waiting, prompts	live
 2096:26057	11	edit-about-product · full scroll (someone else contact)	edit-about-product	EditAboutProduct	full scroll (someone else contact)	live
 2094:22625	10	post-tab-gate · signed out	post-tab-gate	MainTabs > Post	signed out	fixture

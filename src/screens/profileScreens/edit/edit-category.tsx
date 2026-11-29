@@ -1,5 +1,5 @@
 import { NonScrollableContainer } from "@/components/core/non-scrollable-container";
-import { EditStepHeader } from "@/components/post/edit-step-header";
+import { SubpageHeader } from "@/components/core";
 import { TaxonomyList, taxonomyPathKey } from "@/components/post/taxonomy-list";
 import { useSaveSubcategory } from "./edit-sub-categories";
 import { useGlobalContext } from "@/context/global-context";
@@ -37,8 +37,10 @@ export default function EditCategory() {
   return (
     <NonScrollableContainer>
       <View style={{ flex: 1 }}>
-        <EditStepHeader title="Edit Category" />
+        <SubpageHeader title="Edit category" />
 
+        {/* 2095:23112 Search: 8 above the field (TaxonomyList, ENG-435, owns the 12 below it). */}
+        <View style={{ height: 8 }} />
         <TaxonomyList
           items={categories}
           onSelect={onSelect}
