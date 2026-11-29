@@ -36,8 +36,7 @@ const FOOTER = 113;
 const LOADING_BODY = 182;
 
 /**
- * A kit Price row (Default / Total), local because `MoneyLine` has no dim value tone for "Not refunded" and
- * booking/parts.tsx is frozen for ENG-434 (pass 2 may swap it in). Default: label 14/20 at 70%, value SemiBold 14/20;
+ * A kit Price row (Default / Total), local because `MoneyLine` has no dim value tone for "Not refunded". Default: label 14/20 at 70%, value SemiBold 14/20;
  * Total: both Bold 16/24 under a hairline and 12.
  */
 function Line({ line, total = false }: { line: EndEarlyLine; total?: boolean }) {

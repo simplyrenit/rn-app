@@ -253,7 +253,7 @@ export default function ReturnWindowScreen() {
           <Text fontSize="text-sm" tone="danger" accessibilityRole="alert">
             {error}
           </Text>
-          <Button onPress={save} loading={saving} disabled={saving || !choice}>
+          <Button onPress={save} loading={saving} disabled={saving || !choice} style={{ paddingHorizontal: 0 }}>
             {action}
           </Button>
         </BottomBar>
