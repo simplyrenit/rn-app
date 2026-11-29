@@ -272,5 +272,7 @@ const styles = StyleSheet.create({
   settingsHeading: { gap: 4 },
   settingsWeekdays: { marginTop: 4, height: 28, flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   settingsFooter: { flexDirection: "row", gap: 8, paddingTop: 12 },
-  settingsSecondary: { minHeight: 52 },
+  // The ghost Button drops the 20 side padding, and Yoga counts padding in a `flex: 1` basis, so without it the halves
+  // split 130/170 instead of the frame's 150/150 (measured on iOS).
+  settingsSecondary: { minHeight: 52, paddingHorizontal: 20 },
 });
