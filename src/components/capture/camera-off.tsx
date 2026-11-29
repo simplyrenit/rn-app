@@ -15,11 +15,15 @@ export function useCameraOff(): boolean {
   const [permission, , refresh] = ImagePicker.useCameraPermissions();
   const active = useAppActive();
   // Dev only (ENG-432, the route-param seed): a design fixture says whether the camera is off (07 2089:25858 draws the
-  // notice; 25685/25743/25800 do not), because the iOS rig has the camera denied and the Android phone does not. Read
-  // through the context, not `useRoute()`, so the notice still renders outside a navigator. Release builds
-  // constant-fold `__DEV__`, so the seed is never read there.
+  // notice; no other frame does), because the iOS rig has the camera denied and the Android phone does not. While a
+  // design session is on and the fixture says nothing, the camera reads as allowed, so every 06/07/09 fixture diffs
+  // the same on both rigs. Read through the context, not `useRoute()`, so the notice still renders outside a
+  // navigator. Release builds constant-fold `__DEV__`, so neither is read there.
   const route = useContext(NavigationRouteContext);
-  const seeded = __DEV__ ? (route?.params as { design?: { camera?: "on" | "off" } } | undefined)?.design?.camera : undefined;
+  const seeded = __DEV__
+    ? ((route?.params as { design?: { camera?: "on" | "off" } } | undefined)?.design?.camera ??
+      (require("@/dev/design-fixtures/session").designSession() ? "on" : undefined))
+    : undefined;
   useEffect(() => {
     if (active) void refresh();
   }, [active, refresh]);
