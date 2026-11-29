@@ -89,7 +89,8 @@ const ProfilePostAuth: React.FC<ProfilePostAuthProps> = ({
           isDarkMode={isDarkMode}
           handlePersonalDetailsSheetPress={handlePersonalDetailsSheetPress}
         />
-        {/* Status cards (2095:25822 / 26102): padding 0 24 16, gap 12 between the merchant status and the KYC card. */}
+        {/* Status cards (2171:31961): padding 0 24 16, gap 12 between the merchant status and the KYC section (its
+            "KYC" heading 8 above the card, drawn by KycCard). */}
         {isMerchant ? (
           <View style={{ paddingHorizontal: SCREEN_GUTTER, paddingBottom: 16, gap: 12 }}>
             <MerchantStatusCard
@@ -101,9 +102,10 @@ const ProfilePostAuth: React.FC<ProfilePostAuthProps> = ({
             <KycCard isDark={isDark} />
           </View>
         ) : (
-          // Anyone else's ID check (ENG-351), shown for every account since ENG-446. The card hides itself only when
-          // its status cannot be read, and its margins go with it.
-          <KycCard isDark={isDark} style={{ marginHorizontal: SCREEN_GUTTER, marginBottom: 16 }} />
+          // Anyone else's ID check (ENG-351), shown for every account since ENG-446. The section (2171:31843: heading
+          // 4 from the account block, card margins 0 24 16) hides itself only when its status cannot be read, and its
+          // margins go with it.
+          <KycCard isDark={isDark} style={{ marginHorizontal: SCREEN_GUTTER, marginBottom: 16, paddingTop: 4 }} />
         )}
 
         <ProfileBlockRule />

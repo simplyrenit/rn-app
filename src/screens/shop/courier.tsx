@@ -7,6 +7,7 @@ import { GetHelp } from "@/components/booking/get-help";
 import { Notice, Panel } from "@/components/booking/parts";
 import { useServerNow } from "@/components/booking/use-server-now";
 import { ClaimRows } from "@/components/claims/claim-rows";
+import { AnswerBlock } from "@/components/shop/answer-block";
 import { ReturnSets } from "@/components/capture/moment-sets";
 import { RecordCardBody, Records, useRecord } from "@/components/capture/record-card";
 import { Button, Text, TextField } from "@/components/core";
@@ -329,28 +330,8 @@ export function EarlyReturnCard({ booking, receivedAt }: { booking: BookingShop;
     }
   };
 
-  return (
-    <Panel style={{ padding: space.md, gap: space.sm }}>
-      <Text fontSize="text-md" fontWeight="font-bold">
-        {card.title}
-      </Text>
-      <Text fontSize="text-sm" tone="body">
-        {card.body}
-      </Text>
-      <View style={{ flexDirection: "row", gap: space.sm }}>
-        <View style={{ flex: 1 }}>
-          <Button loading={answering === "accept"} disabled={answering !== null} onPress={() => void answer(true)}>
-            Accept
-          </Button>
-        </View>
-        <View style={{ flex: 1 }}>
-          <Button variant="outline" loading={answering === "decline"} disabled={answering !== null} onPress={() => void answer(false)}>
-            Decline
-          </Button>
-        </View>
-      </View>
-    </Panel>
-  );
+  // 2171:31232: no card, Decline left of Accept, compact, as the booking's own request block (2093:21659).
+  return <AnswerBlock title={card.title} body={card.body} answering={answering} onAnswer={(accept) => void answer(accept)} />;
 }
 
 /**

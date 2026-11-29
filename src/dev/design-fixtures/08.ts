@@ -172,6 +172,37 @@ const out: BookingShop = {
   timeline: [...ready.timeline, handedOver],
 };
 
+// 2171:31232: out with Renit's courier, and the customer asked for it back Tue 24 Nov, 2:00 – 3:00 pm. The courier is
+// `jcb`'s (written out: `jcb` is declared further down). `earliest` is a bare day, as shop-courier.test.ts gives it:
+// `earlyReturnCard` subtracts the request's day from it, and a +05:30 time would round to "3 days early". The server's
+// clock is 24 Nov 11:00, before the 1:42 pm reply-by, or the block hides itself; so `momentLabel` prints today's
+// "Handed over" as "10:42 am" where the frame writes "Tue 24 Nov, 10:42 am" (plan: expected diff, code wins).
+// No POST key: Accept or Decline here gets the design session's 409, never a listed 200.
+const outEarly: BookingShop = {
+  ...out,
+  delivery_mode: "owner_delivery",
+  delivered_by: "renit",
+  courier: {
+    state: null,
+    steps: [],
+    banner: null,
+    seal: null,
+    rider: null,
+    pack_by: at("24", "09:15"),
+    return: {
+      state: "not_set",
+      window: null,
+      earliest: "2026-11-26",
+      seal: null,
+      request: { now: false, start: at("24", "14:00"), end: at("24", "15:00"), asked_at: at("24", "10:50"), reply_by: at("24", "13:42"), outcome: null },
+    },
+    attempt: 1,
+    not_delivered_reason: null,
+  },
+  can: ["get_help", "answer_early_return"],
+  server_time: at("24", "11:00"),
+};
+
 // 2093:21944: cancelled by the shop on Sat 21 Nov.
 const cancelled: BookingShop = {
   ...base,
@@ -250,6 +281,8 @@ const bookingFixtures = (user: MyDetailsResponse): Record<string, DevFixture> =>
     "2093:21769": open(ready),
     "2093:21944": open(cancelled),
     "2095:26567": open(out),
+    // Never tap Accept or Decline (plan safety rule 1); scroll only.
+    "2171:31232": open(outEarly),
     // The sheets open from the booking with a tap (plan: F+tap): scroll, "Ask to change the time", then the
     // "12:00 – 1:00 pm" radio (local). Never Ask.
     "2094:24377": open(
