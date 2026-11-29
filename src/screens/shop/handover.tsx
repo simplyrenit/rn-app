@@ -44,7 +44,7 @@ import { basketTitle, isBasket } from "@/lib/shop-lines";
 import { useIsFocused, useRoute } from "@react-navigation/native";
 import React, { useEffect, useState } from "react";
 import { ActivityIndicator, Linking, Platform, ScrollView, View } from "react-native";
-import { BanknotesIcon, CheckIcon, ClockIcon } from "react-native-heroicons/outline";
+import { BanknotesIcon, CheckCircleIcon, ClockIcon } from "react-native-heroicons/outline";
 import { useQueryClient } from "react-query";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -320,10 +320,10 @@ function Handover({
         ) : null}
 
         {after ? (
-          // 2094:23454 "Rental started card": successWash, r12, p16, gap 16; the icons in black at 20, the tick at 24.
+          // 2094:23454 "Rental started card": successWash, r12, p16, gap 16; the icons in black at 20, the check-circle at 24.
           <View style={{ gap: 16, padding: 16, borderRadius: radius.button, backgroundColor: color.successWash }}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-              <CheckIcon size={24} color={color.success} />
+              <CheckCircleIcon size={24} color={color.success} />
               <Text fontSize="text-md" lineHeight={24} fontWeight="font-bold" tone="success" style={{ flex: 1 }}>
                 {after.title}
               </Text>

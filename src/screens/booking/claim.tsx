@@ -43,7 +43,7 @@ import { BottomSheetModal } from "@gorhom/bottom-sheet";
 import { useIsFocused, useRoute } from "@react-navigation/native";
 import React, { useEffect, useRef, useState } from "react";
 import { ScrollView, View } from "react-native";
-import { CheckCircleIcon, CheckIcon, ClockIcon } from "react-native-heroicons/outline";
+import { CheckCircleIcon, ClockIcon } from "react-native-heroicons/outline";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useQuery, useQueryClient } from "react-query";
 
@@ -317,10 +317,8 @@ function ClaimBody({ read, receivedAt, design }: { read: ClaimRead; receivedAt: 
         >
           {claim.status === "open" ? (
             <ClockIcon size={24} color={color.brandText} />
-          ) : owner ? (
-            // 09 2097:28775 draws the bare check; 07 2089:33989 the circled one.
-            <CheckIcon size={24} color={color.textBody} />
           ) : (
+            // 09 2097:28775 and 07 2089:33989 both draw the circled check (09's layer is named "check", its vector is the 18x18 circle).
             <CheckCircleIcon size={24} color={color.textBody} />
           )}
           <View style={{ flex: 1, gap: owner ? 4 : 2 }}>

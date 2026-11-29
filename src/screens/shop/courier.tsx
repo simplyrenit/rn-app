@@ -48,7 +48,7 @@ import { useTheme } from "@/lib/theme";
 import { useTypedNavigation } from "@/lib/types";
 import React, { useEffect, useRef, useState } from "react";
 import { ScrollView, View, ViewStyle } from "react-native";
-import { CheckIcon } from "react-native-heroicons/outline";
+import { CheckCircleIcon } from "react-native-heroicons/outline";
 import { useQueryClient } from "react-query";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -131,12 +131,12 @@ export function BookingDetailsRow({ number }: { number: string }) {
   );
 }
 
-/** 2094:23454 / 2096:27261 "Rental started" / "Returned" card head: an outline tick 24 and the title, Bold 16/24 green. */
+/** 2094:23454 / 2096:27261 "Rental started" / "Returned" card head: the outline check-circle 24 (the layer is named "check", its vector is the 18x18 circle) and the title, Bold 16/24 green. */
 export function SuccessHead({ title }: { title: string }) {
   const { color } = useTheme();
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-      <CheckIcon size={24} color={color.success} />
+      <CheckCircleIcon size={24} color={color.success} />
       <Text fontSize="text-md" lineHeight={24} fontWeight="font-bold" tone="success" style={{ flex: 1 }}>
         {title}
       </Text>

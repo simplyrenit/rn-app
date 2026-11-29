@@ -17,7 +17,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
  * - default, the customer's (06 2090:20802): columns 12 apart, photos 60 high r12, the video a 42-high outlined row
  *   (video icon 20, SemiBold 12/16).
  * - `shop` (09 2094:23454, 2096:27556): columns 16 apart, photos 56 high r8, a photo not taken yet a white tile with a
- *   1pt `line` and no icon, the video a 16-high line (video icon 16, 6, Medium 12/16), and a column with no note keeps
+ *   dashed 1pt `line` and no icon, the video a 16-high line (video icon 16, 6, Medium 12/16), and a column with no note keeps
  *   its 16pt line when the other has one, so the photos stay level.
  */
 export type SetVariant = "shop";
@@ -88,7 +88,8 @@ function PhotoTile({ tile, onOpen, variant }: { tile: Tile; onOpen: (tile: Tile)
         // cache it by the file, not the signature, or each 5 s poll downloads it again.
         <Image source={{ uri: tile.uri, cacheKey: tile.uri.split("?")[0] }} style={box} contentFit="cover" transition={150} accessible={false} />
       ) : variant === "shop" ? (
-        <View style={[box, { backgroundColor: color.surface, borderWidth: 1, borderColor: color.line }]} />
+        // 2096:27377 / 27556 "Photo": white, 1pt `line` dashed [4, 3] (RN draws its own dash length).
+        <View style={[box, { backgroundColor: color.surface, borderWidth: 1, borderColor: color.line, borderStyle: "dashed" }]} />
       ) : (
         <View style={[box, { backgroundColor: color.surfaceMuted, alignItems: "center", justifyContent: "center" }]}>
           <CameraIcon size={20} color={color.textDim} />

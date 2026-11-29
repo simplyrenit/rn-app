@@ -29,7 +29,7 @@ jest.mock("@/lib/theme", () => {
 jest.mock("@/lib/toast", () => ({ toast: { success: jest.fn(), error: jest.fn() } }));
 jest.mock("@/lib/haptics", () => ({ successFeedback: jest.fn() }));
 jest.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) }));
-jest.mock("react-native-heroicons/outline", () => ({ BanknotesIcon: () => null, CheckIcon: () => null, ClockIcon: () => null }));
+jest.mock("react-native-heroicons/outline", () => ({ BanknotesIcon: () => null, CheckCircleIcon: () => null, ClockIcon: () => null }));
 jest.mock("@/components/booking/use-app-active", () => ({ useAppActive: () => true }));
 // The screen's clock is the fixture's `server_time`.
 jest.mock("@/components/booking/use-server-now", () => ({ useServerNow: (at: string) => new Date(at) }));
