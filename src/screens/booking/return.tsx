@@ -8,7 +8,7 @@ import { useAppActive } from "@/components/booking/use-app-active";
 import { useServerNow } from "@/components/booking/use-server-now";
 import { CODE_LENGTH, CodeInput } from "@/components/capture/code";
 import { MomentSets } from "@/components/capture/moment-sets";
-import { RecordCardBody, Records, useRecord } from "@/components/capture/record-card";
+import { RecordCardBody, Records, liftedAction, useRecord } from "@/components/capture/record-card";
 import { BarAction, BottomBar, Button, ListRow, SubpageHeader, Text } from "@/components/core";
 import { NonScrollableContainer } from "@/components/core/non-scrollable-container";
 import { useGuardedTap } from "@/components/handover/parts";
@@ -116,14 +116,18 @@ function Return({ booking, receivedAt, watching }: { booking: BookingCustomer; r
 
   const absentRow = out && can("report_owner_absent") && !absentAt;
   const windowSet = Boolean(courier?.return?.window);
-  // NEW · sticky bar (next action lifted from the body), plan Decision 5, first match wins. While the code is typed
-  // before the item is recorded there is no bar: Finish stays in the body under the code, and the record card keeps its
-  // own button until ENG-434's `lift` can move "Record its condition" here (31299).
+  // While the code is typed before the item is recorded, the record's own "Record its condition" is lifted to the bar
+  // (31299, ENG-434 `lift`) and Finish stays in the body under the code. Null when the card has nothing to lift (a
+  // Retry, uploading): the card then keeps its button and there is no bar.
+  const lifted = typing && !recorded ? liftedAction(record) : null;
+  // NEW · sticky bar (next action lifted from the body), plan Decision 5, first match wins.
   const bar: BarAction | null = returned
     ? { label: "Open the booking", onPress: () => navigation.navigate("Booking", { number }) }
     : typing && recorded
       ? { label: "Finish the return", onPress: () => void finish(), loading: sending, disabled: sending || code.length !== CODE_LENGTH }
-      : can("pick_return_window") && !windowSet
+      : lifted
+        ? lifted
+        : can("pick_return_window") && !windowSet
         ? early?.open
           ? // 2171:31090 draws it as the neutral Secondary while the ask is open.
             { label: "Pick a last-day window instead", variant: "outline", onPress: () => navigation.navigate("BookingReturnWindow", { number }) }
@@ -246,7 +250,8 @@ function Return({ booking, receivedAt, watching }: { booking: BookingCustomer; r
 
         {/* The record can be made before the code or after it: the server takes it while the
             booking is out or returned, and the card is here in both (review r1 #2). */}
-        <RecordCardBody record={record} />
+        {/* Only when the bar carries its button: the courier cards (31511, 2171:31090/31194) keep theirs. */}
+        <RecordCardBody record={record} lift={lifted !== null} />
         {can("pick_return_window") && windowSet ? (
           <Button variant="outline" size="compact" onPress={() => navigation.navigate("BookingReturnWindow", { number })}>
             Change the return window

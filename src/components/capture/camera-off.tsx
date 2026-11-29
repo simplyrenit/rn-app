@@ -1,8 +1,9 @@
 import { Notice, TextButton } from "@/components/booking/parts";
 import { useAppActive } from "@/components/booking/use-app-active";
 import { space } from "@/lib/design-tokens";
+import { NavigationRouteContext } from "@react-navigation/native";
 import * as ImagePicker from "expo-image-picker";
-import React, { useEffect } from "react";
+import React, { useContext, useEffect } from "react";
 import { Linking, View } from "react-native";
 
 /**
@@ -13,9 +14,16 @@ import { Linking, View } from "react-native";
 export function useCameraOff(): boolean {
   const [permission, , refresh] = ImagePicker.useCameraPermissions();
   const active = useAppActive();
+  // Dev only (ENG-432, the route-param seed): a design fixture says whether the camera is off (07 2089:25858 draws the
+  // notice; 25685/25743/25800 do not), because the iOS rig has the camera denied and the Android phone does not. Read
+  // through the context, not `useRoute()`, so the notice still renders outside a navigator. Release builds
+  // constant-fold `__DEV__`, so the seed is never read there.
+  const route = useContext(NavigationRouteContext);
+  const seeded = __DEV__ ? (route?.params as { design?: { camera?: "on" | "off" } } | undefined)?.design?.camera : undefined;
   useEffect(() => {
     if (active) void refresh();
   }, [active, refresh]);
+  if (seeded) return seeded === "off";
   return permission?.status === "denied";
 }
 
@@ -28,11 +36,12 @@ export function CameraOffNotice({ children }: { children: string }) {
   const off = useCameraOff();
   if (!off) return null;
   return (
-    <View style={{ gap: space.xs }}>
+    // 07 2089:25858 "camera-off-notice": the warning Notice, 8, then the SemiBold 14/20 "Open Settings" link at the start.
+    <View style={{ gap: space.sm }}>
       <Notice tone="warning" icon="warning">
         {children}
       </Notice>
-      <TextButton label="Open Settings" onPress={() => void Linking.openSettings()} />
+      <TextButton label="Open Settings" align="start" onPress={() => void Linking.openSettings()} />
     </View>
   );
 }

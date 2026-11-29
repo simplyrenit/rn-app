@@ -55,19 +55,37 @@ interface Design {
   reply?: string;
   photos?: EvidencePhoto[];
   scrollY?: number;
+  /** ENG-432: present the reply's confirm sheet once it is measured (07 2089:34117). */
+  confirm?: true;
 }
 
+/** The weight of a claim's headings, amounts and effect rows: 09 (the shop) draws them Bold, 07 (the customer) SemiBold. */
+const headWeight = (owner: boolean) => (owner ? "font-bold" : "font-semibold");
+
 /**
- * A titled block: the heading, then what is under it. The shop's side (09 2097:28652) draws it bare, 8 between; the
- * customer's side keeps its card until ENG-432 restyles 07 (2089:33857 draws a bordered section).
+ * A titled block: the heading, then what is under it. The shop's side (09 2097:28652) draws it bare, 8 between, under a
+ * Bold heading. The customer's side (07 2089:33797 / 33929 / 33989) draws a white card with a 1pt `line` edge, 16 inside,
+ * 8 between, under a SemiBold heading; its reply form (33857) is bare, 8 between (`bare`).
  */
-function Section({ title, owner, gap = 8, children }: { title: string; owner: boolean; gap?: number; children: React.ReactNode }) {
+function Section({
+  title,
+  owner,
+  gap = 8,
+  bare = false,
+  children,
+}: {
+  title: string;
+  owner: boolean;
+  gap?: number;
+  bare?: boolean;
+  children: React.ReactNode;
+}) {
   const heading = (
-    <Text fontSize="text-md" fontWeight="font-bold" accessibilityRole="header">
+    <Text fontSize="text-md" fontWeight={headWeight(owner)} accessibilityRole="header">
       {title}
     </Text>
   );
-  if (owner) {
+  if (owner || bare) {
     return (
       <View style={{ gap }}>
         {heading}
@@ -76,7 +94,7 @@ function Section({ title, owner, gap = 8, children }: { title: string; owner: bo
     );
   }
   return (
-    <Panel style={{ padding: 14, gap: 8 }}>
+    <Panel style={{ padding: 16, gap: 8 }}>
       {heading}
       {children}
     </Panel>
@@ -159,9 +177,9 @@ function useReplyForm({
 
   if (!open) return null;
   return {
-    // 09 2097:28706: the heading, the line, the box and the photos 12 apart (07 2089:33857: 8).
+    // 09 2097:28706: the heading, the line, the box and the photos 12 apart; 07 2089:33857: bare, 8 apart.
     body: (
-      <Section title="Reply to this claim" owner={owner} gap={12}>
+      <Section title="Reply to this claim" owner={owner} gap={owner ? 12 : 8} bare>
         <Text fontSize="text-sm" tone="body">
           {`You can reply once, by ${deadlineLabel(due, now)}. Say what happened and add photos if you have them.`}
         </Text>
@@ -200,10 +218,16 @@ function useReplyForm({
     sheet: (
       <ConfirmSheet
         ref={confirm}
+        // The report-confirm sheets draw the kit Sheet footer (07 2089:34117).
+        footer="sheet"
         title="Send your reply?"
         body="You can reply only once. Renit reads it, and the photos, when it decides. You can't change it afterwards."
         confirmLabel="Send reply"
         loading={sending}
+        onReady={() => {
+          // Dev only: 34117 opens the sheet once its height is measured, so it opens at that height.
+          if (seed?.confirm) confirm.current?.present();
+        }}
         onConfirm={() => {
           confirm.current?.dismiss();
           void send();
@@ -289,7 +313,8 @@ function ClaimBody({ read, receivedAt, design }: { read: ClaimRead; receivedAt: 
           paddingHorizontal: SCREEN_GUTTER,
           paddingTop: 8,
           paddingBottom: 32 + (form ? 0 : insets.bottom),
-          gap: owner ? 24 : 14,
+          // 09 2097:28652: 24 between; 07 2089:33797: 16.
+          gap: owner ? 24 : 16,
         }}
       >
         <View style={{ gap: 4 }}>
@@ -322,7 +347,7 @@ function ClaimBody({ read, receivedAt, design }: { read: ClaimRead; receivedAt: 
             <CheckCircleIcon size={24} color={color.textBody} />
           )}
           <View style={{ flex: 1, gap: owner ? 4 : 2 }}>
-            <Text fontSize="text-md" fontWeight="font-bold">
+            <Text fontSize="text-md" fontWeight={headWeight(owner)}>
               {banner.title}
             </Text>
             {banner.sub ? (
@@ -339,17 +364,17 @@ function ClaimBody({ read, receivedAt, design }: { read: ClaimRead; receivedAt: 
           </Text>
           {claim.statement ? <Text fontSize="text-md">{claim.statement}</Text> : null}
           {amounts.map((line) => (
-            <Text key={line} fontSize="text-md" fontWeight="font-bold">
+            <Text key={line} fontSize="text-md" fontWeight={headWeight(owner)}>
               {line}
             </Text>
           ))}
-          <EvidenceStrip urls={claim.evidence} label="Photo" />
+          {/* 09 draws the evidence at 72, 07 at 64. */}
+          <EvidenceStrip urls={claim.evidence} label="Photo" size={owner ? undefined : 64} />
         </Section>
 
         {returnLine ? (
-          <Notice tone="warning" icon="clock">
-            {returnLine}
-          </Notice>
+          // 07 2089:33797 draws the warning glyph.
+          <Notice tone="warning">{returnLine}</Notice>
         ) : null}
 
         {reply.kind === "sent" ? (
@@ -363,7 +388,7 @@ function ClaimBody({ read, receivedAt, design }: { read: ClaimRead; receivedAt: 
                 {`Sent ${momentLabel(reply.reply.at, now)}`}
               </Text>
             ) : null}
-            <EvidenceStrip urls={reply.reply.evidence} label="Reply photo" />
+            <EvidenceStrip urls={reply.reply.evidence} label="Reply photo" size={owner ? undefined : 64} />
           </Section>
         ) : form ? (
           form.body
@@ -395,14 +420,14 @@ function ClaimBody({ read, receivedAt, design }: { read: ClaimRead; receivedAt: 
                       flexDirection: "row",
                       alignItems: "center",
                       // 09 2097:28775's effect row: 8 above and below, 16 to the amount (07 2089:33989: 12).
-                      gap: owner ? 16 : 14,
+                      gap: owner ? 16 : 12,
                       paddingVertical: 8,
                       borderTopWidth: index === 0 ? 0 : 1,
                       borderTopColor: color.line,
                     }}
                   >
                     <View style={{ flex: 1, gap: 2 }}>
-                      <Text fontSize="text-md" fontWeight="font-bold">
+                      <Text fontSize="text-md" fontWeight={headWeight(owner)}>
                         {row.title}
                       </Text>
                       <Text fontSize="text-sm" tone="body">
@@ -410,7 +435,7 @@ function ClaimBody({ read, receivedAt, design }: { read: ClaimRead; receivedAt: 
                       </Text>
                     </View>
                     {row.amount ? (
-                      <Text fontSize="text-md" fontWeight="font-bold">
+                      <Text fontSize="text-md" fontWeight={headWeight(owner)}>
                         {row.amount}
                       </Text>
                     ) : null}

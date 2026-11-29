@@ -37,6 +37,8 @@ interface Design {
   amount?: string;
   photos?: EvidencePhoto[];
   scrollY?: number;
+  /** ENG-432: present the confirm sheet once it is measured (07 2089:34192). */
+  confirm?: true;
 }
 
 /** The kit field draws its own form gap below; the Body's 16 gap stands in for it (09 2097:28524). */
@@ -250,10 +252,16 @@ export default function ShopReportProblemScreen() {
       </BottomBar>
       <ConfirmSheet
         ref={confirm}
+        // The report-confirm sheets draw the kit Sheet footer (07 2089:34192).
+        footer="sheet"
         title="Send this report to Renit?"
         body={`You are asking for ${rupees === null ? "an amount" : money(rupees)} of the deposit. A report can't be taken back, and ${first} can reply once.`}
         confirmLabel="Send to Renit"
         loading={sending}
+        onReady={() => {
+          // Dev only: 34192 opens the sheet once its height is measured, so it opens at that height.
+          if (design?.confirm) confirm.current?.present();
+        }}
         onConfirm={() => {
           confirm.current?.dismiss();
           void send();

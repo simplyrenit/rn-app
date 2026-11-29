@@ -226,6 +226,9 @@ const riderBooked = courierBooking(
   { captures: { handover: { mine: true, theirs: true }, return: { mine: true, theirs: false } } }
 );
 
+// 31607: the shop has not recorded the return yet.
+const riderSets = { ...allSets, return: { customer: allSets.return.customer, owner: null } } as Captures;
+
 export const fixtures: Record<string, DevFixture> = {
   // Return window: last-day slots, 4:00 pm picked by the seed.
   "2089:22208": windowsFixture(octBooking, octWindows(), { picked: ist("2026-10-26", "16:00") }),
@@ -246,9 +249,19 @@ export const fixtures: Record<string, DevFixture> = {
   "2089:31397": returnFixture(atCounter(true, ist(RETURN_DAY, "10:00")), allSets, { codeError: "That code is not right. 2 tries left." }),
   // By courier: no window yet.
   "2089:31511": returnFixture(courierBooking(ist(RETURN_DAY, "10:00"), RETURN_DAY, {}), handoverOnly),
-  "2089:31607": returnFixture(riderBooked, { ...allSets, return: { customer: allSets.return.customer, owner: null } } as Captures),
+  "2089:31607": returnFixture(riderBooked, riderSets),
   "2089:31702": returnFixture(returned, allSets),
   // ENG-442 on the Return screen: the early ask open, then declined.
   "2171:31090": returnFixture(courierBooking(NOV_CLOCK, "2026-11-09", { request: askedEarly }), handoverOnly),
   "2171:31194": returnFixture(courierBooking(NOV_CLOCK, "2026-11-09", { request: { ...askedEarly, outcome: "declined" } }), handoverOnly),
+
+  // F+crops (ENG-430's rule): the PNGs end at 884/888/890, so the only strip past the frame's bar (content a ≥ 734) is
+  // 734 → PNG height − 110, and y is the smallest scroll that shows it (b ≤ y + 622). 31511, 2171:31090/31194 (844) and
+  // 31702 (850) hold no such strip.
+  "2089:31299.s152": returnFixture(atCounter(false, ist(RETURN_DAY, "10:00")), handoverOnly, { scrollY: 152 }),
+  "2089:31397.s156": returnFixture(atCounter(true, ist(RETURN_DAY, "10:00")), allSets, {
+    codeError: "That code is not right. 2 tries left.",
+    scrollY: 156,
+  }),
+  "2089:31607.s158": returnFixture(riderBooked, riderSets, { scrollY: 158 }),
 };

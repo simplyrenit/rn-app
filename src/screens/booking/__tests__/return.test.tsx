@@ -36,11 +36,17 @@ jest.mock("@/components/capture/moment-sets", () => {
   const { Text: RNText } = require("react-native");
   return { MomentSets: () => <RNText>MomentSets</RNText> };
 });
-jest.mock("@/components/capture/record-card", () => ({
-  RecordCardBody: () => null,
-  Records: () => null,
-  useRecord: () => ({ state: "start", draft: null, open: jest.fn() }),
-}));
+// The record has its "open" button, as on every frame before it is recorded; `liftedAction` is the real rule's shape.
+jest.mock("@/components/capture/record-card", () => {
+  const { View } = require("react-native");
+  return {
+    RecordCardBody: ({ lift }: any) => <View testID={`card-lift-${Boolean(lift)}`} />,
+    Records: () => null,
+    useRecord: () => ({ state: "start", draft: null, open: jest.fn(), view: { button: { action: "open", label: "Record its condition" } } }),
+    liftedAction: (record: any) =>
+      record.view?.button?.action === "open" ? { label: record.view.button.label, onPress: record.open } : null,
+  };
+});
 jest.mock("@/components/handover/parts", () => ({ useGuardedTap: () => ({ running: null, run: jest.fn() }) }));
 jest.mock("@/components/handover/rider-row", () => {
   const { Text: RNText } = require("react-native");
@@ -111,12 +117,14 @@ afterEach(() => {
 });
 
 describe("ReturnScreen, in person", () => {
-  it("2089:31299: the code is typed before the record, so Finish stays in the body and there is no bar (pass 1)", () => {
+  it("2089:31299: the code is typed before the record, so Record its condition is lifted to the bar and Finish stays in the body", () => {
     const texts = render("2089:31299");
     expect(texts).toContain("Return the Bluetooth speaker");
     expect(texts).toContain("RN-24831 · SkyHire Rentals");
     expect(texts).toEqual(expect.arrayContaining(["Record its condition again", "The shop checks it against the handover", "Type the shop's code"]));
-    expect(bar()).toBeUndefined();
+    expect(bar()).toMatchObject({ label: "Record its condition" });
+    // Only the screen's own record lifts; the shop's (`theirRecord`) keeps its button.
+    expect(byTestId("card-lift-true")).toHaveLength(1);
     expect(byTestId("button-primary-default").map((n: any) => n.props.children)).toEqual(["Finish the return"]);
     expect(texts).toContain("The shop isn't here?");
     expect(texts).not.toContain("MomentSets");
@@ -125,6 +133,7 @@ describe("ReturnScreen, in person", () => {
   it("2089:31397: recorded, so Finish moves to the bar (off until six digits) and the seeded code error shows", () => {
     const texts = render("2089:31397");
     expect(bar()).toMatchObject({ label: "Finish the return", disabled: true });
+    expect(byTestId("card-lift-true")).toHaveLength(0);
     expect(byTestId("button-primary-default")).toHaveLength(0);
     expect(texts).toContain("That code is not right. 2 tries left.");
     expect(texts).toContain("MomentSets");
@@ -155,6 +164,8 @@ describe("ReturnScreen, by courier", () => {
     expect(texts).not.toContain("Packed and sealed");
     expect(bar()).toMatchObject({ label: "Pick a return window" });
     expect(bar().variant).toBeUndefined();
+    // The courier card keeps its own button (the bar carries the window).
+    expect(byTestId("card-lift-true")).toHaveLength(0);
   });
 
   it("2089:31607: window set, no bar; the Rider row and the compact outline Change button are in the body", () => {

@@ -23,12 +23,18 @@ import { useTypedNavigation } from "@/lib/types";
 import React, { useEffect } from "react";
 import { View } from "react-native";
 
-/** The bar under a record that is going up: 6 high, r99, on the `surfaceMuted` track (09 2094:23454). */
-export function UploadBar({ fraction }: { fraction: number }) {
+/**
+ * The bar under a record that is going up: 6 high, r99, on the `surfaceMuted` track, the fill's end square (09
+ * 2094:23454). `height` (ENG-432): the capture screen's Upload bar, 8 high with the fill's end rounded too (07 2089:26215).
+ */
+export function UploadBar({ fraction, height }: { fraction: number; height?: number }) {
   const { color } = useTheme();
+  const h = height ?? 6;
   return (
-    <View style={{ height: 6, borderRadius: radius.full, backgroundColor: color.surfaceMuted, overflow: "hidden" }}>
-      <View style={{ width: `${Math.round(fraction * 100)}%`, height: 6, backgroundColor: color.brand }} />
+    <View style={{ height: h, borderRadius: radius.full, backgroundColor: color.surfaceMuted, overflow: "hidden" }}>
+      <View
+        style={{ width: `${Math.round(fraction * 100)}%`, height: h, borderRadius: height ? h / 2 : 0, backgroundColor: color.brand }}
+      />
     </View>
   );
 }
