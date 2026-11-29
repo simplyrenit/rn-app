@@ -486,3 +486,55 @@
 2089:32561	android	pass	Hand split as iOS: 1.25%.
 2089:32636	android	pass	Hand split as iOS: 0.62%.
 2089:30955	android	pass	Hand split as iOS: 1.20%.
+2089:30076	ios	fail-heatmap	3.90%: the frame's Segments are 46 (Figma counts the chosen tab's stroke in layout; 30215 draws 44, as Segments and 08 2091:20977 do), so everything under them sits 2pt higher; aligned past it the cards are 0.64% clean (diffs/ios/2089-30076.cards).
+2089:30076	android	text-width	4.58%: the 2pt Segments shift as iOS; aligned, the cards are 3.91% (diffs/android/2089-30076.cards), only Android text rasterising and multi-line runs about 1pt shorter.
+2089:30215	ios	pass	0.61%, clean.
+2089:30215	android	pass	1.96%: Android text rasterising only.
+2089:30339	ios	pass	0.99%, clean.
+2089:30339	android	pass	1.33%, clean.
+2089:30410	ios	pass	1.04%, clean (lavender disc, brandText icon).
+2089:30410	android	pass	1.42%, clean.
+2089:30477	ios	pending	ENG-463 added Continue with mobile number; needs a signed-out device to diff (Decision 3). Jest (rentals.test.tsx) checks the Top bar over ProfilePreAuth.
+2089:30477	android	pending	As iOS.
+2089:30544	ios	pass	0.91%: shop/home.tsx gives 16 under the shop Segments where the frame has 12 and the frame's Segments are 46 (stroke in layout), which cancel to 2pt; ENG-433 handoff.
+2089:30544	android	text-width	3.00%: as iOS plus Android text rasterising; card list lines up.
+2089:32884	ios	fail-heatmap	Conflicts with 05 24858/32490 (merged, passing); the 05 fix-pass layout wins (Decision 1): ring steps unboxed, 14/20 body, Get help row.
+2089:32884	android	fail-heatmap	As iOS (Decision 1).
+2089:32972	ios	fail-heatmap	As 32884: the 05 fix-pass layout wins (Decision 1).
+2089:32972	android	fail-heatmap	As iOS (Decision 1).
+2089:33060	ios	fail-heatmap	06 draws a lavender disc, 08/13 draw danger; BookingLoadError kit default kept (Decision 5). The state is centred on the screen, so it also sits 7pt lower in the 47-vs-54pt crop.
+2089:33060	android	fail-heatmap	As iOS (Decision 5).
+2089:33096	ios	pass	Hand split (--split-bottom 165 --ref-bottom 21) 0.37%, clean.
+2089:33096	android	pass	Hand split as iOS 0.43%.
+2089:33177	ios	fail-heatmap	Hand split 165: 0.50%; crop .s400 below the bar 2.67%: the deposit note adds the code's 'Made of: PS5 with FIFA ₹5,000 · Bluetooth speaker ₹3,000.' (copy kept), which pushes Get help down; struck rent is one text.
+2089:33177	android	fail-heatmap	Hand split 2.04% (Android multi-line text about 2/3pt shorter per paragraph); crop .s400 4.28%: the iOS copy note plus that drift.
+2089:33282	ios	fail-heatmap	0.50% + crop .s440 0.51%: dates line reads 'Sat 24 – Mon 26 Oct 2026 · 3 days' and Collect it 'Sat 24 Oct' without the window (computed copy).
+2089:33282	android	fail-heatmap	0.62% + crop .s440 0.67%: copy as iOS.
+2089:35767	ios	fail-heatmap	0.41% first screen; crop .s561 12.33% because CodeBoxes draw 64 high where the frame has 56 (capture/code.tsx, ENG-432); aligned 8pt past them the rest is 0.48% (diffs/ios/2089-35767.s561.shift8).
+2089:35767	android	fail-heatmap	2.02% first screen (Android text); crop .s561 aligned past the CodeBoxes (ENG-432) 1.15%.
+2089:35891	ios	pass	0.41%, clean.
+2089:35891	android	text-width	2.02%: Android text rasterising and multi-line drift only.
+2089:35964	ios	pass	0.54%; crops .s628 0.90%, .s817 0.83%, clean.
+2089:35964	android	text-width	0.91%; crops .s628 2.15% (Android multi-line drift), .s817 1.48% (.s817 stops at the emulator's 766 max scroll).
+2089:36101	ios	fail-heatmap	1.71%: CodeBoxes 64 high on surfaceRaised where the frame draws 44x56 #F2F2F2 boxes (capture/code.tsx, ENG-432); rest clean.
+2089:36101	android	fail-heatmap	3.08%: CodeBoxes (ENG-432) plus Android text drift.
+2089:36633	ios	fail-heatmap	Sheet box at the sheet top 0.65% (diffs/ios/2089-36633.sheet); Send request is disabled until a note is typed (noteHold, behaviour) where the frame draws it live; the iOS placeholder sits 1.3pt lower (UITextView lineHeight, measured). Sheet box (body above the footer) is the diff; the split (.split, footer bottom-aligned clean) counts the 7pt status-bar crop above the sheet.
+2089:36633	android	fail-heatmap	Sheet box 1.39%: Send request disabled as iOS; Android's multiline placeholder ignores lineHeight 24 (lines 20pt apart).
+2089:36742	ios	pass	Sheet box at the sheet top 0.28%, clean; footer clean in the split (.split, which counts the 7pt status-bar crop above the sheet).
+2089:36742	android	pass	Sheet box 0.63%, clean.
+2089:36846	ios	pass	Sheet box at the sheet top 0.54% (sheet snaps at content height: 165 on iOS with the 34pt inset vs 178), clean.
+2089:36846	android	text-width	Sheet box 3.27%: Android multi-line text about 2/3pt shorter per paragraph; layout matches.
+2089:36971	ios	fail-heatmap	Hand split 129: 2.01%; crops .s400/.s670 fail because the masked Call via Renit button stays beside the Rider row (Decision 2 open), 80pt; aligned past it 0.63%/0.55% (diffs/ios/2089-36971.s*.shift80).
+2089:36971	android	fail-heatmap	Hand split 2.02%; crops .s400/.s615 aligned past the Decision 2 Call button 2.82%/2.48% (Android text drift).
+2089:37117	ios	fail-heatmap	Hand split 129: 2.01%: Decision 2 open, masked CallButton kept beside the Rider row; the disc calls the rider's own phone (ENG-414); rest clean.
+2089:37117	android	fail-heatmap	Hand split 2.02%: Decision 2 as iOS.
+2089:37174	ios	pass	Hand split (--split-bottom 113 --ref-bottom 21) 0.44%, clean.
+2089:37174	android	pass	Hand split 0.95%, clean.
+2090:20802	ios	fail-heatmap	Hand split 149: title, small print and bar clean; the sets grid and What's included are MomentSets (capture/*, ENG-432). No-video listings drop the Video tile and the words 'and video' (ENG-453); no frame.
+2090:20802	android	fail-heatmap	As iOS (MomentSets, ENG-432).
+2090:20980	ios	fail-heatmap	Title, Hide my code bar and code title clean; MomentSets, the included list and CodeBoxes are capture/* (ENG-432), which also makes the .s200 crop land elsewhere.
+2090:20980	android	fail-heatmap	As iOS (capture/*, ENG-432).
+2090:21117	ios	fail-heatmap	21.67%: the simulator has the camera denied for com.renit.app, so CameraOffNotice (behaviour) draws above the photos; above it 2.45%: frame draws a 1pt brand edge, kit draws resting line / focused 1.5, and iOS lays the typed 16/24 lines 22pt apart (measured). Android, camera not denied: 1.47%.
+2090:21117	android	pass	1.47%, clean (no camera notice on the emulator).
+2090:21182	ios	fail-heatmap	8.34%: the simulator's denied camera draws CameraOffNotice (behaviour) over the photos; above it 1.34% clean (diffs/ios/2090-21182.above-photos). Android 0.89%.
+2090:21182	android	pass	0.89%, clean.
