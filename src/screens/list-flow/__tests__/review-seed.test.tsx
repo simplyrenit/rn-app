@@ -86,12 +86,13 @@ jest.mock("@/components/addresses/pickup-field", () => {
     ),
   };
 });
+const mockSheetPresent = jest.fn();
 jest.mock("@/components/list-flow/category-sheet", () => {
   const React = require("react");
   const { Pressable } = require("react-native");
   return {
     CategorySheet: React.forwardRef(({ onSelect }: any, ref: any) => {
-      React.useImperativeHandle(ref, () => ({ present: jest.fn(), dismiss: jest.fn() }));
+      React.useImperativeHandle(ref, () => ({ present: mockSheetPresent, dismiss: jest.fn() }));
       return <Pressable accessibilityLabel="pick-category" onPress={() => onSelect({ id: 7, parent: "Books", title: "Fiction" })} />;
     }),
   };
@@ -334,6 +335,7 @@ describe("category suggestions (ENG-468)", () => {
     mockReal.draft = unsureDraft();
     const r = render(undefined);
     tap(r, "something-else");
+    expect(mockSheetPresent).toHaveBeenCalledTimes(1);
     tap(r, "pick-category");
     expect(mockReal.dispatch).toHaveBeenCalledWith(
       expect.objectContaining({ type: "editField", field: "category", value: { id: 7, parent: "Books", title: "Fiction" } })
