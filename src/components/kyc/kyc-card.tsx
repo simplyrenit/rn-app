@@ -2,7 +2,8 @@ import { useKycBadgeSync, useKycStatus } from "@/backend/kyc";
 import { Button, Skeleton, Text } from "@/components/core";
 import { useGlobalContext } from "@/context/global-context";
 import { MIN_TOUCH_TARGET } from "@/lib/design-tokens";
-import { hasVerificationData, kycChecks, kycStateCopy, kycValidity } from "@/lib/kyc";
+import { dlRow } from "@/lib/driving-licence";
+import { hasVerificationData, kycChecks, kycStateCopy, kycValidity, kycVerified } from "@/lib/kyc";
 import { useTheme } from "@/lib/theme";
 import { useTypedNavigation } from "@/lib/types";
 import React from "react";
@@ -91,6 +92,9 @@ export function KycCard({ isDark, style }: { isDark: boolean; style?: StyleProp<
     validity?.soon && reverify
       ? `Expires in ${validity.daysLeft} ${validity.daysLeft === 1 ? "day" : "days"}. Re-verify now; your current check stays valid until the new one is decided.`
       : null;
+  // ENG-448: the driving licence is checked against a valid ID check, so its row shows only beside one.
+  const dl = kycVerified(data) ? dlRow(data.driving_licence) : null;
+  const openDl = () => navigation.navigate("KycDrivingLicence", { source: "profile" });
 
   return (
     <Section style={style}>
@@ -150,6 +154,43 @@ export function KycCard({ isDark, style }: { isDark: boolean; style?: StyleProp<
           ) : null}
         </View>
       </TouchableOpacity>
+      {dl ? (
+        // ENG-448's licence row in the kit card look (r12, 1pt line border, padding 16, title 16/24 SemiBold, body
+        // 14/20 dim, Secondary-compact action 8 below); no 2.1 frame draws it. Its own control beside the card, not
+        // inside it: the card is one button to a screen reader. A row with nothing to do has no onPress and no
+        // `disabled`, so a screen reader reads it, not a dimmed button.
+        <TouchableOpacity
+          onPress={dl.action ? openDl : undefined}
+          accessibilityRole={dl.action ? "button" : "text"}
+          accessibilityLabel={["Driving licence", dl.text, dl.action].filter(Boolean).join(". ")}
+          activeOpacity={dl.action ? 0.7 : 1}
+          style={{
+            minHeight: MIN_TOUCH_TARGET,
+            gap: 2,
+            padding: 16,
+            borderRadius: CARD_RADIUS,
+            borderWidth: 1,
+            borderColor: color.line,
+            backgroundColor: color.surface,
+          }}
+        >
+          <Text fontSize="text-md" lineHeight={24} fontWeight="font-semibold">
+            Driving licence
+          </Text>
+          {dl.text ? (
+            <Text fontSize="text-sm" lineHeight={20} tone="dim">
+              {dl.text}
+            </Text>
+          ) : null}
+          {dl.action ? (
+            <View accessible={false} importantForAccessibility="no-hide-descendants" style={{ paddingTop: 8, alignSelf: "flex-start" }}>
+              <Button size="compact" variant="outline" onPress={openDl} accessible={false}>
+                {dl.action}
+              </Button>
+            </View>
+          ) : null}
+        </TouchableOpacity>
+      ) : null}
     </Section>
   );
 }

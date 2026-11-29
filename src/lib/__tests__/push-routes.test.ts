@@ -128,6 +128,10 @@ describe("pushRoute", () => {
   it("opens the verification status for a kyc_status push, which carries no role or booking (ENG-72)", () => {
     expect(pushRoute({ type: "kyc_status", kyc_status: "verified", case_ref: "kyc_01" })).toEqual({ screen: "KycStatus" });
     expect(pushRoute(push("kyc_status", { role: "owner", booking: null }))).toEqual({ screen: "KycStatus" });
+    // ENG-448: a driving licence decision opens the licence screen.
+    expect(pushRoute({ type: "kyc_status", kyc_status: "verified", dl_state: "approved" })).toEqual({
+      screen: "KycDrivingLicence",
+    });
   });
 
   it("has no phone screen for a payout, and ignores an owner type it does not know", () => {
