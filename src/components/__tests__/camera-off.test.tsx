@@ -55,4 +55,15 @@ describe("the camera-off notice (D-25)", () => {
       expect(render().toJSON()).toBeNull();
     }
   });
+
+  it("reads the camera as allowed under a design session unless the fixture seeds it off (dev only)", () => {
+    const { setDesignSession } = require("@/dev/design-fixtures/session");
+    setDesignSession({ username: "design_test" });
+    try {
+      expect(render().toJSON()).toBeNull();
+    } finally {
+      setDesignSession(null);
+    }
+    expect(render().toJSON()).not.toBeNull();
+  });
 });

@@ -79,6 +79,19 @@ describe("BottomBar on the 2.1 kit (ENG-426)", () => {
     expect(StyleSheet.flatten(label.props.style)).toMatchObject({ fontSize: 16, lineHeight: 24, color: "#000000" });
   });
 
+  it("draws every bar primary with no side padding, so a long label keeps one line (ENG-432, 2171:30925)", () => {
+    const box = (props: BottomBarProps, label: string) => {
+      const button = render(props).root.findAll((n: any) => n.props.accessibilityRole === "button" && n.props.accessibilityLabel === label)[0];
+      return StyleSheet.flatten(button.props.style);
+    };
+    const long = "Ask the shop for 2:00 – 3:00 pm Sun 8 Nov";
+    expect(box({ primary: { label: long, onPress: noop } }, long)).toMatchObject({ paddingHorizontal: 0, minHeight: 52 });
+    // `labelSize="compact"` keeps the bar's 52 around its 14/20 label.
+    expect(
+      box({ layout: "summary-cta", value: "₹9", primary: { label: "Book for the morning", onPress: noop, labelSize: "compact" } }, "Book for the morning")
+    ).toMatchObject({ paddingHorizontal: 0, minHeight: 52 });
+  });
+
   it("draws a cta-text link with tone danger in dangerStrong; the default link stays purple (ENG-434, 2096:26964)", () => {
     const color = (tone?: "danger") => {
       const renderer = render({

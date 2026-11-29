@@ -1,23 +1,29 @@
 import { askEarlyReturn, bookingQueryKey, fetchReturnWindows, setReturnWindow, useBooking } from "@/backend/bookings";
-import { BookingLoadError, BookingLoading, BottomBar, Notice } from "@/components/booking/parts";
-import { Button, SubpageHeader, Text } from "@/components/core";
+import { BookingLoadError, BookingLoading, Notice } from "@/components/booking/parts";
+import { BottomBar, Button, Chip, SubpageHeader, Text } from "@/components/core";
 import { NonScrollableContainer } from "@/components/core/non-scrollable-container";
 import { apiError } from "@/lib/api-error";
 import { TimeWindow, dayShort, todayIst, windowLabel } from "@/lib/booking";
 import { correctedNow } from "@/lib/server-clock";
 import { earlyPickNote, earlyRequestCopy, nowWhen, returnWindowCopy, returnWindowErrorText } from "@/lib/day-of";
-import { MIN_TOUCH_TARGET, SCREEN_GUTTER, radius, space } from "@/lib/design-tokens";
+import { SCREEN_GUTTER, radius } from "@/lib/design-tokens";
 import { useTheme } from "@/lib/theme";
 import { toast } from "@/lib/toast";
 import { RouteProps, useTypedNavigation } from "@/lib/types";
 import { useRoute } from "@react-navigation/native";
 import React, { useRef, useState } from "react";
-import { ScrollView, TouchableOpacity, View } from "react-native";
-import { CheckIcon } from "react-native-heroicons/mini";
+import { ScrollView, TouchableOpacity, View, useWindowDimensions } from "react-native";
 import { useQuery, useQueryClient } from "react-query";
 
 /** ENG-442's Return now, in the place of a slot's start. */
 const NOW = "now";
+// 07 2089:22208 / 2171:30925: slots are 48-high chips two to a row, 12 apart side by side and 8 apart down; days 44.
+const SLOT_HEIGHT = 48;
+const SLOT_GAP = 12;
+const DAY_HEIGHT = 44;
+
+/** Dev only (a design fixture's `design`, 22208 and 2171:30925): the first pick and the day shown. */
+type Seed = { picked?: string; day?: string };
 
 /**
  * C6 (B1): the slot Renit's courier partner collects the return in, from the server's courier slots (`return-window/`).
@@ -30,13 +36,16 @@ export default function ReturnWindowScreen() {
   const { params } = useRoute<RouteProps<"BookingReturnWindow">>();
   const navigation = useTypedNavigation();
   const { color } = useTheme();
+  const { width: screen } = useWindowDimensions();
   const queryClient = useQueryClient();
+  // Release builds constant-fold `__DEV__`, so the seed is never read there.
+  const design = __DEV__ ? (params as { design?: Seed }).design : undefined;
   const bookingQuery = useBooking(params.number);
   const booking = bookingQuery.data;
   const slotsQuery = useQuery(["return-windows", params.number], () => fetchReturnWindows(params.number), { staleTime: 0 });
 
-  const [picked, setPicked] = useState<string | null>(null);
-  const [shownDay, setShownDay] = useState<string | null>(null);
+  const [picked, setPicked] = useState<string | null>(design?.picked ?? null);
+  const [shownDay, setShownDay] = useState<string | null>(design?.day ?? null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const busy = useRef(false);
@@ -127,34 +136,41 @@ export default function ReturnWindowScreen() {
     setError(null);
   };
 
+  // Two to a row on the gutters, from the window (165 at 390, 150 at 360); `space-between` takes up any rounding.
+  const slotWidth = (screen - 2 * SCREEN_GUTTER - SLOT_GAP) / 2;
+  const pickedLook = (selected: boolean) => ({
+    borderColor: selected ? color.brand : color.line,
+    backgroundColor: selected ? color.brandPanel : color.surface,
+  });
+
   return (
     <NonScrollableContainer>
       {header}
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingHorizontal: SCREEN_GUTTER, paddingBottom: space.md, gap: space.md }}
+        // The frames' Body: 8 above, 32 below, 16 between.
+        contentContainerStyle={{ paddingHorizontal: SCREEN_GUTTER, paddingTop: 8, paddingBottom: 32, gap: 16 }}
       >
-        <View style={{ gap: space.xs }}>
+        <View style={{ gap: 4 }}>
           <Text role="screenTitle" accessibilityRole="header">
             {copy.title}
           </Text>
-          <Text fontSize="text-md" tone="body">
+          <Text fontSize="text-sm" tone="dim">
             {copy.sub}
           </Text>
         </View>
 
+        {/* NEW · Notice · Info (brand) · Waiting for the shop (2171:31003): the info glyph, as the tone draws it. */}
         {waiting?.open ? (
-          <Notice tone="brand" icon="clock" title={waiting.title}>
+          <Notice tone="brand" title={waiting.title}>
             {`${waiting.body} A time you pick below takes its place.`}
           </Notice>
         ) : null}
 
-        {copy.note ? (
-          <Notice tone="warning" icon="clock">
-            {copy.note}
-          </Notice>
-        ) : null}
+        {copy.note ? <Notice tone="warning">{copy.note}</Notice> : null}
 
+        {/* NEW · Return now card (2171:30925): a bordered 342×100 card, 16 inside its 1pt edge; picked, it takes the
+            chip's picked look. */}
         {returnNow ? (
           <TouchableOpacity
             accessibilityRole="radio"
@@ -162,109 +178,68 @@ export default function ReturnWindowScreen() {
             accessibilityLabel={`Return now, a rider ${nowWhen(returnNow, today)}`}
             activeOpacity={0.7}
             onPress={() => pickSlot(NOW)}
-            style={{
-              minHeight: MIN_TOUCH_TARGET + 16,
-              padding: space.md,
-              gap: 2,
-              borderRadius: radius.button,
-              borderWidth: picked === NOW ? 2 : 1,
-              borderColor: picked === NOW ? color.brand : color.inputLine,
-              backgroundColor: picked === NOW ? color.brandPanel : color.surface,
-            }}
+            style={{ padding: 16, gap: 2, borderRadius: radius.button, borderWidth: 1, ...pickedLook(picked === NOW) }}
           >
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
-              {picked === NOW ? <CheckIcon size={16} color={color.brandText} /> : null}
-              <Text fontSize="text-md" fontWeight="font-bold">
-                Return now
-              </Text>
-            </View>
-            <Text fontSize="text-sm" tone="body">
+            <Text fontSize="text-md" fontWeight="font-bold">
+              Return now
+            </Text>
+            <Text fontSize="text-sm" tone="dim">
               {`A rider comes ${nowWhen(returnNow, today)}, once the shop accepts`}
             </Text>
           </TouchableOpacity>
         ) : null}
 
+        {/* NEW · Day row (scrolls sideways): 2171:30925 clips it at the gutters. */}
         {days.length > 1 ? (
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            // To the screen's edges: a chip past the gutter reads as more to scroll, not cut off.
-            style={{ marginHorizontal: -SCREEN_GUTTER }}
-            contentContainerStyle={{ gap: space.sm, paddingHorizontal: SCREEN_GUTTER }}
-          >
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
             {days.map((d) => {
               const selected = d.day === day;
               return (
-                <TouchableOpacity
+                <Chip
                   key={d.day}
+                  label={dayLabel(d.day)}
+                  selected={selected}
+                  height={DAY_HEIGHT}
                   accessibilityRole="tab"
                   accessibilityState={{ selected }}
-                  activeOpacity={0.7}
                   onPress={() => {
                     setShownDay(d.day);
                     if (picked !== NOW) setPicked(null);
                   }}
-                  style={{
-                    minHeight: MIN_TOUCH_TARGET,
-                    justifyContent: "center",
-                    paddingHorizontal: space.md,
-                    borderRadius: radius.button,
-                    borderWidth: selected ? 2 : 1,
-                    borderColor: selected ? color.brand : color.inputLine,
-                    backgroundColor: selected ? color.brandPanel : color.surface,
-                  }}
-                >
-                  <Text fontSize="text-sm" fontWeight={selected ? "font-bold" : "font-normal"}>
-                    {dayLabel(d.day)}
-                  </Text>
-                </TouchableOpacity>
+                />
               );
             })}
           </ScrollView>
         ) : null}
 
         {windows.length === 0 ? (
-          <Notice icon="warning">No return times are left. Call via Renit and the desk will set one with you.</Notice>
+          <Notice tone="warning">No return times are left. Call via Renit and the desk will set one with you.</Notice>
         ) : (
           <View
             accessibilityRole="radiogroup"
-            style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: space.sm }}
+            style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 8 }}
           >
             {windows.map((slot: TimeWindow) => {
               const selected = slot.start === picked;
               return (
-                <TouchableOpacity
+                <Chip
                   key={slot.start}
+                  label={windowLabel(slot)}
+                  selected={selected}
+                  width={slotWidth}
+                  height={SLOT_HEIGHT}
+                  align="start"
                   accessibilityRole="radio"
                   accessibilityState={{ selected }}
                   accessibilityLabel={windowLabel(slot)}
-                  activeOpacity={0.7}
                   onPress={() => pickSlot(slot.start)}
-                  style={{
-                    width: "48.5%",
-                    minHeight: MIN_TOUCH_TARGET + 8,
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    gap: 4,
-                    paddingHorizontal: space.sm,
-                    borderRadius: radius.button,
-                    borderWidth: selected ? 2 : 1,
-                    borderColor: selected ? color.brand : color.inputLine,
-                    backgroundColor: selected ? color.brandPanel : color.surface,
-                  }}
-                >
-                  {selected ? <CheckIcon size={16} color={color.brandText} /> : null}
-                  <Text fontSize="text-sm" fontWeight={selected ? "font-bold" : "font-normal"} numberOfLines={1} adjustsFontSizeToFit style={{ flexShrink: 1 }}>
-                    {windowLabel(slot)}
-                  </Text>
-                </TouchableOpacity>
+                />
               );
             })}
           </View>
         )}
 
-        {early || day !== data.day ? <Notice icon="info">{earlyPickNote(data.reply_minutes)}</Notice> : null}
+        {early || day !== data.day ? <Notice>{earlyPickNote(data.reply_minutes)}</Notice> : null}
 
         <Notice>
           Record it and close the bag with the spare seal before the rider comes. Late charges stop at your recording, so a
@@ -272,16 +247,19 @@ export default function ReturnWindowScreen() {
         </Notice>
       </ScrollView>
 
-      <BottomBar>
-        {error ? (
+      {/* A refused pick says why above the button, in the bar's content strip. */}
+      {error ? (
+        <BottomBar>
           <Text fontSize="text-sm" tone="danger" accessibilityRole="alert">
             {error}
           </Text>
-        ) : null}
-        <Button onPress={save} loading={saving} disabled={saving || !choice}>
-          {action}
-        </Button>
-      </BottomBar>
+          <Button onPress={save} loading={saving} disabled={saving || !choice} style={{ paddingHorizontal: 0 }}>
+            {action}
+          </Button>
+        </BottomBar>
+      ) : (
+        <BottomBar primary={{ label: action, onPress: save, loading: saving, disabled: saving || !choice }} />
+      )}
     </NonScrollableContainer>
   );
 }

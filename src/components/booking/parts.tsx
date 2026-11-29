@@ -57,7 +57,8 @@ export function Panel({ children, style }: { children: React.ReactNode; style?: 
  * `variant="shop"` (ENG-434, 09 2095:24071 / 2168:30910, the shop's checklist): no Panel and no side padding, rows 48
  * (p12/0, gap 12, a 1pt `line` above all but the first), a 24 r6 box (brand with a white outline tick 16 when ticked, a
  * 1.5 `textDim` stroke when not), the box and the text top-aligned, label Medium 16/24, sub 14/20 at 70%. The default
- * is the 07 walk's round tick until ENG-432 restyles it.
+ * is 07's (2089:26132): rows p14/16, gap 12, a round 24 box (brand with a white outline tick 14 at stroke 2.5 when
+ * ticked, a 1.5 `inputLine` stroke when not), centred with the text.
  */
 export function TickRow({
   label,
@@ -106,12 +107,14 @@ export function TickRow({
               borderTopColor: color.line,
             }
           : {
+              // 07 2089:26132 "Tick row": p14/16, gap 12, a 24 label, so 52 plus the 1pt divider (the only frames that
+              // draw this look; the shop's is `variant="shop"`).
               flexDirection: "row",
               alignItems: "center",
-              gap: space.md,
+              gap: 12,
               minHeight: MIN_TOUCH_TARGET + 8,
-              paddingHorizontal: space.md,
-              paddingVertical: space.sm,
+              paddingHorizontal: 16,
+              paddingVertical: 14,
               borderTopWidth: first ? 0 : 1,
               borderTopColor: color.line,
             }
@@ -129,7 +132,7 @@ export function TickRow({
           justifyContent: "center",
         }}
       >
-        {ticked ? shop ? <TickIcon size={16} color={color.onBrand} /> : <CheckIcon size={14} color={color.onBrand} /> : null}
+        {ticked ? shop ? <TickIcon size={16} color={color.onBrand} /> : <TickIcon size={14} strokeWidth={2.5} color={color.onBrand} /> : null}
       </View>
       <View style={{ flex: 1, gap: 2 }}>
         <Text fontSize="text-md" fontWeight={shop ? "font-medium" : undefined}>

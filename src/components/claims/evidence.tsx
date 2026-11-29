@@ -19,7 +19,16 @@ const RADIUS = 8;
  * photo opens large over the screen; a video plays from its address in the phone's
  * browser, as the handover's does (the app has no player).
  */
-export function EvidenceStrip({ urls, label }: { urls: string[]; label: string }) {
+export function EvidenceStrip({
+  urls,
+  label,
+  size = THUMB,
+}: {
+  urls: string[];
+  label: string;
+  /** The tile's side: 72 by default (09); the customer's claim (07 2089:33797) passes 64. */
+  size?: number;
+}) {
   const { color } = useTheme();
   const [open, setOpen] = useState<Tile | null>(null);
   if (urls.length === 0) return null;
@@ -35,8 +44,8 @@ export function EvidenceStrip({ urls, label }: { urls: string[]; label: string }
             activeOpacity={0.8}
             onPress={() => void Linking.openURL(url).catch(() => toast.error("The video could not be opened"))}
             style={{
-              width: THUMB,
-              height: THUMB,
+              width: size,
+              height: size,
               minHeight: MIN_TOUCH_TARGET,
               borderRadius: RADIUS,
               backgroundColor: color.surfaceRaised,
@@ -58,7 +67,7 @@ export function EvidenceStrip({ urls, label }: { urls: string[]; label: string }
             activeOpacity={0.8}
             onPress={() => setOpen({ key: url, label: name, uri: url })}
           >
-            <Image source={{ uri: url, cacheKey: url.split("?")[0] }} style={{ width: THUMB, height: THUMB, borderRadius: RADIUS }} contentFit="cover" transition={150} accessible={false} />
+            <Image source={{ uri: url, cacheKey: url.split("?")[0] }} style={{ width: size, height: size, borderRadius: RADIUS }} contentFit="cover" transition={150} accessible={false} />
           </TouchableOpacity>
         );
       })}

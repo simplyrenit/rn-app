@@ -1,6 +1,6 @@
 import { payPeriod, useBooking } from "@/backend/bookings";
 import { GetHelp } from "@/components/booking/get-help";
-import { BookingLoadError, BookingLoading, BottomBar, Notice, Panel } from "@/components/booking/parts";
+import { BookingLoadError, BookingLoading, BottomBar, Notice } from "@/components/booking/parts";
 import { useAppActive } from "@/components/booking/use-app-active";
 import { usePay } from "@/components/booking/use-pay";
 import { useServerNow } from "@/components/booking/use-server-now";
@@ -9,14 +9,14 @@ import { NonScrollableContainer } from "@/components/core/non-scrollable-contain
 import { apiError } from "@/lib/api-error";
 import { payPeriodCopy, payPeriodErrorText } from "@/lib/billing";
 import { BookingCustomer, SLOW_POLL_MS, payButtonLabel, payPhaseText, todayIst } from "@/lib/booking";
-import { SCREEN_GUTTER, radius, space } from "@/lib/design-tokens";
+import { SCREEN_GUTTER, radius } from "@/lib/design-tokens";
 import { useTheme } from "@/lib/theme";
 import { toast } from "@/lib/toast";
 import { RouteProps, useTypedNavigation } from "@/lib/types";
 import { useIsFocused, useRoute } from "@react-navigation/native";
 import React, { useEffect, useRef } from "react";
 import { ScrollView, View } from "react-native";
-import { CalendarDaysIcon, CheckCircleIcon, ClockIcon, ExclamationTriangleIcon } from "react-native-heroicons/outline";
+import { CalendarDaysIcon, CalendarIcon, CheckCircleIcon, ClockIcon, ExclamationTriangleIcon } from "react-native-heroicons/outline";
 import { useQueryClient } from "react-query";
 
 function PayPeriod({
@@ -91,7 +91,8 @@ function PayPeriod({
     const paid = copy.state === "paid";
     return (
       <View style={{ flex: 1 }}>
-        <View style={{ flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: SCREEN_GUTTER, gap: space.md }}>
+        {/* 2089:29562: top-aligned 180 under the top bar, not centred; 16 between the circle, title and line. */}
+        <View style={{ flex: 1, alignItems: "center", paddingTop: 180, paddingBottom: 32, paddingHorizontal: SCREEN_GUTTER, gap: 16 }}>
           <View
             style={{
               width: 88,
@@ -107,7 +108,7 @@ function PayPeriod({
           <Text role="screenTitle" accessibilityRole="header" style={{ textAlign: "center" }}>
             {paid ? `${copy.period?.label ?? "Rent"} paid` : copy.period?.label ?? "Nothing to pay"}
           </Text>
-          <Text fontSize="text-md" tone="body" style={{ textAlign: "center" }}>
+          <Text fontSize="text-sm" tone="body" style={{ textAlign: "center" }}>
             {copy.done}
           </Text>
         </View>
@@ -122,25 +123,27 @@ function PayPeriod({
     <View style={{ flex: 1 }}>
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingHorizontal: SCREEN_GUTTER, paddingTop: space.sm, paddingBottom: space.md, gap: space.lg }}
+        // 2089:29373 Body: padding 8 top, 32 bottom, 16 between blocks.
+        contentContainerStyle={{ paddingHorizontal: SCREEN_GUTTER, paddingTop: 8, paddingBottom: 32, gap: 16 }}
       >
-        <View style={{ alignItems: "center", gap: 6, paddingTop: space.lg, paddingBottom: space.sm }}>
+        <View style={{ alignItems: "center", gap: 6, paddingTop: 24, paddingBottom: 8 }}>
           <Text fontSize="text-sm" tone="body" style={{ textAlign: "center" }}>
             {copy.sub}
           </Text>
-          <Text fontSize="text-3xl" fontWeight="font-bold" accessibilityRole="header" accessibilityLabel={`${copy.title}, ${copy.amount}`}>
+          <Text fontSize="text-lg" fontWeight="font-bold" accessibilityRole="header" accessibilityLabel={`${copy.title}, ${copy.amount}`}>
             {copy.amount}
           </Text>
-          <Text fontSize="text-md" tone="body" style={{ textAlign: "center" }}>
+          <Text fontSize="text-sm" tone="body" style={{ textAlign: "center" }}>
             {copy.line}
           </Text>
         </View>
 
-        <Panel>
+        {/* "Pay by / sent": a bordered r12 card padded 16 at the sides, two 52 rows split by a hairline. */}
+        <View style={{ borderWidth: 1, borderColor: color.line, borderRadius: radius.button, backgroundColor: color.surface, paddingHorizontal: 16 }}>
           {copy.payBy ? (
-            <View style={{ flexDirection: "row", alignItems: "center", gap: space.md, minHeight: 52, paddingHorizontal: space.md }}>
-              <ClockIcon size={20} color={copy.period?.state === "overdue" ? color.danger : color.brandText} />
-              <Text fontSize="text-md" fontWeight="font-bold" style={{ flex: 1 }}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 12, minHeight: 52 }}>
+              <ClockIcon size={20} color={copy.period?.state === "overdue" ? color.dangerStrong : color.brandText} />
+              <Text fontSize="text-md" fontWeight="font-semibold" style={{ flex: 1 }}>
                 {copy.payBy}
               </Text>
             </View>
@@ -150,20 +153,19 @@ function PayPeriod({
               style={{
                 flexDirection: "row",
                 alignItems: "center",
-                gap: space.md,
+                gap: 12,
                 minHeight: 52,
-                paddingHorizontal: space.md,
                 borderTopWidth: copy.payBy ? 1 : 0,
                 borderTopColor: color.line,
               }}
             >
-              <CalendarDaysIcon size={20} color={color.text} />
+              <CalendarIcon size={20} color={color.text} />
               <Text fontSize="text-md" style={{ flex: 1 }}>
                 {copy.sent}
               </Text>
             </View>
           ) : null}
-        </Panel>
+        </View>
 
         {copy.info ? (
           <Notice tone="brand" icon="info">
@@ -172,7 +174,7 @@ function PayPeriod({
         ) : null}
 
         {copy.warning ? (
-          <View style={{ flexDirection: "row", gap: space.sm, paddingHorizontal: space.xs }}>
+          <View style={{ flexDirection: "row", gap: 8, paddingHorizontal: 4 }}>
             <ExclamationTriangleIcon size={16} color={color.warning} />
             <Text fontSize="text-sm" tone="body" style={{ flex: 1 }}>
               {copy.warning}
@@ -180,9 +182,7 @@ function PayPeriod({
           </View>
         ) : null}
 
-        <Panel>
-          <GetHelp booking={booking} />
-        </Panel>
+        <GetHelp booking={booking} layout="list" />
       </ScrollView>
 
       <BottomBar>
