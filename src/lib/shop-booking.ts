@@ -122,6 +122,8 @@ export interface BookingShop {
     full_name?: string | null;
     /** Null while no real ID check stands behind the answer (T-41): no ID line is drawn then. */
     id_checked: boolean | null;
+    /** ENG-448: the licence classes in force, on a booking of a vehicle that needs one; null otherwise. */
+    dl_classes?: string[] | null;
     rentals_completed: number;
     area: string;
     distance_km: string | null;

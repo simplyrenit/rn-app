@@ -114,7 +114,7 @@ A screen that needs a signed-in user gets a `session`, the body of the me-reques
 While a fixture with a session is on, the app is in a dev-only **design session**:
 
 - The global context reports `isAuthenticated: true` and `userDetails` built from `session.user`. A signed-out device gets in-memory `authTokens` for the screens that check them. A signed-in device keeps its own.
-- Nothing is written: no tokens in AsyncStorage, no `Authorization` header, no Firebase sign-in, no token refresh. Only what the context reports changes. `renit-qa://dev/fixture/off` (or a fixture without a session) ends the session and brings back the device's own auth state exactly. A signed-out emulator goes back to the tabs, not to Welcome.
+- Nothing is written: no tokens in AsyncStorage, no `Authorization` header, no Firebase sign-in, no token refresh. Only what the context reports changes. `renit-qa://dev/fixture/off` (or a fixture without a session) ends the session and brings back the device's own auth state exactly. A signed-out device goes back to the tabs, not to Welcome.
 - Every `axiosInstance` request is served or refused, and nothing reaches QA. The me-request returns `session.user` unless `responses` lists it. Any other read the fixture does not list gets a **404**. Writes get the usual 409, and the events batch gets a 204. So a screen's other reads (KYC status, cart, favorites, notifications) show their empty or error state unless the fixture lists them.
 - Keep `firebase_uid` empty so chat's Firestore listeners stay off: Firestore is not intercepted.
 - The session user is also the **viewer for distances** (ENG-429, `lib/distance.ts` `useViewerCoordinates`): with a usable `session.user.coordinates` (not 0/0) every "2.4 km away" line (the product page, choose dates, kit `Card`, `booking/outcome`) is measured from it, and the device is never asked for its location. Without a session, or with 0/0, the device's location is used as before. It is `__DEV__` only (the release bundle drops the require). Other stories reuse it for their distance lines (ENG-427): pick coordinates that print the frame's distance.
@@ -128,7 +128,7 @@ Start Metro from the worktree, with its log in a file. Then run:
 npm run start:qa -- --port 8081 > /tmp/metro.log 2>&1 &
 cd docs/renit-2.1-build/tools
 .venv/bin/python frame_diff.py --platform ios --metro-log /tmp/metro.log 2095:25572 2089:24546
-.venv/bin/python frame_diff.py --platform android-emu --metro-log /tmp/metro.log --section 13
+.venv/bin/python frame_diff.py --platform android-phone --metro-log /tmp/metro.log --section 13
 .venv/bin/python frame_diff.py --platform ios --metro-log /tmp/metro.log --story ENG-438
 ```
 
@@ -146,7 +146,7 @@ Before a run, check three things. Each one stops the script, which then prints `
 
 - **The app is in front and attached to this worktree's Metro.** Attach it with the `exp+renit://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8081` link while the dev client is open. A link sent to a closed app makes iOS ask "Open in Renit?".
 - **After a full reload, the dev client is back in the app.** A reload can leave the dev launcher showing its "Deep link received" chooser. Attach again with the link above.
-- **The emulator's first-run dev-menu sheet is closed.** Close it once with `adb -s emulator-5554 shell input keyevent 4` (Back).
+- **The dev client's dev-menu sheet is closed.** Close it with `adb -s <serial> shell input keyevent 4` (Back).
 
 ### Devices and crops
 
@@ -155,15 +155,15 @@ The crops are px at 3x.
 | `--platform` | Device | App crop (top / bottom) | Results in |
 | --- | --- | --- | --- |
 | `ios` | iPhone 17e simulator `407A6583-…`, 390×844pt @3x | 141 (47pt status bar) / 102 (34pt home indicator) | `diffs/ios/` |
-| `android-emu` | emulator `emulator-5554` (AVD `eng424_390`, 1170×2532 @480dpi = 390×844dp), light mode | 72 (24dp status bar) / 0 | `diffs/android/` |
+| `android-phone` | OnePlus 10R (hardware serial `DQVOJZDQNNJVW4L7`, found on adb by that serial), display overridden to 1170×2532 @480dpi = 390×844dp for the run and reset after, light mode | 101 (status bar with cutout) / 132 (three-button navigation bar) | `diffs/android/` |
 
-- On the emulator, gesture navigation gives the app no bottom inset: the tab bar reaches the screen's edge and no handle is drawn (measured 2026-11-23). So nothing is cropped at the bottom. Re-measure if the AVD's navigation mode changes, and pass `--device` for another simulator or emulator.
+- **Never run the Android emulator** (Yash, 2026-11-29). Android diffs run on the OnePlus. `frame_diff.py` sets `wm size 1170x2532` and `wm density 480` when it starts and resets both when it ends, even after a failure; if a run is killed hard, run `adb -s <serial> shell 'wm size reset; wm density reset'` yourself. Insets were measured under the override on 2026-11-29; re-measure if the phone's navigation mode changes. Take `.device-locks/DQVOJZDQNNJVW4L7` while using the phone.
 - The Realme phone (360dp) is not used for frame diffs.
 - The Android dev client is `com.renit.app`. Connect it with:
 
   ```bash
-  adb -s emulator-5554 reverse tcp:8081 tcp:8081
-  adb -s emulator-5554 shell "am start -a android.intent.action.VIEW -p com.renit.app -d 'exp+renit://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8081'"
+  adb -s <serial> reverse tcp:8081 tcp:8081
+  adb -s <serial> shell "am start -a android.intent.action.VIEW -p com.renit.app -d 'exp+renit://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8081'"
   ```
 
 - The reference is cropped by the frame's 54pt status bar and 34pt indicator, and only the first 844pt (one screen) is compared.
@@ -192,7 +192,7 @@ The split covers only the bar itself. A note or small print stacked on top of a 
 
 ### Tracker notes
 
-`tracker-notes.tsv` holds one tab-separated row per frame and platform: `frameId  platform  status  note`. The platform is `ios` or `android`; Android emulator results also go under `android`. `tracker.py` uses a manual status only when the frame has no diff JSON. The one exception is `fail-heatmap`, which overrides a passing %.
+`tracker-notes.tsv` holds one tab-separated row per frame and platform: `frameId  platform  status  note`. The platform is `ios` or `android`; Android phone results also go under `android`. `tracker.py` uses a manual status only when the frame has no diff JSON. The one exception is `fail-heatmap`, which overrides a passing %.
 
 | Status | Use when |
 | --- | --- |
