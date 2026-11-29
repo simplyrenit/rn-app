@@ -538,3 +538,95 @@
 2090:21117	android	pass	1.47%, clean (no camera notice on the emulator).
 2090:21182	ios	fail-heatmap	8.34%: the simulator's denied camera draws CameraOffNotice (behaviour) over the photos; above it 1.34% clean (diffs/ios/2090-21182.above-photos). Android 0.89%.
 2090:21182	android	pass	0.89%, clean.
+2089:22208	ios	pass	0.39%, clean.
+2089:22208	android	pass	1.76%: only Android's text rendering differs.
+2089:31804	ios	pass	0.40%, clean.
+2089:31804	android	text-width	2.44%: only Android's text rendering differs (shorter lines, the warning wraps one word earlier); layout clean.
+2089:31867	ios	pass	0.25%, clean.
+2089:31867	android	pass	1.38%: only Android's text rendering differs.
+2171:30925	ios	fail-heatmap	1.28%, but the 41-character bar label wraps to two lines: the kit Button pads its label where the frame's Primary has none (325 label in 342), core/button.tsx is frozen for ENG-434; the Sun 8 Nov chip is 1pt narrower (text width).
+2171:30925	android	fail	3.39%: the bar label wraps as on iOS (core/button.tsx, ENG-434) plus Android text rendering.
+2171:31003	ios	fail	6.22%, all in the bar: the frame's disabled bar is #E6E6E6 with a 50% label, the kit's disabled Button is #CAC8F7 (core/button.tsx, ENG-434); body clean.
+2171:31003	android	fail	8.46%: the disabled bar colour as iOS (core/button.tsx, ENG-434) plus Android text rendering; layout clean.
+2089:31299	ios	fail	18.36%: clean above the code boxes; CodeInput (frozen) draws 60-high boxes with no focus ring, RecordCardBody (frozen) keeps its 52 button where the frame lifts it to the bar (needs ENG-434 lift), and Finish the return stays in the body (behaviour); pass 2 after ENG-434 merges.
+2089:31299	android	fail	18.55%: as iOS; pass 2 after ENG-434 merges.
+2089:31397	ios	fail	15.29%: clean above the code boxes; CodeInput's 60 boxes (frozen) push the error line 4pt down and MomentSets (frozen) draws the old two-column sets; bar matches; crops not run (frozen blocks); pass 2 after ENG-434 merges.
+2089:31397	android	fail	16.01%: as iOS; pass 2 after ENG-434 merges.
+2089:31511	ios	fail	7.30%: clean above the record card; RecordCardBody (frozen) is padded with a 52 primary where the frame draws it unpadded with a compact 44 button; crops not run; pass 2 after ENG-434 merges.
+2089:31511	android	fail	7.54%: as iOS; pass 2 after ENG-434 merges.
+2171:31090	ios	fail	5.72%: clean above the record card, outline bar matches the frame; RecordCardBody (frozen) padded with a 52 primary vs unpadded compact 44; pass 2 after ENG-434 merges.
+2171:31090	android	fail	7.00%: as iOS; pass 2 after ENG-434 merges.
+2171:31194	ios	fail	6.46%: clean above the record card; RecordCardBody (frozen) padded with a 52 primary vs unpadded compact 44; pass 2 after ENG-434 merges.
+2171:31194	android	fail	7.22%: as iOS; pass 2 after ENG-434 merges.
+2089:31607	ios	fail	12.68%: timeline clean; RiderRow adds today's caption line "The rider's own phone: …" (copy kept) and MomentSets (frozen) draws the old sets; pass 2 after ENG-434 merges.
+2089:31607	android	fail	12.97%: as iOS; pass 2 after ENG-434 merges.
+2089:31702	ios	fail	13.07%: clean above the photo sets; MomentSets (frozen) draws the old sets; pass 2 after ENG-434 merges.
+2089:31702	android	fail	13.58%: as iOS; pass 2 after ENG-434 merges.
+2089:33572	ios	fail-heatmap	4.08%: the simulator has the camera denied for com.renit.app, so CameraOffNotice (behaviour) adds 104pt above the add row; above it 1.11% (diffs/ios/2089-33572.above-photos), below it shifted 104pt 0.60% (2089-33572.below-notice), both clean.
+2089:33572	android	text-width	2.09%: no camera notice; Android's multiline placeholder ignores lineHeight 24 (lines 20pt apart, as 2089:36633) plus Android text metrics; layout clean.
+2089:21997	ios	fail-heatmap	7.99%: camera denied on the simulator adds CameraOffNotice (behaviour, 104pt); above it 1.43% (iOS lays typed 16/24 lines 22pt apart, measured), below it 0.85% (diffs/ios/2089-21997.below-notice) apart from the thumbnails, which crop the bundled speaker photo differently from the frame's fill; .s70 not diffed: the PNG ends at 844, so the content under the bar is not in the reference.
+2089:21997	android	fail-heatmap	1.97%: the thumbnails crop the bundled speaker photo differently from the frame's fill, plus Android text metrics; layout clean.
+2089:33643	ios	fail-heatmap	0.53% + crop .s556 0.56% (strip shifted 104pt for the simulator's CameraOffNotice; Get help and the footnote are checked on Android): clean except iOS lays the typed 16/24 lines 22pt apart (measured, as 2090:21117).
+2089:33643	android	pass	0.78% + crop .s505 1.01% (diffs/android/2089-33643.s505), clean apart from Android text and the footnote copy "10:42 am today" (code's copy, no clock in the window prints the date).
+2089:33745	ios	pass	0.18%, clean (Go back is the outline button the frame draws).
+2089:33745	android	pass	0.47%, clean.
+2089:34057	ios	fail-heatmap	Hand split 7.00% counts the backdrop and the sheet sitting 13pt higher (the app adds the 34 inset where the frame draws a 21 strip); sheet box 0.44%, clean (diffs/ios/2089-34057.sheet).
+2089:34057	android	fail-heatmap	Hand split 9.05% as iOS (sheet 21dp lower, no inset); sheet box 1.55%, clean apart from Android text (diffs/android/2089-34057.sheet).
+2089:34230	ios	fail-heatmap	Re-ran 12-b 2097:29629 by hand: sheet box 0.29%, clean (diffs/ios/2089-34230.sheet); hand split 1.42% counts the delivery screen behind the scrim where the frame draws a neutral backdrop (not an app state).
+2089:34230	android	pass	Checked by 12's 2097:29629 Android diff 1.04% (sheet matches); not re-run: the emulator's system server died at the end of the run, and confirm-sheet.tsx's danger path is unchanged.
+2089:22073	ios	fail-heatmap	Hand split 5.06% counts the backdrop (rental-active, ENG-431's 2083:14468, not restyled) and the 13pt inset offset; sheet box 0.49%, clean (diffs/ios/2089-22073.sheet).
+2089:22073	android	fail-heatmap	Hand split 11.49% as iOS; sheet box 1.13%, clean apart from Android text (diffs/android/2089-22073.sheet).
+2089:29135	ios	fail-heatmap	Hand split 4.50% counts the backdrop and the 13pt inset offset; sheet box 0.43%, clean (diffs/ios/2089-29135.sheet).
+2089:29135	android	fail-heatmap	Hand split 10.73% as iOS; sheet box 1.12%, clean apart from Android text (diffs/android/2089-29135.sheet).
+2089:29262	ios	fail	Sheet box 17.65%: Try again is the kit Secondary (outline) in the frame, but SheetFooter has no outline primary (core/sheet-footer.tsx, ENG-433); the rest of the sheet is clean.
+2089:29262	android	fail	Sheet box 18.70%: as iOS (SheetFooter outline primary, ENG-433).
+2089:29085	ios	pass	0.23%, clean.
+2089:29085	android	pass	0.81%: only Android text rendering differs.
+2089:29373	ios	fail-heatmap	0.69%: the warning reads "ends on Tue 24 Nov" where the frame says "Sun 29 Nov" (the code's endsOn kept); rest clean.
+2089:29373	android	fail	2.38%: the copy as iOS, and Android fits "starts." on the info line's second line, one line shorter (text width).
+2089:29436	ios	fail-heatmap	0.76%: the warning's end date as 29373 (code's copy kept); rest clean.
+2089:29436	android	fail-heatmap	1.91%: the copy as iOS plus Android text rendering.
+2089:29499	ios	pass	0.45%, clean.
+2089:29499	android	text-width	0.92%: only Android text rendering differs (the footnote wraps one word earlier).
+2089:29562	ios	pass	0.11%, clean.
+2089:29562	android	pass	0.12%, clean.
+2089:25685	ios	pending	Not built yet: report.tsx frozen by ENG-434; ENG-432 pass 2 after it merges.
+2089:25685	android	pending	Not built yet: report.tsx frozen by ENG-434; ENG-432 pass 2 after it merges.
+2089:25743	ios	pending	Not built yet: report.tsx frozen by ENG-434; ENG-432 pass 2 after it merges.
+2089:25743	android	pending	Not built yet: report.tsx frozen by ENG-434; ENG-432 pass 2 after it merges.
+2089:25800	ios	pending	Not built yet: report.tsx frozen by ENG-434; ENG-432 pass 2 after it merges.
+2089:25800	android	pending	Not built yet: report.tsx frozen by ENG-434; ENG-432 pass 2 after it merges.
+2089:25858	ios	pending	Not built yet: report.tsx and capture/camera-off frozen by ENG-434; ENG-432 pass 2 after it merges.
+2089:25858	android	pending	Not built yet: report.tsx and capture/camera-off frozen by ENG-434; ENG-432 pass 2 after it merges.
+2089:25925	ios	pending	Not built yet: capture.tsx frozen by ENG-434; ENG-432 pass 2 after it merges.
+2089:25925	android	pending	Not built yet: capture.tsx frozen by ENG-434; ENG-432 pass 2 after it merges.
+2089:26022	ios	pending	Not built yet: capture.tsx frozen (camera UI, jest only) by ENG-434; ENG-432 pass 2 after it merges.
+2089:26022	android	pending	Not built yet: capture.tsx frozen (camera UI, jest only) by ENG-434; ENG-432 pass 2 after it merges.
+2089:26079	ios	pending	Not built yet: capture.tsx frozen (camera UI, jest only) by ENG-434; ENG-432 pass 2 after it merges.
+2089:26079	android	pending	Not built yet: capture.tsx frozen (camera UI, jest only) by ENG-434; ENG-432 pass 2 after it merges.
+2089:26132	ios	pending	Not built yet: capture.tsx frozen by ENG-434; ENG-432 pass 2 after it merges.
+2089:26132	android	pending	Not built yet: capture.tsx frozen by ENG-434; ENG-432 pass 2 after it merges.
+2089:26215	ios	pending	Not built yet: capture.tsx and capture-jobs.ts frozen by ENG-434; ENG-432 pass 2 after it merges.
+2089:26215	android	pending	Not built yet: capture.tsx and capture-jobs.ts frozen by ENG-434; ENG-432 pass 2 after it merges.
+2089:26263	ios	pending	Not built yet: capture/code.tsx frozen by ENG-434; ENG-432 pass 2 after it merges.
+2089:26263	android	pending	Not built yet: capture/code.tsx frozen by ENG-434; ENG-432 pass 2 after it merges.
+2168:30597	ios	pending	Not built yet: capture.tsx frozen by ENG-434; ENG-432 pass 2 after it merges.
+2168:30597	android	pending	Not built yet: capture.tsx frozen by ENG-434; ENG-432 pass 2 after it merges.
+2168:30764	ios	pending	Not built yet: capture.tsx and capture-jobs.ts frozen by ENG-434; ENG-432 pass 2 after it merges.
+2168:30764	android	pending	Not built yet: capture.tsx and capture-jobs.ts frozen by ENG-434; ENG-432 pass 2 after it merges.
+2168:30795	ios	pending	Not built yet: capture/code.tsx frozen by ENG-434; ENG-432 pass 2 after it merges.
+2168:30795	android	pending	Not built yet: capture/code.tsx frozen by ENG-434; ENG-432 pass 2 after it merges.
+2168:30842	ios	pending	Not built yet: capture.tsx frozen by ENG-434; ENG-432 pass 2 after it merges.
+2168:30842	android	pending	Not built yet: capture.tsx frozen by ENG-434; ENG-432 pass 2 after it merges.
+2089:33797	ios	pending	Not built yet: claim.tsx frozen by ENG-434; ENG-432 pass 2 after it merges.
+2089:33797	android	pending	Not built yet: claim.tsx frozen by ENG-434; ENG-432 pass 2 after it merges.
+2089:33857	ios	pending	Not built yet: claim.tsx frozen by ENG-434; ENG-432 pass 2 after it merges.
+2089:33857	android	pending	Not built yet: claim.tsx frozen by ENG-434; ENG-432 pass 2 after it merges.
+2089:33929	ios	pending	Not built yet: claim.tsx frozen by ENG-434; ENG-432 pass 2 after it merges.
+2089:33929	android	pending	Not built yet: claim.tsx frozen by ENG-434; ENG-432 pass 2 after it merges.
+2089:33989	ios	pending	Not built yet: claim.tsx frozen by ENG-434; ENG-432 pass 2 after it merges.
+2089:33989	android	pending	Not built yet: claim.tsx frozen by ENG-434; ENG-432 pass 2 after it merges.
+2089:34117	ios	pending	Not built yet: claim.tsx frozen (needs footer="sheet") by ENG-434; ENG-432 pass 2 after it merges.
+2089:34117	android	pending	Not built yet: claim.tsx frozen (needs footer="sheet") by ENG-434; ENG-432 pass 2 after it merges.
+2089:34192	ios	pending	Not built yet: shop/report-problem.tsx frozen (needs footer="sheet") by ENG-434; ENG-432 pass 2 after it merges.
+2089:34192	android	pending	Not built yet: shop/report-problem.tsx frozen (needs footer="sheet") by ENG-434; ENG-432 pass 2 after it merges.
