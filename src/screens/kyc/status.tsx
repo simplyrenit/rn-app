@@ -405,7 +405,19 @@ export default function KycStatusScreen() {
             // The spinner says this line is live: without it, it read as a label stuck on screen.
             <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
               {still ? (
-                <View style={{ width: 16, height: 16, borderRadius: radius.full, backgroundColor: color.textDim }} />
+                // The frame's Spinner: a 16 ring (inner radius 82%, so 1.44 thick) drawn 0–270° from three o'clock,
+                // i.e. open over the top-right quarter. A border ring with its top side clear, turned 45°.
+                <View
+                  style={{
+                    width: 16,
+                    height: 16,
+                    borderRadius: radius.full,
+                    borderWidth: 1.44,
+                    borderColor: color.textDim,
+                    borderTopColor: "transparent",
+                    transform: [{ rotate: "45deg" }],
+                  }}
+                />
               ) : (
                 <ActivityIndicator size="small" color={color.textDim} />
               )}
