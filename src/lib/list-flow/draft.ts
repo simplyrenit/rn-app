@@ -133,6 +133,15 @@ function coerceAiValue(field: AiFieldName, value: unknown) {
   return null;
 }
 
+/** ENG-468: a blank category's guesses, each shaped like the category value, at most 3. */
+function suggestionsFrom(raw: unknown): CategoryValue[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .map((s) => coerceAiValue("category", s) as CategoryValue | null)
+    .filter((s): s is CategoryValue => s !== null)
+    .slice(0, 3);
+}
+
 // ---- Warnings ---------------------------------------------------------------
 
 const KNOWN_WARNINGS: WarningType[] = [
@@ -235,6 +244,7 @@ function mergeAi(draft: ListingDraft, event: FieldEvent): ListingDraft {
     if (current.source !== "empty" || current.value !== null) return draft;
     return {
       ...draft,
+      ...(field === "category" ? { categorySuggestions: suggestionsFrom(event.suggestions) } : null),
       fields: {
         ...draft.fields,
         [field]: {
@@ -317,12 +327,21 @@ function withoutStaleAi(draft: ListingDraft): ListingDraft {
   // Specs read off the old photos go the same way (ENG-34), and are asked for
   // again once the new run names the category.
   const specs = withoutStaleSpecs(draft.specs);
-  if (!changed && conditionProposal === draft.conditionProposal && specs === draft.specs) return draft;
+  // So do the category guesses read off them (ENG-468).
+  const guesses = draft.categorySuggestions?.length ? [] : draft.categorySuggestions;
+  if (
+    !changed &&
+    conditionProposal === draft.conditionProposal &&
+    specs === draft.specs &&
+    guesses === draft.categorySuggestions
+  )
+    return draft;
   return {
     ...draft,
     fields: fields as unknown as DraftFields,
     conditionProposal,
     specs,
+    categorySuggestions: guesses,
   };
 }
 

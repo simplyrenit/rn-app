@@ -86,14 +86,33 @@ jest.mock("@/components/addresses/pickup-field", () => {
     ),
   };
 });
+const mockSheetPresent = jest.fn();
 jest.mock("@/components/list-flow/category-sheet", () => {
   const React = require("react");
   const { Pressable } = require("react-native");
   return {
     CategorySheet: React.forwardRef(({ onSelect }: any, ref: any) => {
-      React.useImperativeHandle(ref, () => ({ present: jest.fn(), dismiss: jest.fn() }));
+      React.useImperativeHandle(ref, () => ({ present: mockSheetPresent, dismiss: jest.fn() }));
       return <Pressable accessibilityLabel="pick-category" onPress={() => onSelect({ id: 7, parent: "Books", title: "Fiction" })} />;
     }),
+  };
+});
+// ENG-468: the guesses card, as a row per guess and "Something else", so the test sees what Review hands it.
+const mockSuggestions = jest.fn((_props: any) => null as any);
+jest.mock("@/components/list-flow/category-suggestions", () => {
+  const { Pressable, View } = require("react-native");
+  return {
+    CategorySuggestions: (props: any) => {
+      mockSuggestions(props);
+      return (
+        <View>
+          {props.suggestions.map((s: any, i: number) => (
+            <Pressable key={i} accessibilityLabel={`guess-${i}`} onPress={() => props.onPick(s)} />
+          ))}
+          <Pressable accessibilityLabel="something-else" onPress={props.onBrowse} />
+        </View>
+      );
+    },
   };
 });
 jest.mock("@/components/list-flow/specs-card", () => {
@@ -283,5 +302,63 @@ describe("Review seed guards", () => {
     expect(field("Usage tips")).toMatchObject({ multiline: true, grow: true });
     expect(field("Description")).toMatchObject({ multiline: true });
     expect(field("Description").grow).toBeUndefined();
+  });
+});
+
+describe("category suggestions (ENG-468)", () => {
+  const guesses = [
+    { id: 226, parent: "Art, Décor & Hobby", title: "Sculptures" },
+    { id: 301, parent: "Events & Celebrations", title: "Mandap & Ceremony Decor" },
+  ];
+  const unsureDraft = () => {
+    const draft = bookDraft();
+    draft.fields.category = { value: null, source: "empty" };
+    draft.categorySuggestions = guesses;
+    return draft;
+  };
+  const has = (r: any, label: string) => r.root.findAll((n: any) => n.props.accessibilityLabel === label).length > 0;
+
+  it("shows the guesses in place of the empty field, and a tap is the owner's pick", () => {
+    mockReal.draft = unsureDraft();
+    const r = render(undefined);
+    expect(mockSuggestions.mock.calls.pop()?.[0].suggestions).toEqual(guesses);
+    expect(has(r, "Choose a category")).toBe(false);
+
+    tap(r, "guess-1");
+    expect(mockReal.dispatch).toHaveBeenCalledWith(
+      expect.objectContaining({ type: "editField", field: "category", value: guesses[1] })
+    );
+    expect(mockReal.ensureSpecs).toHaveBeenCalled();
+  });
+
+  it("Something else opens the full list; with no guesses it is the plain field", () => {
+    mockReal.draft = unsureDraft();
+    const r = render(undefined);
+    tap(r, "something-else");
+    expect(mockSheetPresent).toHaveBeenCalledTimes(1);
+    tap(r, "pick-category");
+    expect(mockReal.dispatch).toHaveBeenCalledWith(
+      expect.objectContaining({ type: "editField", field: "category", value: { id: 7, parent: "Books", title: "Fiction" } })
+    );
+
+    mockSuggestions.mockClear();
+    const none = bookDraft();
+    none.fields.category = { value: null, source: "empty" };
+    mockReal.draft = none;
+    expect(has(render(undefined), "Choose a category")).toBe(true);
+    expect(mockSuggestions).not.toHaveBeenCalled();
+  });
+
+  it("offers no second run for the first guess, which step 2 already filled for", () => {
+    mockReal.run = { ...mockReal.run, checklist: [{ field: "category", status: "blank" }] };
+    const picked = (value: any) => {
+      const draft = unsureDraft();
+      draft.reviewNote = null;
+      draft.fields.category = { value, source: "user" };
+      mockReal.draft = draft;
+      return render(undefined);
+    };
+    expect(has(picked(guesses[0]), "Fill the rest for this category")).toBe(false);
+    expect(has(picked(guesses[1]), "Fill the rest for this category")).toBe(true);
   });
 });
