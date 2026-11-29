@@ -338,9 +338,10 @@ export function AboutProductForm({
       // The keyboard covered whichever field a customer tapped, and the
       // primary CTA below it, on the two longest forms in the app — a
       // plain ScrollView does not scroll a focused input into view for you.
-      // The pinned strip and bar sit over the bottom of the scroll, so a focused field clears them too.
+      // The pinned strip and bar sit over the bottom of the scroll, so a focused field clears them too. The phone
+      // input is shorter than its 48 box, so its box needs the larger gap (Android emulator, 2026-11-29).
       enableOnAndroid
-      extraScrollHeight={space.md + BAR_STRIP + STILL_NEEDED_STRIP}
+      extraScrollHeight={space.lg + BAR_STRIP + STILL_NEEDED_STRIP}
       contentContainerStyle={{
         // 2096:26057 Body: 8 / 24 / 32, a column 24 apart. The bar below owns the bottom inset.
         paddingHorizontal: SCREEN_GUTTER,

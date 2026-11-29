@@ -1,8 +1,8 @@
 {
  "ref": "../figma/00/2110-30387.png",
- "app": "kit-ios-2110-30387.png",
+ "app": "ios-kit-30387.png",
  "platform": "ios",
- "mismatch_pct": 0.568,
+ "mismatch_pct": 0.567,
  "threshold_pct": 2.0,
  "pass": true,
  "compared_px": [

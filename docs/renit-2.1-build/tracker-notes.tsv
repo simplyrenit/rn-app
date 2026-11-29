@@ -408,3 +408,25 @@
 2097:32832	android	fail-heatmap	Hand diff aligned on the card (--app-top 141 px --app-bottom 0) 7.28%: as iOS (clock + kit DateRangePicker vs this frame's picker).
 2097:33083	ios	pass	F 0.91%.
 2097:33083	android	pass	F 1.65%.
+2093:22300	ios	pass	First screen 0.39%; scroll end diffs/ios/2093-22300.scroll 0.58% (the share row stays pinned, as the code does).
+2093:22300	android	pass	First screen 0.81%; scroll end diffs/android/2093-22300.scroll 1.86% (photo resampling and the frame's drawn home indicator).
+2094:23806	ios	pass	Hand split 265 (sheet content above its 21 home strip, --ref-bottom 21): 0.32%; frame_diff finds no bar in a sheet frame.
+2094:23806	android	pass	Hand split 265 as iOS: 0.79%.
+2094:23925	ios	fail-heatmap	Hand split 353: 0.46%; kit disabled look (textDim label) vs instance opacity 0.4 on Archive product (plan §0.1).
+2094:23925	android	fail-heatmap	Hand split 353: 1.17%; kit disabled look vs opacity 0.4 as iOS; the body wraps "of" one word early (Android text width).
+2095:23112	ios	fail-heatmap	TaxonomyRow is ENG-435's taxonomy-list.tsx (not edited): label Regular vs Medium, icon gap 12 vs 16, mini chevron 24 vs outline 20, search to list 12 vs 8 (rows 4pt low); frame icons are stand-ins for CategoryIcon.
+2095:23112	android	fail-heatmap	As iOS (ENG-435 TaxonomyRow).
+2095:23240	ios	fail-heatmap	Hand diff (the spinner never settles, so frame_diff says unstable) 0.48%: context row matches; mini chevron 24 vs outline 20 and ActivityIndicator vs the 2.5 arc are ENG-435 taxonomy-list.tsx; busy row checked by jest edit-sub-categories.test.tsx.
+2095:23240	android	fail-heatmap	Hand diff 0.49%, as iOS.
+2095:23467	ios	fail-heatmap	Kit disabled look (textDim label) vs instance opacity 0.4 on Add date log (plan §0.1).
+2095:23467	android	fail-heatmap	As iOS: kit disabled look vs opacity 0.4 on Add date log.
+2095:24211	ios	pass	Hand split 332 --ref-bottom 34 (sheet 266 + 100 bottom pad): 0.11%.
+2095:24211	android	pass	Hand split 366 --ref-bottom 0 (no bottom inset on the emulator): 0.31%.
+2095:24328	ios	fail-heatmap	1.45%: only tile 1's photo differs; it is the same URI as the crop preview (182x198 portrait), where the frame draws the wider 24280 crop under the wash.
+2095:24328	android	fail-heatmap	Content (666) fits the emulator viewport, so the scrollY 38 seed cannot scroll; body box diff offset by 38 (ref 0,110 vs app 0,118, 390x590) 1.76%, tile 1 photo as iOS.
+2096:25867	ios	fail-heatmap	Hand split 117 (strip + bar): 0.45%; address picker: different address set (1 vs 3); header + row geometry checked against 2089:32313 (ENG-427), copy differs (pickup mode).
+2096:25867	android	fail-heatmap	Hand split 117: 2.55%, multi-line text sits up to 1pt tighter per line (Android line metrics) so the fields drift 4pt; address picker as iOS.
+2096:26057	ios	fail-heatmap	First screen 0.52%; scroll s1 3.09% / s2 2.94%: PickupField gaps and PlanPricing title, stepper and dividers are ENG-435, figures unformatted (1500 vs 1,500), iOS multiline TextInput draws 16/24 at a 22pt pitch (measured); s3 0.94%: phone digits unformatted, flag box hugs (124 vs 96), iOS 26 switch.
+2096:26057	android	fail-heatmap	First screen 2.58% (Android line metrics, as 25867); scroll s1 5.39% (ENG-435 pickup and plan title), s2 1.24%, s3 0.71%; keyboard checked: Name and Phone clear the pinned strip and bar.
+2168:31577	ios	fail-heatmap	Header and intro match; the checklist body is the old TickRow look until ENG-459 (included-items.tsx) merges, then re-diff.
+2168:31577	android	fail-heatmap	As iOS: checklist body waits on ENG-459.
