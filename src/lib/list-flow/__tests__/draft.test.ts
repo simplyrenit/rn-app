@@ -744,3 +744,49 @@ describe("what comes with it (ENG-454)", () => {
   });
 });
 
+
+describe("category suggestions (ENG-468)", () => {
+  const sculptures = { id: 226, parent: "Art, Décor & Hobby", title: "Sculptures", slug: "sculptures" };
+  const mandap = { id: 301, parent: "Events & Celebrations", title: "Mandap & Ceremony Decor" };
+  const unsure = (suggestions: unknown): DraftAction => ({
+    type: "mergeAi",
+    event: { field: "category", status: "blank", value: null, confidence: 0.5, suggestions },
+  });
+
+  it("keeps a blank category's guesses, shaped like the category, at most 3", () => {
+    const other = (id: number) => ({ id, parent: "Art, Décor & Hobby", title: `Other ${id}` });
+    const d = apply(fresh(), unsure([sculptures, "junk", { parent: "x" }, mandap, other(1), other(2)]));
+    expect(d.categorySuggestions).toEqual([
+      { id: 226, parent: "Art, Décor & Hobby", title: "Sculptures" },
+      { id: 301, parent: "Events & Celebrations", title: "Mandap & Ceremony Decor" },
+      other(1),
+    ]);
+    expect(d.fields.category).toMatchObject({ value: null, source: "empty" });
+  });
+
+  it("takes none from an older server or a field that is already set", () => {
+    expect(apply(fresh(), unsure(undefined)).categorySuggestions).toEqual([]);
+    const set = apply(fresh(), filled("category", sculptures), unsure([mandap]));
+    expect(set.categorySuggestions).toBeUndefined();
+  });
+
+  it("go with the photos they were read from", () => {
+    const d = apply(
+      fresh(),
+      { type: "addPhoto", photo: photo("bust") },
+      { type: "runStarted" },
+      { type: "serverRunCounted", clearStaleAi: true },
+      unsure([sculptures]),
+      { type: "removePhoto", id: "bust" },
+      { type: "addPhoto", photo: photo("lamp") },
+      { type: "runStarted" },
+      { type: "serverRunCounted", clearStaleAi: true }
+    );
+    expect(d.categorySuggestions).toEqual([]);
+  });
+
+  it("survive a resume", () => {
+    const d = apply(fresh(), unsure([mandap]));
+    expect(hydrateDraft(serializeDraft(d), NOW)?.categorySuggestions).toEqual([mandap]);
+  });
+});
