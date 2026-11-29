@@ -255,7 +255,7 @@
 2096:26342	android	pass	1.58%; Material switch shape vs the iOS-style frame switch, rows under 1pt off from Android text metrics.
 2096:26392	ios	fail-heatmap	0.87%; the iOS 26 AppSwitch draws 63x28 against the frame's 51x31 (plan §0.7, lib/switch.ts, not fixed), so 'Closed · customers can't book from' wraps one word early.
 2096:26392	android	pass	1.79%; wraps as drawn, Material switch shape.
-2096:26472	android	fail-heatmap	2.92%: the inline ring card's bell vs the frame's exclamation-triangle (ENG-433, for ENG-440) and the multi-line card text runs about 2/3pt shorter per paragraph (Android text metrics).
+2096:26472	android	fail-heatmap	2.90%: the ring card draws the warning triangle now (ENG-440 K13); what is left is Android multi-line text running about 2/3pt shorter per paragraph.
 2096:26620	ios	pass	1.56%: the state is centred on the whole screen as drawn, so in the 47pt-vs-54pt status-bar crop it sits 7pt lower; screen-aligned diffs/ios/2096-26620.screen 0.56%. Seed turns off React Query retries so the 404 shows the error state.
 2096:26620	android	fail-heatmap	2.92% only from the crop: the screen-centred state sits 30dp lower against the 24dp status bar; screen-aligned diffs/android/2096-26620.screen 0.44%, so no code difference.
 2096:26658	android	fail-heatmap	13.28%, screen-aligned 9.48% (the centred modal sits 30dp lower in the 24dp-status-bar crop): the rest is ENG-433's DayPickerModal as on iOS (Clear date and its footer vs the frame's Cancel, row pitch).
@@ -281,7 +281,7 @@
 2097:29393	android	pass	0.90%.
 2097:29434	android	fail-heatmap	7.93%: as iOS (disabled Save is behaviour, steppers 50 vs 44 ENG-435).
 2097:29504	android	fail-heatmap	4.65% (run after a non-delivery fixture): as iOS, 8 preview chips are behaviour and the frame is scrolled past the real end.
-2097:29629	android	fail-heatmap	1.04% with the sheet bottom-aligned (split B=225, ref bottom 21); steppers 50 vs 44 behind the scrim (ENG-435).
+2097:29629	android	fail-heatmap	1.04% with the sheet bottom-aligned (split B=225) from before ENG-440; the steppers behind the scrim are now the 44 disc (K11). Re-run in Phase B.
 2097:29740	ios	fail-heatmap	0.61% after rows went to 56 with the hairline inside; Khar West reads '2 km' where the frame has '2.0 km' (kmText in lib/shop.ts, ENG-433).
 2097:29740	android	fail-heatmap	0.78%; '2 km' vs '2.0 km' (kmText, ENG-433).
 2097:30015	ios	fail-heatmap	0.39%; only the iOS 26 AppSwitch draws 63x28 against the frame's 51x31 (plan §0.7, lib/switch.ts, not fixed).
@@ -453,8 +453,8 @@
 2089:32884	android	fail-heatmap	As iOS (Decision 1).
 2089:32972	ios	fail-heatmap	As 32884: the 05 fix-pass layout wins (Decision 1).
 2089:32972	android	fail-heatmap	As iOS (Decision 1).
-2089:33060	ios	fail-heatmap	06 draws a lavender disc, 08/13 draw danger; BookingLoadError kit default kept (Decision 5). The state is centred on the screen, so it also sits 7pt lower in the 47-vs-54pt crop.
-2089:33060	android	fail-heatmap	As iOS (Decision 5).
+2089:33060	ios	fail-heatmap	06 now passes BookingLoadError tone="brand" (ENG-440 K8), so the disc is lavender as drawn; 1.41% and the state still sits 7pt lower in the 47-vs-54pt crop (centred on the screen).
+2089:33060	android	fail-heatmap	As iOS: tone="brand" now; the centred state sits lower in the crop.
 2089:33096	ios	pass	Hand split (--split-bottom 165 --ref-bottom 21) 0.37%, clean.
 2089:33096	android	pass	Hand split as iOS 0.43%.
 2089:33177	ios	fail-heatmap	Hand split 165: 0.50%; crop .s400 below the bar 2.67%: the deposit note adds the code's 'Made of: PS5 with FIFA ₹5,000 · Bluetooth speaker ₹3,000.' (copy kept), which pushes Get help down; struck rent is one text.
@@ -615,14 +615,14 @@
 2097:30662	android	n/a	Superseded by 2171:31941 and its scroll 2171:31861 (drawn with the KYC heading); not re-exported (ENG-440 ruling 8).
 2096:26658	ios	fail-heatmap	5.00% full screen: the modal centres on the device screen, so after the 47 vs 54pt status crop it sits 9pt lower; card box diffs/ios/2096-26658.card 0.54% (ENG-440 settings variant, equal 150 halves): only Clear date (a date is set, behaviour) where the frame says Cancel.
 2179:31785	android	fail	14.24%: the welcome fields sit about 9pt low (welcome.tsx, ENG-463), as iOS 7.6%. Phase B.
-2179:31895	android	pending	OnePlus was not on adb during ENG-440 Phase A (both phones dropped off adb after the ENG-432 handover); diff in Phase B.
-2179:31931	android	pending	OnePlus was not on adb during ENG-440 Phase A (both phones dropped off adb after the ENG-432 handover); diff in Phase B.
-2179:31979	android	pending	OnePlus was not on adb during ENG-440 Phase A (both phones dropped off adb after the ENG-432 handover); diff in Phase B.
-2190:32112	android	pending	OnePlus was not on adb during ENG-440 Phase A (both phones dropped off adb after the ENG-432 handover); diff in Phase B.
-2190:32152	android	pending	OnePlus was not on adb during ENG-440 Phase A (both phones dropped off adb after the ENG-432 handover); diff in Phase B.
-2190:32174	android	pending	OnePlus was not on adb during ENG-440 Phase A (both phones dropped off adb after the ENG-432 handover); diff in Phase B.
+2179:31895	android	pass	0.91% on the OnePlus (ENG-440 Phase A run, 2026-11-29).
+2179:31931	android	pass	0.21% on the OnePlus (ENG-440 Phase A run, 2026-11-29).
+2179:31979	android	pass	0.24% on the OnePlus (ENG-440 Phase A run, 2026-11-29).
+2190:32112	android	pass	0.29% on the OnePlus (ENG-440 Phase A run, 2026-11-29).
+2190:32152	android	pass	0.32% on the OnePlus (ENG-440 Phase A run, 2026-11-29).
+2190:32174	android	pass	0.37% on the OnePlus (ENG-440 Phase A run, 2026-11-29).
 2188:31989	android	fail-heatmap	2.01% on the OnePlus: layout clean; the review age is computed (21 days ago vs the frame's 3 weeks ago, code's copy wins) plus Android line spacing.
-2188:32210	android	pending	OnePlus was not on adb during ENG-440 Phase A (both phones dropped off adb after the ENG-432 handover); diff in Phase B.
+2188:32210	android	pass	0.20% on the OnePlus (ENG-440 Phase A run, 2026-11-29).
 2190:32196	android	fail	13.32%: welcome fields 9pt low as 31785, and the frame needs a design.country seed for its US number. Phase B.
 2097:32557	ios	pass	F+tap: search field tapped, 'projector' typed: 0.30% after ENG-440 K9 (TaxonomyList screen variant: results without the parent glyph).
 2168:31577	android	fail	6.28% auto run; iOS passes at 0.50% only with --ref-height and the bar split by hand. Hand split on the phone left for Phase B.
