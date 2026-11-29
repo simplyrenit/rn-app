@@ -1,9 +1,12 @@
 import { openDigiLocker, useStartKyc } from "@/backend/kyc";
 import { Button, EmptyState, FieldError, FieldLabel, SubpageHeader, Text, TextField } from "@/components/core";
+// By path, not the barrel: the kit bar is a newer piece than the barrel mocks some tests carry.
+import { BottomBar } from "@/components/core/bottom-bar";
+import { Panel } from "@/components/booking/parts";
 import { NonScrollableContainer } from "@/components/core/non-scrollable-container";
 import { SegmentedChoice } from "@/components/core/segmented-choice";
 import { useGlobalContext } from "@/context/global-context";
-import { SCREEN_GUTTER, density, radius, space } from "@/lib/design-tokens";
+import { SCREEN_GUTTER, density } from "@/lib/design-tokens";
 import { track } from "@/lib/events";
 import { errorFeedback } from "@/lib/haptics";
 import {
@@ -25,9 +28,9 @@ import { useTheme } from "@/lib/theme";
 import { toast } from "@/lib/toast";
 import { BusinessRegistrationKind, RouteProps, useTypedNavigation } from "@/lib/types";
 import { CommonActions, useRoute } from "@react-navigation/native";
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { ClipboardDocumentIcon } from "react-native-heroicons/outline";
 
 const PAN_ERROR = "Enter a valid 10-character PAN, like ABCDE1234F.";
 // The ID check is a person's own (ENG-351): rn-api refuses a business PAN for it.
@@ -66,6 +69,31 @@ const cleanRegistration = (text: string, length: number) =>
 /** A state that replaces the form: nothing the merchant types here can get past it. */
 type Blocked = { title: string; body?: string; support?: boolean } | null;
 
+// figma/05 2089:30754: the form is a column 24 apart. The kit TextField keeps its own 18 below itself, which this
+// cancels so the column's gap applies (as auth/about.tsx does).
+const GAP = 24;
+function Field(props: React.ComponentProps<typeof TextField>) {
+  return (
+    <View style={{ marginBottom: -density.fieldGap }}>
+      <TextField {...props} />
+    </View>
+  );
+}
+
+/**
+ * Dev only (ENG-430, the ENG-428 route-param seed): the 05 states a design fixture opens. `pan` names one of the
+ * frames' two sample PANs rather than carrying one, so no PAN is ever in route params; `failure` runs the screen's own
+ * failure handling on a server answer's shape, so the words and the state are the code's; `busy` is the in-flight look
+ * held still (no spinner) for a screenshot. None of them sends anything.
+ */
+type DetailsDesign = {
+  pan?: "own" | "business";
+  validate?: true;
+  failure?: { status: number; code: string; details?: object };
+  busy?: true;
+};
+const DESIGN_PAN = { own: "ABCPM1234K", business: "ABCFM1234K" } as const;
+
 /**
  * PAN, the GST question and the GSTIN, an optional Udyam or shop licence number (ENG-348), then
  * the hand-off to DigiLocker. For a person's ID check (anyone who is not a business account,
@@ -79,7 +107,6 @@ export default function KycDetailsScreen() {
   const navigation = useTypedNavigation();
   const route = useRoute<RouteProps<"KycDetails">>();
   const { color } = useTheme();
-  const insets = useSafeAreaInsets();
   const { userDetails } = useGlobalContext();
   const start = useStartKyc();
   const supersede = route.params?.supersede === true;
@@ -87,11 +114,21 @@ export default function KycDetailsScreen() {
   const from = route.params?.source;
   const fromBooking = from !== undefined;
   const person = userDetails?.account_type !== "merchant";
+  // Release builds constant-fold `__DEV__`, so the seed is never read there.
+  const design = __DEV__ ? (route.params as { design?: DetailsDesign } | undefined)?.design : undefined;
+  const seedPan = design?.pan ? DESIGN_PAN[design.pan] : "";
 
-  const [pan, setPan] = useState("");
+  const [pan, setPan] = useState(seedPan);
   const [gst, setGst] = useState<"yes" | "no" | null>(null);
   const [gstin, setGstin] = useState("");
-  const [panError, setPanError] = useState<string | undefined>();
+  // The `validate` seed runs the check `onBlur` runs, on the seeded PAN.
+  const [panError, setPanError] = useState<string | undefined>(() =>
+    design?.validate && seedPan && !(PAN_PATTERN.test(seedPan) && !(person && isBusinessPan(seedPan)))
+      ? PAN_PATTERN.test(seedPan)
+        ? OWN_PAN_ERROR
+        : PAN_ERROR
+      : undefined
+  );
   const [gstError, setGstError] = useState<string | undefined>();
   const [gstinError, setGstinError] = useState<string | undefined>();
   const [regOpen, setRegOpen] = useState(false);
@@ -99,11 +136,17 @@ export default function KycDetailsScreen() {
   const [regNumber, setRegNumber] = useState("");
   const [regError, setRegError] = useState<string | undefined>();
   const [banner, setBanner] = useState<string | null>(null);
+  const scrollRef = useRef<ScrollView>(null);
+  // The banner sits at the end of the body (2089:30837). Server failures give no toast or haptic, so bring it into
+  // view or a merchant on a long business form taps and sees nothing change.
+  useEffect(() => {
+    if (banner) requestAnimationFrame(() => scrollRef.current?.scrollToEnd({ animated: true }));
+  }, [banner]);
   const [blocked, setBlocked] = useState<Blocked>(null);
   // Stays true from the request until the DigiLocker session has closed, so a second tap does nothing.
   // `busy` drives the button; the ref is the guard, because two taps in one frame both see the
   // state from before the first one.
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(design?.busy === true);
   const inFlight = useRef(false);
   const panInput = useRef<TextInput>(null);
   const gstinInput = useRef<TextInput>(null);
@@ -273,17 +316,31 @@ export default function KycDetailsScreen() {
     }
   };
 
+  // Dev seed: one server failure, answered as a real one would be (once, on mount).
+  const seededFailure = useRef(false);
+  useEffect(() => {
+    if (!design?.failure || seededFailure.current) return;
+    seededFailure.current = true;
+    const { status, code, details } = design.failure;
+    onFailure({ response: { status, data: { error: { code, details } } } });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   if (blocked) {
+    // figma/05 2089:30920: the kit Empty state 120 down the body, on the brand tint with the clipboard (every blocked
+    // body alike: update the app, not a business, too many attempts).
     return (
       <NonScrollableContainer>
         <SubpageHeader title={person ? "Your details" : "Your business details"} />
-        <EmptyState
-          variant="error"
-          title={blocked.title}
-          body={blocked.body}
-          actionLabel={blocked.support ? "Contact support" : undefined}
-          onAction={blocked.support ? () => navigation.navigate("contactUs") : undefined}
-        />
+        <View style={{ paddingTop: 120 }}>
+          <EmptyState
+            icon={<ClipboardDocumentIcon color={color.brandText} />}
+            title={blocked.title}
+            body={blocked.body}
+            actionLabel={blocked.support ? "Contact support" : undefined}
+            onAction={blocked.support ? () => navigation.navigate("contactUs") : undefined}
+          />
+        </View>
       </NonScrollableContainer>
     );
   }
@@ -293,42 +350,33 @@ export default function KycDetailsScreen() {
       <SubpageHeader title={person ? "Your details" : "Your business details"} />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <ScrollView
+          ref={scrollRef}
           keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{ paddingHorizontal: SCREEN_GUTTER, paddingTop: space.lg, paddingBottom: space.lg }}
+          contentContainerStyle={{ paddingHorizontal: SCREEN_GUTTER, paddingTop: 16, paddingBottom: 24, gap: GAP }}
         >
-          <View
-            style={{
-              gap: 4,
-              padding: space.md,
-              marginBottom: density.fieldGap,
-              borderRadius: radius.group,
-              borderWidth: 1,
-              borderColor: color.line,
-              backgroundColor: color.surface,
-            }}
-          >
+          <Panel style={{ padding: 16, gap: 4 }}>
             <Text tone="dim" fontSize="text-sm">
               Name
             </Text>
-            <Text fontWeight="font-semibold">{userDetails?.name?.trim() || "Not set"}</Text>
+            <Text fontWeight="font-semibold" fontSize="text-md" lineHeight={24}>{userDetails?.name?.trim() || "Not set"}</Text>
             {person ? (
-              <Text tone="dim" fontSize="text-sm" style={{ marginTop: space.sm }}>
+              <Text tone="dim" fontSize="text-sm">
                 We compare this with the names on your PAN and Aadhaar, so it has to be your name as it is on them.
               </Text>
             ) : (
               <>
-                <Text tone="dim" fontSize="text-sm" style={{ marginTop: space.sm }}>
+                <Text tone="dim" fontSize="text-sm" style={{ marginTop: 8 }}>
                   Business
                 </Text>
-                <Text fontWeight="font-semibold">{userDetails?.business_name?.trim() || "Not set"}</Text>
-                <Text tone="dim" fontSize="text-sm" style={{ marginTop: space.sm }}>
+                <Text fontWeight="font-semibold" fontSize="text-md" lineHeight={24}>{userDetails?.business_name?.trim() || "Not set"}</Text>
+                <Text tone="dim" fontSize="text-sm" style={{ marginTop: 8 }}>
                   We compare these with your PAN and GST records. To change them, contact support.
                 </Text>
               </>
             )}
-          </View>
+          </Panel>
 
-          <TextField
+          <Field
             inputRef={panInput}
             label={person ? "Your PAN" : "PAN"}
             hint="10 characters, like ABCDE1234F"
@@ -349,13 +397,13 @@ export default function KycDetailsScreen() {
             }}
           />
           {!person && isBusinessPan(pan) ? (
-            <Text tone="dim" fontSize="text-sm" style={{ marginTop: -space.sm, marginBottom: density.fieldGap }}>
+            <Text tone="dim" fontSize="text-sm" style={{ marginTop: -16 }}>
               This looks like a business PAN. You'll share the Aadhaar of the person authorised to act for it.
             </Text>
           ) : null}
 
           {person ? null : (
-          <View style={{ marginBottom: density.fieldGap }}>
+          <View>
             <FieldLabel label="Is your business registered for GST?" required />
             <SegmentedChoice
               accessibilityLabel="Is your business registered for GST?"
@@ -378,7 +426,7 @@ export default function KycDetailsScreen() {
 
           {!person && gst === "yes" ? (
             <>
-              <TextField
+              <Field
                 inputRef={gstinInput}
                 label="GSTIN"
                 hint="15 characters, like 22ABCDE1234F1Z5"
@@ -403,7 +451,7 @@ export default function KycDetailsScreen() {
                   tone="warning"
                   fontSize="text-sm"
                   accessibilityLiveRegion="polite"
-                  style={{ marginTop: -space.sm, marginBottom: density.fieldGap }}
+                  style={{ marginTop: -16 }}
                 >
                   This GSTIN doesn't seem to match the PAN you entered. Check both. You can still continue.
                 </Text>
@@ -412,7 +460,7 @@ export default function KycDetailsScreen() {
           ) : null}
 
           {person ? null : regOpen ? (
-            <View style={{ marginBottom: density.fieldGap }}>
+            <View>
               <FieldLabel label="Udyam or shop licence (optional)" />
               <SegmentedChoice
                 accessibilityLabel="Udyam or shop licence"
@@ -457,7 +505,7 @@ export default function KycDetailsScreen() {
               </View>
             </View>
           ) : (
-            <View style={{ marginBottom: density.fieldGap, alignItems: "flex-start" }}>
+            <View style={{ alignItems: "flex-start" }}>
               <Button variant="ghost" size="compact" onPress={() => setRegOpen(true)}>
                 Add Udyam or shop licence (optional)
               </Button>
@@ -468,30 +516,25 @@ export default function KycDetailsScreen() {
             Next you'll open DigiLocker in a secure browser window to share your Aadhaar. You'll return to
             Renit automatically.
           </Text>
-        </ScrollView>
-
-        <View
-          style={{
-            paddingHorizontal: SCREEN_GUTTER,
-            paddingTop: space.sm,
-            // 14pt at least where there is no home indicator (iPhone SE, Android): 8 sat the button on the screen edge.
-            paddingBottom: Math.max(insets.bottom + space.sm, space.md),
-            gap: space.sm,
-          }}
-        >
+          {/* In the body under the DigiLocker line (2089:30837), no longer in the bar; the effect above scrolls to it. */}
           {banner ? (
-            <Text tone="warning" fontSize="text-sm" accessibilityLiveRegion="polite">
+            <Text tone="warning" fontSize="text-sm" accessibilityRole="alert" accessibilityLiveRegion="polite">
               {banner}
             </Text>
           ) : null}
+        </ScrollView>
+
+        {/* The kit bar in children mode: the button keeps its holder (a `BarAction` can't, see below). */}
+        <BottomBar>
           {/* A disabled button takes no touches, so a tap on the greyed one lands here and runs the
               same checks as a submit: it says what is missing instead of doing nothing (ENG-280). */}
           <Pressable onPress={submit} disabled={ready || busy} accessible={false} focusable={false}>
-            <Button onPress={submit} loading={busy} disabled={!ready || busy}>
+            {/* The `busy` seed is the in-flight look held still: the label, disabled, no spinner (2089:30876). */}
+            <Button onPress={submit} loading={busy && !design?.busy} disabled={!ready || busy}>
               {busy ? "Checking your details…" : "Continue to DigiLocker"}
             </Button>
           </Pressable>
-        </View>
+        </BottomBar>
       </KeyboardAvoidingView>
     </NonScrollableContainer>
   );

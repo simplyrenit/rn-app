@@ -4,7 +4,7 @@ import { useKeyboardInset } from "@/lib/use-keyboard-inset";
 import React from "react";
 import { StyleProp, View, ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Button } from "./button";
+import { Button, useButtonLabelColor } from "./button";
 import { Text } from "./text";
 
 /** One button in a kit bar or sheet footer. */
@@ -22,6 +22,9 @@ export interface BarAction {
    * 2089:23201; "Continue with self pickup", 2089:28473).
    */
   labelSize?: "compact";
+  /** The primary drawn as the kit's neutral Secondary (outline, black label) while the body carries the main action
+   * (05 2172:31760, under Re-verify). */
+  variant?: "outline";
 }
 
 export type BottomBarLayout =
@@ -75,18 +78,30 @@ const HALF = { flexGrow: 1, flexShrink: 1, flexBasis: 0, paddingHorizontal: 0 } 
 function PrimaryButton({ action, style }: { action: BarAction; style?: StyleProp<ViewStyle> }) {
   return (
     <Button
+      variant={action.variant}
+      tone={action.variant ? "neutral" : undefined}
       onPress={action.onPress}
       disabled={action.disabled}
       loading={action.loading}
-      accessibilityLabel={action.accessibilityLabel}
+      accessibilityLabel={action.accessibilityLabel ?? (action.variant ? action.label : undefined)}
       haptic={action.haptic}
       size={action.labelSize === "compact" ? "compact" : undefined}
       // `compact` is a 44 box; the kit keeps the bar's 52, and its centred label has no side padding (2089:23201's
       // 142pt "Book for the morning" at x11 in a 164 button), so it stays on one line at half width.
       style={action.labelSize === "compact" ? [{ minHeight: 52, paddingHorizontal: 0 }, style] : style}
     >
-      {action.label}
+      {action.variant ? <OutlineLabel label={action.label} /> : action.label}
     </Button>
+  );
+}
+
+/** 2172:31760: the outlined bar primary keeps the Primary's 16/24 SemiBold label, in the button's resolved colour. */
+function OutlineLabel({ label }: { label: string }) {
+  const color = useButtonLabelColor("outline", "neutral");
+  return (
+    <Text fontSize="text-md" fontWeight="font-semibold" lineHeight={24} style={{ color, textAlign: "center" }}>
+      {label}
+    </Text>
   );
 }
 

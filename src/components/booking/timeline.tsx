@@ -11,11 +11,17 @@ import { CheckIcon } from "react-native-heroicons/solid";
 const MARK = 20;
 
 /**
+ * A row of the timeline. `when` may be empty: the kit step with its Time line hidden (05 2089:24858). `a11yState`
+ * replaces the read-out ", done" / ", next" suffix: Confirming's active ring step says "now", as it always has.
+ */
+type Row = TimelineRow & { a11yState?: string };
+
+/**
  * One step of the timeline: a filled tick for what happened, a ringed dot for
  * what is next, an empty ring after. The line under a step is purple only once
  * that step is done.
  */
-function TimelineLine({ row, last }: { row: TimelineRow; last: boolean }) {
+function TimelineLine({ row, last }: { row: Row; last: boolean }) {
   const { color } = useTheme();
   const done = row.state === "done";
   const next = row.state === "next";
@@ -23,7 +29,9 @@ function TimelineLine({ row, last }: { row: TimelineRow; last: boolean }) {
     <View
       style={{ flexDirection: "row", gap: 12 }}
       accessible
-      accessibilityLabel={`${row.label}, ${row.when}${done ? ", done" : next ? ", next" : ""}`}
+      accessibilityLabel={[row.label, row.when, row.a11yState ?? (done ? "done" : next ? "next" : "")]
+        .filter(Boolean)
+        .join(", ")}
     >
       <View style={{ alignItems: "center", gap: 4 }}>
         <View
@@ -52,16 +60,18 @@ function TimelineLine({ row, last }: { row: TimelineRow; last: boolean }) {
         <Text fontSize="text-sm" fontWeight="font-semibold" tone={row.state === "todo" ? "dim" : "default"}>
           {row.label}
         </Text>
-        <Text fontSize="text-xs" tone="dim">
-          {row.when}
-        </Text>
+        {row.when ? (
+          <Text fontSize="text-xs" tone="dim">
+            {row.when}
+          </Text>
+        ) : null}
       </View>
     </View>
   );
 }
 
 /** The rows of a booking's timeline, joined by the line between their marks. */
-export function Timeline({ rows }: { rows: TimelineRow[] }) {
+export function Timeline({ rows }: { rows: Row[] }) {
   return (
     <>
       {rows.map((row, index) => (
