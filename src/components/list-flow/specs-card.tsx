@@ -144,6 +144,9 @@ export function SpecsCard({
         }}
         // One element while loading, so VoiceOver reads the label instead of
         // skipping a box of unlabelled skeletons; the rows' own after that.
+        // ENG-474: a new view once loaded, because Android kept "Loading specs"
+        // as the content description after the label went back to undefined.
+        key={skeleton ? "loading" : "loaded"}
         accessible={skeleton}
         accessibilityLabel={skeleton ? "Loading specs" : undefined}
       >
