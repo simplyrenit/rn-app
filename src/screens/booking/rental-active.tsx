@@ -16,7 +16,8 @@ import { activeCopy, bannerTone, ownerAbsentAt, ownerAbsentKey } from "@/lib/day
 import { SCREEN_GUTTER, radius, space } from "@/lib/design-tokens";
 import { useTheme } from "@/lib/theme";
 import { useTypedNavigation } from "@/lib/types";
-import React, { useRef } from "react";
+import { useRoute } from "@react-navigation/native";
+import React, { useEffect, useRef } from "react";
 import { ScrollView, TouchableOpacity, View } from "react-native";
 import { ClockIcon, LockClosedIcon } from "react-native-heroicons/outline";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -56,6 +57,16 @@ export function RentalActive({ booking, receivedAt }: { booking: BookingCustomer
   const late = copy.late.tone === "warning";
   const extension = booking.extensions?.[booking.extensions.length - 1] ?? null;
   const endSheet = useRef<EndEarlySheetHandle>(null);
+  const route = useRoute();
+  // Dev only (design fixtures 07 2089:22073, 29135, 29262): open the end-early sheet once, on its quote or, with
+  // "failed", on the failed quote. A release build constant-folds `__DEV__` and never reads the seed.
+  const endEarlySeed = __DEV__ ? (route.params as { design?: { endEarly?: true | "failed" } } | undefined)?.design?.endEarly : undefined;
+  useEffect(() => {
+    if (!endEarlySeed) return;
+    // The repo's seeded-sheet delay: the modal host is mounted by then.
+    const timer = setTimeout(() => endSheet.current?.present({ failed: endEarlySeed === "failed" }), 300);
+    return () => clearTimeout(timer);
+  }, [endEarlySeed]);
   const today = todayIst(now);
   const monthly = isMonthly(booking.money);
   const overdue = monthly ? overduePeriod(booking.money) : null;

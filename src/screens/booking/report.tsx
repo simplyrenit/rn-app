@@ -17,7 +17,7 @@ import { toast } from "@/lib/toast";
 import { RouteProps, useTypedNavigation } from "@/lib/types";
 import { useRoute } from "@react-navigation/native";
 import React, { useState } from "react";
-import { ScrollView } from "react-native";
+import { ScrollView, View } from "react-native";
 import { useQueryClient } from "react-query";
 
 /**
@@ -35,10 +35,15 @@ export default function ReportScreen() {
   const { dangerStrong } = useTheme().color;
   const { running, run } = useGuardedTap();
   // Dev only (ENG-434, the route-param seed): a design fixture's photo, so 2095:23918 draws "photo taken" without the
-  // camera. Release builds constant-fold `__DEV__`, so the seed is never read there.
-  const design = __DEV__ ? (params as { design?: { photos?: EvidencePhoto[] } }).design : undefined;
+  // camera; and (ENG-432) a refusal already said, so 07 2089:25800 draws "This opens at 6:30 pm." without a send (the
+  // words come from `dayErrorText`, which reads the device clock). `camera` is read by CameraOffNotice. Release builds
+  // constant-fold `__DEV__`, so the seed is never read there.
+  const design = __DEV__ ? (params as { design?: { photos?: EvidencePhoto[]; error?: string } }).design : undefined;
   const [photos, setPhotos] = useState<EvidencePhoto[]>(design?.photos ?? []);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(design?.error ?? null);
+  // The customer's report (07 2089:25685 / 25743 / 25800) groups the title with its words 4 apart and the photo heading
+  // with its row 12 apart; the shop's (09 2095:23918) keeps the Body's 16 between all of them.
+  const customer = role === "customer";
   const copy = reportCopy(kind, role, params.name ?? "The customer", params.mode ?? "pickup");
   const sending = running !== null;
   const key = role === "customer" ? bookingQueryKey(number) : shopBookingQueryKey(number);
@@ -80,33 +85,43 @@ export default function ReportScreen() {
         // 09 2095:23918 / 07 2089:25743: Body 8 above, 32 below, 16 between.
         contentContainerStyle={{ paddingHorizontal: SCREEN_GUTTER, paddingTop: 8, paddingBottom: 32, gap: 16 }}
       >
-        <Text role="screenTitle" accessibilityRole="header">
-          {copy.title}
-        </Text>
-        <Text fontSize="text-sm" tone="body">
-          {copy.body}
-        </Text>
-        <Text role="sectionTitle" accessibilityRole="header">
-          {copy.photo}
-        </Text>
-        <PhotoRow
-          photos={photos}
-          // One photo is what the report takes: a new one replaces the last, whose file is cleared.
-          onChange={(next) => {
-            discardEvidence(photos.filter((old) => !next.slice(-1).some((kept) => kept.uri === old.uri)));
-            setPhotos(next.slice(-1));
-          }}
-          addLabel={photos.length > 0 ? "Take it again" : "Take the photo"}
-          disabled={sending}
-        />
-        <Notice icon="info">Camera only: take it now, where you are waiting.</Notice>
-        {/* The bar is the kit's two buttons only, so a refusal is said at the end of the body. */}
-        {error ? (
-          <Text fontSize="text-sm" style={{ color: dangerStrong }} accessibilityRole="alert">
-            {error}
+        <View style={{ gap: customer ? 4 : 16 }}>
+          <Text role="screenTitle" accessibilityRole="header">
+            {copy.title}
           </Text>
-        ) : null}
+          <Text fontSize="text-sm" tone="body">
+            {copy.body}
+          </Text>
+        </View>
+        <View style={{ gap: customer ? 12 : 16 }}>
+          <Text role="sectionTitle" accessibilityRole="header">
+            {copy.photo}
+          </Text>
+          <PhotoRow
+            photos={photos}
+            // One photo is what the report takes: a new one replaces the last, whose file is cleared.
+            onChange={(next) => {
+              discardEvidence(photos.filter((old) => !next.slice(-1).some((kept) => kept.uri === old.uri)));
+              setPhotos(next.slice(-1));
+            }}
+            addLabel={photos.length > 0 ? "Take it again" : "Take the photo"}
+            disabled={sending}
+          />
+        </View>
+        <Notice icon="info">Camera only: take it now, where you are waiting.</Notice>
       </ScrollView>
+      {/* The bar is the kit's two buttons only, so a refusal is said just above it (07 2089:25800 "Error line (above
+          bar)": Medium 14/20, 12 over the bar's hairline), where it stays in view whatever the scroll. */}
+      {error ? (
+        <Text
+          fontSize="text-sm"
+          fontWeight="font-medium"
+          style={{ color: dangerStrong, marginHorizontal: SCREEN_GUTTER, marginBottom: 12 }}
+          accessibilityRole="alert"
+        >
+          {error}
+        </Text>
+      ) : null}
       <BottomBar
         layout="secondary-primary"
         secondary={{ label: "Go back", onPress: () => navigation.goBack(), disabled: sending }}

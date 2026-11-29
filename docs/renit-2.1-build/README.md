@@ -158,6 +158,7 @@ The crops are px at 3x.
 | `android-phone` | OnePlus 10R (hardware serial `DQVOJZDQNNJVW4L7`, found on adb by that serial), display overridden to 1170×2532 @480dpi = 390×844dp for the run and reset after, light mode | 101 (status bar with cutout) / 132 (three-button navigation bar) | `diffs/android/` |
 
 - **Never run the Android emulator** (Yash, 2026-11-29). Android diffs run on the OnePlus. `frame_diff.py` sets `wm size 1170x2532` and `wm density 480` when it starts and resets both when it ends, even after a failure; if a run is killed hard, run `adb -s <serial> shell 'wm size reset; wm density reset'` yourself. Insets were measured under the override on 2026-11-29; re-measure if the phone's navigation mode changes. Take `.device-locks/DQVOJZDQNNJVW4L7` while using the phone.
+- A design session draws **light** whatever the system scheme (ENG-432; the OnePlus is on Night mode auto, so after sunset it rendered every frame dark and failed at 92–97%). A fixture **without** a `session` still follows the system scheme, so on the phone at night it renders dark. The 101 / 132 crops were re-checked on 2026-11-29 (2089:22208, 2089:29085, 2095:24071 line up) and not changed.
 - The Realme phone (360dp) is not used for frame diffs.
 - The Android dev client is `com.renit.app`. Connect it with:
 
@@ -207,7 +208,7 @@ Keep notes to one plain sentence and run `python3 tools/tracker.py` after editin
 
 ## Release safety (dev-only code)
 
-DevKit, the dev links and the fixtures live in `src/dev/` and `src/screens/dev/`. They are loaded only by `__DEV__ ? require(...) : null` (nav.tsx, global-context.tsx) and `if (__DEV__) require(...)` (networkUtils.ts), plus `__DEV__ ? require("@/dev/list-flow-seed")` in the list-flow screens add-photos, reading, review and preview (ENG-435), plus `__DEV__ ? require("@/dev/design-fixtures/drafts")` in `backend/capture-jobs.ts` and `screens/capture/capture.tsx` (ENG-434, the seeded capture records); nothing imports them statically (global-context.tsx has a type-only import, which is erased). A production bundle constant-folds `__DEV__` to false and drops the requires. Each dev module exports a `RENIT_DEV_*_MARKER` string, so a bundle that contained it would show it:
+DevKit, the dev links and the fixtures live in `src/dev/` and `src/screens/dev/`. They are loaded only by `__DEV__ ? require(...) : null` (nav.tsx, global-context.tsx) and `if (__DEV__) require(...)` (networkUtils.ts), plus `__DEV__ ? require("@/dev/list-flow-seed")` in the list-flow screens add-photos, reading, review and preview (ENG-435), plus `__DEV__ ? require("@/dev/design-fixtures/drafts")` in `backend/capture-jobs.ts` and `screens/capture/capture.tsx` (ENG-434, the seeded capture records), plus `__DEV__ ? require("@/dev/design-fixtures/session")` in `capture/camera-off.tsx` (ENG-432: under a design session the camera reads as allowed unless the fixture seeds `design.camera: "off"`); nothing imports them statically (global-context.tsx has a type-only import, which is erased). A production bundle constant-folds `__DEV__` to false and drops the requires. Each dev module exports a `RENIT_DEV_*_MARKER` string, so a bundle that contained it would show it:
 
 ```bash
 npx expo export --platform ios --no-bytecode --output-dir /tmp/harness-export

@@ -3,9 +3,11 @@ import { byRenit } from "@/lib/delivery";
 import { findMyReport, reportFault } from "@/backend/claims";
 import { ChoiceRow } from "@/components/booking/collect-items";
 import { GetHelp } from "@/components/booking/get-help";
-import { BookingLoadError, BookingLoading, BottomBar, Notice, Panel, Thumb } from "@/components/booking/parts";
+import { BookingLoadError, BookingLoading, Notice, Thumb } from "@/components/booking/parts";
 import { useServerNow } from "@/components/booking/use-server-now";
-import { Button, SubpageHeader, Text, TextField } from "@/components/core";
+import { Button, SectionHeader, SubpageHeader, Text, TextField } from "@/components/core";
+import { BottomBar } from "@/components/core/bottom-bar";
+import { useButtonLabelColor } from "@/components/core/button";
 import { ConfirmSheet } from "@/components/core/confirm-sheet";
 import { NonScrollableContainer } from "@/components/core/non-scrollable-container";
 import { useGuardedTap } from "@/components/handover/parts";
@@ -13,7 +15,7 @@ import { EvidencePhoto, PhotoRow, discardEvidence, uploadPhotos } from "@/compon
 import { apiError } from "@/lib/api-error";
 import { isBasket, lineFaultNotice, liveLines } from "@/lib/booking-lines";
 import { deadlineLabel, faultBlocked, faultErrorText, faultHold, faultNotice, newClaimIds } from "@/lib/claims";
-import { MIN_TOUCH_TARGET, SCREEN_GUTTER, space } from "@/lib/design-tokens";
+import { SCREEN_GUTTER, density } from "@/lib/design-tokens";
 import { useTheme } from "@/lib/theme";
 import { failedPhotosText, forgetAddresses, refusedFiles, urlsOf } from "@/lib/evidence";
 import { toast } from "@/lib/toast";
@@ -25,6 +27,15 @@ import React, { useRef, useState } from "react";
 import { ScrollView, TouchableOpacity, View } from "react-native";
 import { CheckIcon } from "react-native-heroicons/outline";
 import { useQueryClient } from "react-query";
+
+/** Dev only: the state a design fixture starts the form in (plan, Dev seams). */
+interface FaultDesign {
+  statement?: string;
+  photos?: string[];
+  /** Present the confirm sheet once it is measured (34057). */
+  confirm?: true;
+  scrollY?: number;
+}
 
 /** The longest statement sent. Enough for what does not work; the photos carry the rest. */
 const MAX_STATEMENT = 500;
@@ -56,8 +67,15 @@ export default function FaultReportScreen() {
   const now = useServerNow(booking?.server_time, query.dataUpdatedAt);
   const confirm = useRef<BottomSheetModal>(null);
   const { running, run } = useGuardedTap();
-  const [statement, setStatement] = useState("");
-  const [photos, setPhotos] = useState<EvidencePhoto[]>([]);
+  // Dev only: a design fixture's `route.params.design` (07 2089:21997, 33643, 34057 and their crops).
+  const design = __DEV__ ? (params as { design?: FaultDesign }).design : undefined;
+  const scroll = useRef<ScrollView>(null);
+  const seedScroll = design?.scrollY
+    ? () => requestAnimationFrame(() => scroll.current?.scrollTo({ y: design.scrollY, animated: false }))
+    : undefined;
+  const [statement, setStatement] = useState(design?.statement ?? "");
+  // Seeded photos are bundled images with no address yet: never sent, as no fixture lists the report's write.
+  const [photos, setPhotos] = useState<EvidencePhoto[]>(() => (design?.photos ?? []).map((uri) => ({ uri, url: null })));
   const [error, setError] = useState<string | null>(null);
   const { color } = useTheme();
   // A basket's report names its items (cart D45, CT-48a); those ticked Not here at the handover come picked, as missing.
@@ -141,173 +159,195 @@ export default function FaultReportScreen() {
       }
     });
 
+  // A send that failed stays in the bar, over its buttons, where it can't be missed; the hold line and the deadline
+  // are in the body (2089:33572 draws them after Get help).
+  const goBack = () => navigation.goBack();
+  const present = () => confirm.current?.present();
+
   return (
     <NonScrollableContainer>
       <SubpageHeader title={basket ? "Report a problem" : "Report a fault"} />
       <ScrollView
+        ref={scroll}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingHorizontal: SCREEN_GUTTER, paddingVertical: space.md, gap: space.md, paddingBottom: space.md + keyboard }}
+        onContentSizeChange={seedScroll}
+        contentContainerStyle={{ paddingHorizontal: SCREEN_GUTTER, paddingTop: 8, paddingBottom: 32 + keyboard, gap: 16 }}
       >
-        <View style={{ gap: 2 }}>
+        <View style={{ gap: 4 }}>
           <Text role="screenTitle" accessibilityRole="header">
             {basket ? "Which item has a problem?" : "What doesn't work?"}
           </Text>
-          <Text fontSize="text-md" tone="body">
+          <Text fontSize="text-sm" lineHeight={20} tone="dim">
             {[booking.number, booking.product.title, booking.shop.name].join(" · ")}
           </Text>
         </View>
 
         {blocked ? (
-          <Notice tone="warning" icon="info">
-            {blocked}
-          </Notice>
+          <Notice tone="warning">{blocked}</Notice>
         ) : (
           <>
             {basket ? (
-              <Panel>
-                <View>
-                  {liveLines(booking).map((item, index) => {
-                    const selected = picked.includes(item.id);
-                    return (
-                      <TouchableOpacity
-                        key={item.id}
-                        accessibilityRole="checkbox"
-                        accessibilityState={{ checked: selected }}
-                        accessibilityLabel={`${item.product.title}, ${item.ref}${item.claim ? ", already reported" : ""}`}
-                        activeOpacity={0.7}
-                        disabled={sending}
-                        onPress={() =>
-                          setPicked((ids) => (selected ? ids.filter((id) => id !== item.id) : [...ids, item.id]))
-                        }
+              // 33643 "Items (checkboxes)": one bordered card, a row per item with a hairline between.
+              <View style={{ borderWidth: 1, borderColor: color.line, borderRadius: 12, overflow: "hidden" }}>
+                {liveLines(booking).map((item, index) => {
+                  const selected = picked.includes(item.id);
+                  return (
+                    <TouchableOpacity
+                      key={item.id}
+                      accessibilityRole="checkbox"
+                      accessibilityState={{ checked: selected }}
+                      accessibilityLabel={`${item.product.title}, ${item.ref}${item.claim ? ", already reported" : ""}`}
+                      activeOpacity={0.7}
+                      disabled={sending}
+                      onPress={() =>
+                        setPicked((ids) => (selected ? ids.filter((id) => id !== item.id) : [...ids, item.id]))
+                      }
+                      style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        gap: 12,
+                        padding: 16,
+                        borderTopWidth: index === 0 ? 0 : 1,
+                        borderTopColor: color.line,
+                      }}
+                    >
+                      <View
                         style={{
-                          minHeight: MIN_TOUCH_TARGET + 12,
-                          flexDirection: "row",
+                          width: 22,
+                          height: 22,
+                          borderRadius: 6,
+                          borderWidth: selected ? 0 : 2,
+                          borderColor: color.inputLine,
+                          backgroundColor: selected ? color.brand : "transparent",
                           alignItems: "center",
-                          gap: space.md,
-                          padding: space.md,
-                          borderTopWidth: index === 0 ? 0 : 1,
-                          borderTopColor: color.line,
+                          justifyContent: "center",
                         }}
                       >
-                        <View
-                          style={{
-                            width: 22,
-                            height: 22,
-                            borderRadius: 6,
-                            borderWidth: 2,
-                            borderColor: selected ? color.brand : color.inputLine,
-                            backgroundColor: selected ? color.brand : "transparent",
-                            alignItems: "center",
-                            justifyContent: "center",
-                          }}
-                        >
-                          {selected ? <CheckIcon size={14} color={color.onBrand} strokeWidth={3} /> : null}
-                        </View>
-                        <Thumb uri={item.product.cover_image} />
-                        <View style={{ flex: 1, gap: 2 }}>
-                          <Text fontSize="text-md" fontWeight="font-bold">
-                            {item.product.title}
-                          </Text>
-                          <Text fontSize="text-sm" tone="body">
-                            {/* Renit filed it for an item ticked Not here (ENG-337). Picked again, these words join it
-                                while it is open; once it is decided they are a new report. */}
-                            {item.claim ? `${item.ref} · Already reported` : item.ref}
-                          </Text>
-                        </View>
-                      </TouchableOpacity>
-                    );
-                  })}
-                </View>
-              </Panel>
+                        {selected ? <CheckIcon size={14} color={color.onBrand} strokeWidth={3} /> : null}
+                      </View>
+                      <Thumb uri={item.product.cover_image} size={40} />
+                      <View style={{ flex: 1, gap: 2 }}>
+                        <Text fontSize="text-md" lineHeight={24} fontWeight="font-semibold">
+                          {item.product.title}
+                        </Text>
+                        <Text fontSize="text-sm" lineHeight={20} tone="body">
+                          {/* Renit filed it for an item ticked Not here (ENG-337). Picked again, these words join it
+                              while it is open; once it is decided they are a new report. */}
+                          {item.claim ? `${item.ref} · Already reported` : item.ref}
+                        </Text>
+                      </View>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
             ) : null}
             {chosen.length ? (
-              <View accessibilityRole="radiogroup" style={{ gap: space.sm }}>
+              <View accessibilityRole="radiogroup" style={{ gap: 8 }}>
                 <ChoiceRow
                   title={chosen.length > 1 ? "Didn't receive these" : "Didn't receive this"}
                   sub="Not in the bag at the handover."
                   selected={missing}
                   onPress={() => setMissing(true)}
+                  look="thin"
                 />
                 <ChoiceRow
                   title="Not working"
                   sub="Came, but does not work as listed."
                   selected={!missing}
                   onPress={() => setMissing(false)}
+                  look="thin"
                 />
               </View>
             ) : null}
-            <TextField
-              value={statement}
-              onChangeText={setStatement}
-              multiline
-              maxLength={MAX_STATEMENT}
-              editable={!sending}
-              placeholder="Say what is wrong: it will not switch on, a button does nothing."
-              accessibilityLabel="What does not work"
-              style={{ minHeight: 110 }}
-            />
-            <Text role="sectionTitle" accessibilityRole="header">
-              {absent ? "A photo of what you were handed" : "Photos of the problem"}
-            </Text>
-            {absent ? (
-              <Text fontSize="text-sm" tone="body">
-                Lay out everything you were handed and take a photo of it, so Renit can see what is missing.
-              </Text>
-            ) : null}
-            <PhotoRow
-              photos={photos}
-              onChange={setPhotos}
-              addLabel={photos.length > 0 ? "Add another photo" : "Take a photo"}
-              disabled={sending}
-              courier={byRenit(booking)}
-            />
+            {/* The frames' Form: 16 between its parts for one item (33572), 12 on a basket (33643). */}
+            <View style={{ gap: basket ? 12 : 16 }}>
+              {/* The kit box at 110 with 12/16 inside; the form gap under a TextField is not in the frame. */}
+              <View style={{ marginBottom: -density.fieldGap }}>
+                <TextField
+                  value={statement}
+                  onChangeText={setStatement}
+                  multiline
+                  maxLength={MAX_STATEMENT}
+                  editable={!sending}
+                  placeholder="Say what is wrong: it will not switch on, a button does nothing."
+                  accessibilityLabel="What does not work"
+                  style={{ minHeight: 110, paddingTop: 12, paddingBottom: 12, lineHeight: 24 }}
+                />
+              </View>
+              <SectionHeader
+                title={absent ? "A photo of what you were handed" : "Photos of the problem"}
+                gutter={false}
+                flush
+              />
+              {absent ? (
+                <Text fontSize="text-sm" lineHeight={20} tone="body">
+                  Lay out everything you were handed and take a photo of it, so Renit can see what is missing.
+                </Text>
+              ) : null}
+              <PhotoRow
+                photos={photos}
+                onChange={setPhotos}
+                addLabel={photos.length > 0 ? "Add another photo" : "Take a photo"}
+                disabled={sending}
+                courier={byRenit(booking)}
+              />
+            </View>
             {basket ? (
               chosen.length ? (
-                <Notice tone="info" icon="info" title="How Renit decides">
+                <Notice tone="info" title="How Renit decides">
                   {lineFaultNotice(chosen)}
                 </Notice>
               ) : null
             ) : (
-              <Notice tone="warning" icon="info">
-                {faultNotice(booking)}
-              </Notice>
+              <Notice tone="warning">{faultNotice(booking)}</Notice>
             )}
           </>
         )}
         {/* The words above send people to Get help when a fault can't be reported: it is here, not a screen away. */}
-        <Panel>
-          <GetHelp booking={booking} />
-        </Panel>
+        <GetHelp booking={booking} layout="list" />
+        {!blocked && hold ? (
+          <Text fontSize="text-sm" lineHeight={20} tone="body" style={{ textAlign: "center" }}>
+            {hold}
+          </Text>
+        ) : null}
+        {!blocked && until ? (
+          <Text fontSize="text-xs" lineHeight={16} tone="dim" style={{ textAlign: "center" }}>
+            {`You have until ${until}.`}
+          </Text>
+        ) : null}
       </ScrollView>
-      <BottomBar>
-        {blocked ? (
-          <Button variant="outline" onPress={() => navigation.goBack()}>
-            Go back
+      {blocked ? (
+        // 33745: the full-width Secondary (white, tint-strong edge) with the Primary's 16/24 label.
+        <BottomBar>
+          <Button variant="outline" accessibilityLabel="Go back" onPress={goBack}>
+            <OutlineLabel label="Go back" />
           </Button>
-        ) : (
-          <>
-            {error ?? hold ? (
-              <Text fontSize="text-sm" tone={error ? "danger" : "body"} accessibilityRole={error ? "alert" : undefined}>
-                {error ?? hold}
-              </Text>
-            ) : null}
-            <Button loading={sending} disabled={sending || hold !== null} onPress={() => confirm.current?.present()}>
-              Send to Renit
-            </Button>
-            {until ? (
-              <Text fontSize="text-xs" tone="body" style={{ textAlign: "center" }}>
-                {`You have until ${until}.`}
-              </Text>
-            ) : null}
-            <Button variant="outline" disabled={sending} onPress={() => navigation.goBack()}>
+        </BottomBar>
+      ) : error ? (
+        <BottomBar>
+          <Text fontSize="text-sm" lineHeight={20} tone="danger" accessibilityRole="alert">
+            {error}
+          </Text>
+          <View style={{ flexDirection: "row", gap: 12 }}>
+            <Button variant="outline" disabled={sending} onPress={goBack} style={HALF}>
               Go back
             </Button>
-          </>
-        )}
-      </BottomBar>
+            <Button loading={sending} disabled={sending || hold !== null} onPress={present} style={HALF}>
+              Send to Renit
+            </Button>
+          </View>
+        </BottomBar>
+      ) : (
+        <BottomBar
+          layout="secondary-primary"
+          secondary={{ label: "Go back", onPress: goBack, disabled: sending }}
+          primary={{ label: "Send to Renit", onPress: present, loading: sending, disabled: sending || hold !== null }}
+        />
+      )}
       <ConfirmSheet
         ref={confirm}
+        footer="sheet"
         title="Send this report to Renit?"
         body={
           basket
@@ -316,11 +356,28 @@ export default function FaultReportScreen() {
         }
         confirmLabel="Send to Renit"
         loading={sending}
+        onReady={() => {
+          // Dev only: 34057 opens the sheet once its height is measured, so it opens at that height.
+          if (design?.confirm) confirm.current?.present();
+        }}
         onConfirm={() => {
           confirm.current?.dismiss();
           void send();
         }}
       />
     </NonScrollableContainer>
+  );
+}
+
+// The kit's Secondary+Primary halves (core BottomBar's `secondary-primary`), for the bar that also carries an error.
+const HALF = { flexGrow: 1, flexShrink: 1, flexBasis: 0, paddingHorizontal: 0 } as const;
+
+/** 33745: the outlined bar button keeps the Primary's 16/24 SemiBold label, in the button's resolved colour. */
+function OutlineLabel({ label }: { label: string }) {
+  const color = useButtonLabelColor("outline");
+  return (
+    <Text fontSize="text-md" fontWeight="font-semibold" lineHeight={24} style={{ color, textAlign: "center" }}>
+      {label}
+    </Text>
   );
 }

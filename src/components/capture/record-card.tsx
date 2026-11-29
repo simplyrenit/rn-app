@@ -23,12 +23,18 @@ import { useTypedNavigation } from "@/lib/types";
 import React, { useEffect } from "react";
 import { View } from "react-native";
 
-/** The bar under a record that is going up: 6 high, r99, on the `surfaceMuted` track (09 2094:23454). */
-export function UploadBar({ fraction }: { fraction: number }) {
+/**
+ * The bar under a record that is going up: 6 high, r99, on the `surfaceMuted` track, the fill's end square (09
+ * 2094:23454). `height` (ENG-432): the capture screen's Upload bar, 8 high with the fill's end rounded too (07 2089:26215).
+ */
+export function UploadBar({ fraction, height }: { fraction: number; height?: number }) {
   const { color } = useTheme();
+  const h = height ?? 6;
   return (
-    <View style={{ height: 6, borderRadius: radius.full, backgroundColor: color.surfaceMuted, overflow: "hidden" }}>
-      <View style={{ width: `${Math.round(fraction * 100)}%`, height: 6, backgroundColor: color.brand }} />
+    <View style={{ height: h, borderRadius: radius.full, backgroundColor: color.surfaceMuted, overflow: "hidden" }}>
+      <View
+        style={{ width: `${Math.round(fraction * 100)}%`, height: h, borderRadius: height ? h / 2 : 0, backgroundColor: color.brand }}
+      />
     </View>
   );
 }
@@ -153,30 +159,55 @@ export function useRecord({ moment, role, forOther = false, booking, receivedAt,
  * `lift` (ENG-434): a screen that draws the "open" button in its own bottom bar (`liftedAction`) passes it, and the card
  * leaves that button out. A Retry stays in the card. Only a screen's own record lifts; a second card keeps its button.
  */
-export function RecordCardBody({ record, skip = [], lift = false }: { record: RecordHandle; skip?: RecordState[]; lift?: boolean }) {
+export function RecordCardBody({
+  record,
+  skip = [],
+  lift = false,
+  look,
+}: {
+  record: RecordHandle;
+  skip?: RecordState[];
+  lift?: boolean;
+  /**
+   * The customer's return (07): the title SemiBold and its text 2 below, then 12 to the rest. `inset` keeps the card
+   * (2089:31299); `flat` drops its edge and padding and draws the button as the compact tonal one (31511, 2171:31090,
+   * 2171:31194). A warning card keeps its wash either way. Without it, the 09 card (gap 8, Bold) is unchanged.
+   */
+  look?: "inset" | "flat";
+}) {
   const { color } = useTheme();
   const { view } = record;
   if (!view || skip.includes(view.state)) return null;
   const warning = view.tone === "warning";
+  const flat = look === "flat" && !warning;
   const button = view.button && !(lift && view.button.action === "open") ? view.button : null;
-  return (
-    <View
-      accessibilityLiveRegion="polite"
-      style={{
-        gap: space.sm,
-        padding: 16,
-        borderRadius: radius.button,
-        borderWidth: 1,
-        borderColor: warning ? color.warning : color.line,
-        backgroundColor: warning ? color.warningWash : color.surface,
-      }}
-    >
-      <Text fontSize="text-md" fontWeight="font-bold" accessibilityRole="header">
+  const head = (
+    <>
+      <Text fontSize="text-md" fontWeight={look ? "font-semibold" : "font-bold"} accessibilityRole="header">
         {view.title}
       </Text>
       <Text fontSize="text-sm" tone="body">
         {view.text}
       </Text>
+    </>
+  );
+  return (
+    <View
+      accessibilityLiveRegion="polite"
+      style={
+        flat
+          ? { gap: 12 }
+          : {
+              gap: look ? 12 : space.sm,
+              padding: 16,
+              borderRadius: radius.button,
+              borderWidth: 1,
+              borderColor: warning ? color.warning : color.line,
+              backgroundColor: warning ? color.warningWash : color.surface,
+            }
+      }
+    >
+      {look ? <View style={{ gap: 2 }}>{head}</View> : head}
       {view.stake ? (
         <Text fontSize="text-sm" fontWeight="font-semibold">
           {view.stake}
@@ -187,7 +218,12 @@ export function RecordCardBody({ record, skip = [], lift = false }: { record: Re
       ) : null}
       {view.help ? <GetHelp booking={{ number: record.number, can: ["get_help"] }} /> : null}
       {button ? (
-        <Button variant={button.action === "open" ? "primary" : "outline"} onPress={button.action === "open" ? record.open : record.retry}>
+        <Button
+          variant={button.action === "open" && !flat ? "primary" : "outline"}
+          tone={flat ? "tonal" : undefined}
+          size={flat ? "compact" : undefined}
+          onPress={button.action === "open" ? record.open : record.retry}
+        >
           {button.label}
         </Button>
       ) : null}

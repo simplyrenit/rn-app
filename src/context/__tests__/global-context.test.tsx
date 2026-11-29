@@ -35,6 +35,8 @@ jest.mock("@/lib/networkUtils", () => ({
   setSessionExpiredHandler: jest.fn(),
 }));
 jest.mock("@/lib/toast", () => ({ toast: { error: jest.fn() } }));
+let mockScheme: "light" | "dark" | null = null;
+jest.mock("react-native/Libraries/Utilities/useColorScheme", () => ({ __esModule: true, default: () => mockScheme }));
 
 // eslint-disable-next-line import/first
 import { GlobalProvider, useGlobalContext } from "../global-context";
@@ -162,5 +164,19 @@ describe("design session (dev builds)", () => {
     await act(async () => setDesignSession(null));
     expect(authState()).toEqual(before);
     expect(writes()).toEqual(calls);
+  });
+
+  it("draws light for the session whatever the system scheme, and gives the device's back after", async () => {
+    mockScheme = "dark";
+    try {
+      await mount();
+      expect(ctx.theme).toBe("dark");
+      await act(async () => setDesignSession(person("Riya", "riya_sharma") as never));
+      expect(ctx.theme).toBe("light");
+      await act(async () => setDesignSession(null));
+      expect(ctx.theme).toBe("dark");
+    } finally {
+      mockScheme = null;
+    }
   });
 });

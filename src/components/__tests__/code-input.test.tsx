@@ -5,7 +5,7 @@ import { Text as NativeText, TextInput } from "react-native";
 // @ts-ignore
 import TestRenderer, { act } from "react-test-renderer";
 
-jest.mock("@/lib/theme", () => ({ useTheme: () => ({ color: { surface: "#fff", brand: "#635BE8", inputLine: "#ccc", line: "#E6E6E6" } }) }));
+jest.mock("@/lib/theme", () => ({ useTheme: () => ({ color: { surface: "#fff", brand: "#635BE8", inputLine: "#ccc", line: "#E6E6E6", dangerStrong: "#D92D20" } }) }));
 jest.mock("@/components/core", () => {
   const { Text } = require("react-native");
   return { Text: ({ children }: any) => <Text>{children}</Text> };
@@ -141,5 +141,15 @@ describe("ENG-434: the boxes' size and the dev seed", () => {
     expect(shown(renderer)).toEqual(["4", "8", "2", "9", "1", "3"]);
     act(() => renderer.update(<CodeInput onChange={() => undefined} round={1} initialValue="482913" />));
     expect(shown(renderer)).toEqual(["", "", "", "", "", ""]);
+  });
+
+  it("edges every box in dangerStrong after a refused try (07 2089:31397), and in the line colour otherwise", () => {
+    let renderer: any;
+    act(() => {
+      renderer = TestRenderer.create(<CodeInput onChange={() => undefined} error />);
+    });
+    expect(boxes(renderer).map((b: any) => b.props.style.borderColor)).toEqual(Array(CODE_LENGTH).fill("#D92D20"));
+    act(() => renderer.update(<CodeInput onChange={() => undefined} />));
+    expect(boxes(renderer)[1].props.style.borderColor).toBe("#E6E6E6");
   });
 });

@@ -486,14 +486,14 @@
 2089:32561	android	pass	Hand split as iOS: 1.25%.
 2089:32636	android	pass	Hand split as iOS: 0.62%.
 2089:30955	android	pass	Hand split as iOS: 1.20%.
-2095:23972	ios	fail-heatmap	4.33%: the simulator has the camera denied for com.renit.app, so CameraOffNotice (behaviour) draws 140pt above the lead notice; below it 0.41% clean (diffs/ios/2095-23972.below-camera-notice), crops .s360 0.52% and .s500 (the notice's offset) 0.34% clean. The PNG draws the shot-list dividers to x 331 although its JSON rows are 342 wide; the code draws 342. Android, camera not denied: 2.08%.
-2095:23972	android	text-width	2.08%: only Android's 14/20 multi-line text sits about 1pt tighter per line, so the rows below drift up to 3pt; layout, sizes and colours match. Crop .s360 (clamped at 295, the emulator's taller viewport) 0.45% clean.
-2168:30679	ios	fail-heatmap	Same as 2095:23972: the simulator's denied camera draws CameraOffNotice 120pt above the lead notice; below it 0.40% clean, crops .s291 0.54% and .s411 0.33% clean. No-video (ENG-453): the code already drops the video row and says "Six photos of the item", as the frame does. Android 1.67%.
-2168:30679	android	pass	1.67% first screen; crop .s291 (clamped at 226) 0.50% clean.
+2095:23972	ios	pass	0.48% + crop .s360 0.34% now that a design session reads the camera as allowed, clean. The PNG draws the shot-list dividers to x 331 although its JSON rows are 342 wide; the code draws 342.
+2095:23972	android	text-width	2.08% + crop .s360 1.99% on the OnePlus: Android's 14/20 multi-line text sits about 1pt tighter per line, so the rows below drift up to 3pt; layout clean.
+2168:30679	ios	pass	0.47% + crop .s291 0.33% now that a design session reads the camera as allowed, clean.
+2168:30679	android	pass	1.68% + crop .s291 1.87% on the OnePlus: only Android text rendering differs.
 2095:24071	ios	pass	0.39% clean. Body 628–713 sits under the frame's bar paint: "Record the video again" and "Tick the ID check to finish." are checked by the 2168:30910.s256 crop (0.24%).
-2095:24071	android	pass	1.34%, only Android's 14/20 line spacing on the ID sub; the body's end is checked by the 2168:30910.s256 crop (0.50%).
+2095:24071	android	pass	1.30% on the OnePlus (Android's 14/20 line spacing on the ID sub only).
 2168:30910	ios	pass	0.41%, crop .s256 0.24% clean. basket-record.tsx: no frame, restyled from the 09 rows (the shop's tick rows, the used-up group header), not diffed.
-2168:30910	android	pass	1.17% (Android's 14/20 line spacing on the ID sub only), crop .s256 (clamped at 191) 0.50% clean. basket-record.tsx: no frame, restyled from the 09 rows, not diffed.
+2168:30910	android	pass	1.17% on the OnePlus (Android's line spacing on the ID sub only); crop .s256 not re-run.
 2089:30076	ios	fail-heatmap	3.90%: the frame's Segments are 46 (Figma counts the chosen tab's stroke in layout; 30215 draws 44, as Segments and 08 2091:20977 do), so everything under them sits 2pt higher; aligned past it the cards are 0.64% clean (diffs/ios/2089-30076.cards).
 2089:30076	android	text-width	4.58%: the 2pt Segments shift as iOS; aligned, the cards are 3.91% (diffs/android/2089-30076.cards), only Android text rasterising and multi-line runs about 1pt shorter.
 2089:30215	ios	pass	0.61%, clean.
@@ -519,13 +519,13 @@
 2089:33282	ios	fail-heatmap	0.50% + crop .s440 0.51%: dates line reads 'Sat 24 – Mon 26 Oct 2026 · 3 days' and Collect it 'Sat 24 Oct' without the window (computed copy).
 2089:33282	android	fail-heatmap	0.62% + crop .s440 0.67%: copy as iOS.
 2089:35767	ios	fail-heatmap	0.41% first screen; crop .s561 12.33% because CodeBoxes draw 64 high where the frame has 56 (capture/code.tsx, ENG-432); aligned 8pt past them the rest is 0.48% (diffs/ios/2089-35767.s561.shift8).
-2089:35767	android	fail-heatmap	2.02% first screen (Android text); crop .s561 aligned past the CodeBoxes (ENG-432) 1.15%.
+2089:35767	android	fail-heatmap	2.03% first screen on the OnePlus (Android text); crop .s561 aligned past the CodeBoxes 1.15% (emulator, not re-run).
 2089:35891	ios	pass	0.41%, clean.
 2089:35891	android	text-width	2.02%: Android text rasterising and multi-line drift only.
 2089:35964	ios	pass	0.54%; crops .s628 0.90%, .s817 0.83%, clean.
 2089:35964	android	text-width	0.91%; crops .s628 2.15% (Android multi-line drift), .s817 1.48% (.s817 stops at the emulator's 766 max scroll).
-2089:36101	ios	fail-heatmap	1.71%: CodeBoxes 64 high on surfaceRaised where the frame draws 44x56 #F2F2F2 boxes (capture/code.tsx, ENG-432); rest clean.
-2089:36101	android	fail-heatmap	3.08%: CodeBoxes (ENG-432) plus Android text drift.
+2089:36101	ios	pass	0.51%, clean (CodeBoxes now match).
+2089:36101	android	text-width	2.66% on the OnePlus: only Android text rendering (line wraps) differs.
 2089:36633	ios	fail-heatmap	Hand split 8.96% counts the 7pt status-bar crop above a sheet that sits at y169 as drawn; sheet box at the sheet top 0.65% (diffs/ios/2089-36633.sheet). Send request is disabled until a note is typed (noteHold, behaviour) where the frame draws it live; the iOS placeholder sits 1.3pt lower (UITextView lineHeight, measured).
 2089:36633	android	fail-heatmap	Hand split 12.19% counts the 30pt status-bar crop difference (sheet at y169 as drawn); sheet box 1.39%: Send request disabled as iOS, and Android's multiline placeholder ignores lineHeight 24 (lines 20pt apart).
 2089:36742	ios	fail-heatmap	Hand split 2.64% is only the 7pt status-bar crop above a sheet at y169 as drawn; sheet box at the sheet top 0.28% (diffs/ios/2089-36742.sheet) and the footer are clean.
@@ -538,45 +538,137 @@
 2089:37117	android	fail-heatmap	Hand split 2.02%: Decision 2 as iOS.
 2089:37174	ios	pass	Hand split (--split-bottom 113 --ref-bottom 21) 0.44%, clean.
 2089:37174	android	pass	Hand split 0.95%, clean.
-2090:20802	ios	fail-heatmap	Hand split 149: title, small print and bar clean; the sets grid and What's included are MomentSets (capture/*, ENG-432). No-video listings drop the Video tile and the words 'and video' (ENG-453); no frame.
-2090:20802	android	fail-heatmap	As iOS (MomentSets, ENG-432).
-2090:20980	ios	fail-heatmap	Title, Hide my code bar and code title clean; MomentSets, the included list and CodeBoxes are capture/* (ENG-432), which also makes the .s200 crop land elsewhere.
-2090:20980	android	fail-heatmap	As iOS (capture/*, ENG-432).
-2090:21117	ios	fail-heatmap	21.67%: the simulator has the camera denied for com.renit.app, so CameraOffNotice (behaviour) draws above the photos; above it 2.45%: frame draws a 1pt brand edge, kit draws resting line / focused 1.5, and iOS lays the typed 16/24 lines 22pt apart (measured). Android, camera not denied: 1.47%.
-2090:21117	android	pass	1.47%, clean (no camera notice on the emulator).
-2090:21182	ios	fail-heatmap	8.34%: the simulator's denied camera draws CameraOffNotice (behaviour) over the photos; above it 1.34% clean (diffs/ios/2090-21182.above-photos). Android 0.89%.
-2090:21182	android	pass	0.89%, clean.
+2090:20802	ios	fail-heatmap	8.03%: the sets grid lines up; the tiles crop the bundled photo differently from the frame, and What's included is MomentSets' bordered list with ticks where 06 draws square brand checkboxes (capture/moment-sets.tsx IncludedList, not restyled).
+2090:20802	android	fail-heatmap	8.23% on the OnePlus: as iOS.
+2090:20980	ios	fail-heatmap	8.04%: as 2090:20802 (tile photos, IncludedList look) around clean title, code title and bar.
+2090:20980	android	fail-heatmap	8.26% on the OnePlus: as iOS.
+2090:21117	ios	fail-heatmap	0.96% now that a design session reads the camera as allowed: the frame draws a 1pt brand edge on the field where the kit draws its resting line, and iOS lays the typed 16/24 lines 22pt apart (measured).
+2090:21117	android	pass	1.47% on the OnePlus: only Android text rendering differs.
+2090:21182	ios	pass	0.92% now that a design session reads the camera as allowed, clean.
+2090:21182	android	pass	0.90% on the OnePlus, clean.
+2089:22208	ios	pass	0.39%, clean.
+2089:22208	android	pass	1.77% on the OnePlus (390dp override): only Android text rendering differs.
+2089:31804	ios	pass	0.40%, clean.
+2089:31804	android	text-width	2.45% on the OnePlus: only Android text rendering differs (the warning wraps one word earlier); layout clean.
+2089:31867	ios	pass	0.25%, clean.
+2089:31867	android	pass	1.38% on the OnePlus (390dp override): only Android text rendering differs.
+2171:30925	ios	pass	0.65%: the bar label keeps one line (bar primaries have no side padding); iOS draws "Sun 8 Nov" SemiBold 1.5pt narrower than Figma's 67, so the last chip sits 1.5pt left (text width).
+2171:30925	android	fail	2.84% on the OnePlus: the label stays on one line; Android text rendering moves the chip and bar labels a point or two (text width); layout clean.
+2171:31003	ios	fail-heatmap	6.22%: only the disabled bar: the frame draws #E6E6E6 with a 50% label, the kit #CAC8F7 (SPEC, 07 31397, 05 and 10 frames agree; REVIEW leaves the disabled look to the user); above the bar 0.50% clean (diffs/ios/2171-31003.above-bar).
+2171:31003	android	fail-heatmap	8.49% on the OnePlus: the disabled bar as iOS; above the bar 3.09%: the waiting notice wraps differently (Android text) (diffs/android/2171-31003.above-bar).
+2089:31299	ios	fail	7.83%: "Finish the return" stays in the body (it is live before recording once the code is whole, so hiding it would change behaviour) and pushes the card 68pt down; card and notice below it 0.52% clean (diffs/ios/2089-31299.below-finish); crop .s152 not run (content 68pt longer).
+2089:31299	android	fail	8.11% on the OnePlus: Finish in the body as iOS; card and notice below it 1.69% (diffs/android/2089-31299.below-finish), Android text only.
+2089:31397	ios	fail	17.77%: the frame draws handover-vs-now sets under a Your/shop's switch, but the customer return has shown MomentSets (Yours / The shop's) since ENG-222, and ReturnSets would change what it shows (product call); above the sets 0.45% clean incl. the danger code edge (diffs/ios/2089-31397.above-sets); crop .s156 not run.
+2089:31397	android	fail	18.35% on the OnePlus: the sets block as iOS; above it 0.97% (diffs/android/2089-31397.above-sets).
+2089:31511	ios	pass	0.39%: the flat record card with the 44 tonal button (RecordCardBody look="flat"), clean; PNG 844, no crop.
+2089:31511	android	pass	1.51% on the OnePlus (390dp override): only Android text rendering differs.
+2171:31090	ios	pass	0.38%: the flat record card, clean.
+2171:31090	android	pass	1.79% on the OnePlus (390dp override): only Android text rendering differs.
+2171:31194	ios	pass	0.39%: the flat record card, clean.
+2171:31194	android	pass	1.86% on the OnePlus (390dp override): only Android text rendering differs.
+2089:31607	ios	fail	12.82%: the sets block as 2089:31397, plus the rider row's caption (the rider's own phone note, kept); above the caption 0.41% clean (diffs/ios/2089-31607.above-caption); crop .s158 not run.
+2089:31607	android	fail	13.13% on the OnePlus: as iOS; above the caption 0.87% (diffs/android/2089-31607.above-caption).
+2089:31702	ios	fail	15.07%: the sets block as 2089:31397; above it 0.62% clean (diffs/ios/2089-31702.above-sets).
+2089:31702	android	fail	15.76% on the OnePlus: as iOS; above the sets 1.45% (diffs/android/2089-31702.above-sets).
+2089:33572	ios	pass	0.71%, clean (no camera notice in a design session).
+2089:33572	android	text-width	2.08% on the OnePlus: Android's multiline placeholder ignores lineHeight 24 (lines 20pt apart, as 2089:36633) plus Android text metrics; layout clean.
+2089:21997	ios	fail-heatmap	0.92% now that a design session reads the camera as allowed: clean except iOS lays the typed 16/24 lines 22pt apart (measured) and the thumbnails crop the bundled photo differently; .s70 not diffable (the PNG ends at 844).
+2089:21997	android	fail-heatmap	1.97% on the OnePlus: the thumbnails crop the bundled speaker photo differently from the frame's fill, plus Android text metrics; layout clean.
+2089:33643	ios	fail-heatmap	0.53% + crop .s556 0.67%: the footnote reads "until 10:42 am today" where the frame dates it (the code's copy at the fixture clock), and iOS lays the typed 16/24 lines 22pt apart (measured).
+2089:33643	android	fail-heatmap	0.78% + crop .s556 3.04% on the OnePlus: Android lines drift about 1pt down the strip, and the footnote copy as iOS.
+2089:33745	ios	pass	0.18%, clean (Go back is the outline button the frame draws).
+2089:33745	android	pass	0.47% on the OnePlus (390dp override): only Android text rendering differs.
+2089:34057	ios	fail-heatmap	Hand split 2.65% counts the backdrop and the 13pt inset; sheet box 0.44%, clean (diffs/ios/2089-34057.sheet).
+2089:34057	android	fail-heatmap	Hand split 2.19% on the OnePlus; sheet box 1.55%, clean apart from Android text (diffs/android/2089-34057.sheet).
+2089:34230	ios	fail-heatmap	Re-ran 12-b 2097:29629 by hand: sheet box 0.29%, clean (diffs/ios/2089-34230.sheet); hand split 1.42% counts the delivery screen behind the scrim where the frame draws a neutral backdrop (not an app state).
+2089:34230	android	fail-heatmap	12-b 2097:29629 on the OnePlus: sheet box 0.46%, clean (diffs/android/2089-34230.sheet, sheet 23pt higher above the navigation bar); hand split 1.19% counts the delivery screen behind the scrim (the frame's neutral backdrop is not an app state).
+2089:22073	ios	fail-heatmap	Hand split 5.06% counts the backdrop (rental-active, ENG-431) and the 13pt inset offset; sheet box 0.49%, clean (diffs/ios/2089-22073.sheet).
+2089:22073	android	fail-heatmap	Hand split 3.45% counts the backdrop and the sheet 22pt higher (it ends above the 44pt navigation bar); sheet box 2.64%: Android's line pitch drifts the rows about 2pt by the sheet's foot, layout clean (diffs/android/2089-22073.sheet).
+2089:29135	ios	fail-heatmap	Hand split 4.50% counts the backdrop and the 13pt inset offset; sheet box 0.43%, clean (diffs/ios/2089-29135.sheet).
+2089:29135	android	fail-heatmap	Hand split 3.13% as 22073; sheet box 2.07%: Android line pitch only, layout clean (diffs/android/2089-29135.sheet).
+2089:29262	ios	fail	Sheet box 17.65%: Try again is the kit Secondary (outline) in the frame, but SheetFooter has no outline primary (core/sheet-footer.tsx, ENG-433, still in progress); the rest of the sheet is clean.
+2089:29262	android	fail	Sheet box 18.98%: as iOS (SheetFooter outline primary, ENG-433).
+2089:29085	ios	pass	0.23%, clean.
+2089:29085	android	pass	1.29% on the OnePlus (390dp override): only Android text rendering differs.
+2089:29373	ios	fail-heatmap	0.69%: the warning reads "ends on Tue 24 Nov" where the frame says "Sun 29 Nov" (the code's endsOn kept); rest clean.
+2089:29373	android	fail	2.39% on the OnePlus: the copy as iOS, and Android fits "starts." on the info line's second line, one line shorter (text width).
+2089:29436	ios	fail-heatmap	0.76%: the warning's end date as 29373 (code's copy kept); rest clean.
+2089:29436	android	fail-heatmap	1.91% on the OnePlus: the warning's end date as iOS (code's copy) plus Android text rendering.
+2089:29499	ios	pass	0.45%, clean.
+2089:29499	android	pass	0.92% on the OnePlus (390dp override): only Android text rendering differs.
+2089:29562	ios	pass	0.11%, clean.
+2089:29562	android	pass	0.12% on the OnePlus (390dp override): only Android text rendering differs.
+2089:25685	ios	pass	0.38%, clean.
+2089:25685	android	pass	1.12% on the OnePlus (390dp override): only Android text rendering differs.
+2089:25743	ios	pass	0.42%, clean; the frame clips the top of the remove badge (a Figma clip), the app draws it whole.
+2089:25743	android	pass	1.13% on the OnePlus (390dp override): only Android text rendering differs.
+2089:25800	ios	pass	0.45% with the hand split 117 (the refusal line sits 12 above the bar), clean.
+2089:25800	android	pass	1.29% with the hand split 117 on the OnePlus: only Android text rendering differs.
+2089:25858	ios	pass	0.44% (seed design.camera off), clean after the notice adds 4 above the add row.
+2089:25858	android	pass	1.70% on the OnePlus (390dp override): only Android text rendering differs.
+2089:25925	ios	pass	0.40% + crop .s222 0.44%, clean.
+2089:25925	android	fail-heatmap	1.24% + crop .s222 2.05% on the OnePlus: only Android text rendering differs (lines drift about 1pt down the strip); layout clean.
+2089:26022	ios	pass	0.44% (the walk at photo 5 from a seeded record; no camera opens), clean.
+2089:26022	android	pass	1.09% on the OnePlus (390dp override): only Android text rendering differs.
+2089:26079	ios	pass	0.39% (the walk at the video, seeded), clean.
+2089:26079	android	pass	0.48% on the OnePlus (390dp override): only Android text rendering differs.
+2089:26132	ios	pass	0.38% after TickRow took the 07 look; .s46 not diffable (the PNG ends at 844).
+2089:26132	android	pass	1.26% on the OnePlus (390dp override): only Android text rendering differs.
+2089:26215	ios	pass	0.23%, clean.
+2089:26215	android	pass	0.98% on the OnePlus (390dp override): only Android text rendering differs.
+2089:26263	ios	fail-heatmap	0.36%, but the code prints "All uploaded" where the frame says "7 of 7 uploaded" (the code's copy wins; 2168:30795 agrees with the code).
+2089:26263	android	fail-heatmap	0.73% on the OnePlus, but the code prints "All uploaded" where the frame says "7 of 7 uploaded" (code's copy, as iOS).
+2168:30597	ios	pass	0.38% + crop .s153 0.00%, clean.
+2168:30597	android	pass	0.67% on the OnePlus (390dp override): only Android text rendering differs.
+2168:30764	ios	pass	0.20%, clean.
+2168:30764	android	pass	0.84% on the OnePlus (390dp override): only Android text rendering differs.
+2168:30795	ios	pass	0.26%, clean.
+2168:30795	android	pass	0.63% on the OnePlus: only Android text rendering differs.
+2168:30842	ios	pass	0.36% after TickRow took the 07 look, clean.
+2168:30842	android	pass	1.11% on the OnePlus (390dp override): only Android text rendering differs.
+2089:33797	ios	pass	0.45%, clean.
+2089:33797	android	pass	1.24% on the OnePlus (390dp override): only Android text rendering differs.
+2089:33857	ios	fail-heatmap	0.93% + crop .s324 0.39%: the typed reply runs at iOS multiline TextInput's 22pt pitch (measured, as 2089:25181); the rest is clean.
+2089:33857	android	fail	7.74% on the OnePlus: Android sets "₹1,200 asked for, of the ₹3,000 deposit" (SemiBold 16) in 305pt of its 308 box where Figma and iOS wrap "deposit" (measured), so all below sits 24pt higher; crop .s324 3.58% for the same reason. Layout clean.
+2089:33929	ios	pass	0.51% + crop .s160 0.24%, clean.
+2089:33929	android	fail	8.45% on the OnePlus: Android sets "₹1,200 asked for, of the ₹3,000 deposit" (SemiBold 16) in 305pt of its 308 box where Figma and iOS wrap "deposit" (measured), so all below sits 24pt higher; crop .s160 3.82% for the same reason. Layout clean.
+2089:33989	ios	pass	0.62% + crop .s400 0.40%, clean after the effect rows went 8 apart; the fixture leaves the booking read unserved, so the PaymentsList a refunded customer claim also shows is not drawn (not a pass of that part).
+2089:33989	android	fail-heatmap	1.16% + crop .s400 2.22% on the OnePlus: only Android text rendering differs (lines drift about 1pt down the strip); layout clean. PaymentsList not drawn (booking read unserved), as iOS.
+2089:34117	ios	fail-heatmap	Hand split 2.02% counts the claim behind the scrim and the 13pt inset; sheet box 0.34%, clean (diffs/ios/2089-34117.sheet).
+2089:34117	android	fail-heatmap	Hand split 6.17% counts the claim behind the scrim (its wrap as 33857) and the 23pt offset; sheet box 1.28%, clean (diffs/android/2089-34117.sheet).
+2089:34192	ios	fail-heatmap	Hand split 5.28% counts the shop screen behind the scrim (the frame draws a neutral backdrop, not an app state); sheet box 0.42%, clean (diffs/ios/2089-34192.sheet).
+2089:34192	android	fail-heatmap	Hand split 4.64% counts the backdrop; sheet box 1.52%, clean apart from Android text (diffs/android/2089-34192.sheet).
 2094:23133	ios	fail-heatmap	2.84%: only R4 (CallButton noteGap 12, ENG-431 handover/parts.tsx, not landed) puts everything under the call note 8pt high; above the note 0.72% (diffs/ios/2094-23133.above-call-note), below it with the 8pt shift 1.16% (.below-call-note-r4) and crop .s734 shifted 0.4% (.s734-r4); crop .s1107 (review fix 2026-11-29): the closed no-show row is now disabled (70% label, no chevron) and wraps its sub, row box vs 2094:23133 y1523 h110 2.31%; the rest is the frame's chevron, 306-wide 3-line sub and 60% dim, waiting on ListRow R2/R3 (ENG-431).
 2094:23337	ios	fail-heatmap	2.24%: waits on R1-R4 (ENG-431, not landed): the call note sits 8pt high (R4 noteGap 12), the faded Call button keeps its brand outline where the frame draws a grey line, and crop .s622 4.35% shows the no-show row (R1-R3 3-line dim padded ListRow).
 2094:23454	ios	pass	0.47%; crops .s700 0.73% (after the success head draws the outline check-circle 24 (the layer is named "check", its vector is the 18x18 circle)) and .s946 1.22% (only the kit two-line ListRow's 72 vs the frame's 70 under Get help). The fixture's booking asks no ID match, because the frame draws no ID line under "Record its condition" and the code prints one whenever the booking asks.
 2095:23664	ios	pass	0.37% after the seal field's form gap was cancelled (the frame's field ends at its helper); crop .s616 0.69%.
-2095:23805	ios	fail-heatmap	2.11%: the rig simulator has the camera denied for the app, so CameraOffNotice (behaviour) draws above the photo row; and the photo row waits on R5 (PhotoRow thumb 72 + outline add button, ENG-431 photo-row.tsx, not landed; the JSON's button is dashed 6/4); crop .s522 5.01% for both reasons.
-2095:23918	ios	fail-heatmap	1.59%, but the camera-denied notice (simulator) sits above the photos and the photo row waits on R5 (PhotoRow thumb 72 and add button, ENG-431, not landed).
+2095:23805	ios	fail-heatmap	2.02%: the photo row waits on R5 (PhotoRow thumb 72 + outline add button, ENG-431 photo-row.tsx); no camera notice in a design session any more.
+2095:23918	ios	fail-heatmap	1.20%: the photo row waits on R5 (PhotoRow thumb 72 and add button, ENG-431); no camera notice any more.
 2096:26964	ios	pass	0.41% after each bundled tile got its own image cache key (the tiles cache by URL before the query, and Metro's dev asset URLs differ only in the query); crop .s445 0.96%.
 2096:27115	ios	pass	0.40%; crop .s556 1.09% (code boxes, Get help rows: the kit two-line ListRow is 72 where the frame hugs 70).
 2096:27261	ios	fail-heatmap	0.47% after the success head draws the outline check-circle 24 (the layer is named "check", its vector is the 18x18 circle); crop .s358 1.73%: the Report a problem sub reads "until 7:42 pm tomorrow" (code's copy; the frame's "on Mon 23 Nov" can't print with "Returned · 7:42 pm" as today) and the kit two-line ListRow is 72 where the frame hugs 70 (2pt per row).
 2096:27377	ios	pass	0.39%; crops .s734 0.32% and .s892 1.58% after the VR listing's fixture dropped its included items (no VR frame draws a What's included list); not-taken tiles dashed as the JSON's [4, 3].
 2096:27556	ios	fail-heatmap	0.75% after the success head draws the outline check-circle 24 (the layer is named "check", its vector is the 18x18 circle); crop .s554 0.77% with the not-taken "Now" tiles dashed (JSON dashPattern [4, 3]): the returned card's body is the code's courier copy ("The deposit goes back to Meera by itself."), which can't print the frame's "settled … once both return records are in".
-2097:28524	ios	fail-heatmap	7.44%: the simulator's denied camera draws CameraOffNotice above the photos, the photo row waits on R5 (thumb 72, add button; ENG-431, not landed), and iOS multiline TextInput lays 16/24 at a 22pt pitch (measured, as 2089:25181). Crop .s146 is void: the frame PNG stops at 844 (rows 844-878 are transparent), so it never draws the "You have until" line; that string is checked by jest eng434-report-claim-seed.
+2097:28524	ios	fail-heatmap	4.91%: the photo row waits on R5 (thumb 72, add button; ENG-431) and iOS multiline TextInput lays 16/24 at a 22pt pitch (measured); no camera notice any more. Crop .s146 void (the PNG stops at 844).
 2097:28598	ios	fail-heatmap	0.34%; Get help is the kit two-line ListRow at 72 where the frame hugs 70, so the row's text sits 1pt low.
 2097:28652	ios	fail-heatmap	1.01%; only Get help (kit two-line ListRow 72 vs the frame's 70) and the Open the booking button 2pt under it.
-2097:28706	ios	fail-heatmap	1.07%; the reply box's 16/24 text runs at iOS multiline TextInput's 22pt pitch (measured, as 2089:25181); crop .s320 4.54%: the camera-denied notice (simulator) and the photo row waiting on R5 (ENG-431, not landed).
+2097:28706	ios	fail-heatmap	1.16%; the reply box's 16/24 text runs at iOS multiline TextInput's 22pt pitch (measured, as 2089:25181); crop .s320 waits on R5 (ENG-431); no camera notice any more.
 2097:28775	ios	fail-heatmap	0.55% after the success head draws the outline check-circle 24 (the layer is named "check", its vector is the 18x18 circle) (07 2089:33989 draws the same); crop .s379 1.95%: only Get help (kit two-line ListRow 72 vs the frame's 70) and the button 2pt under it.
 2171:31305	ios	pass	0.36%; crops .s734 0.32% and .s938 1.27% (the receipt Notice needs courier.return.state rider_assigned in the fixture; the timeline keeps the window pick as current, as the code does).
-2094:23133	android	fail-heatmap	3.04%: as iOS, R4 (CallButton noteGap 12, ENG-431, not landed) puts everything under the call note 8pt high; crop .s734 2.94% (the same shift), crop .s1107 7.61%: the no-show row waits on R1-R3 (3-line dim padded ListRow, ENG-431). Android re-diff pending (moved to the OnePlus rig) after the review fix to the no-show row.
-2094:23337	android	fail-heatmap	3.26%: waits on R1-R4 (ENG-431, not landed), as iOS; crop .s622 4.21%, the no-show row (R1-R3).
+2094:23133	android	fail-heatmap	3.02% on the OnePlus: as iOS, R4 (CallButton noteGap 12, ENG-431) puts everything under the call note 8pt high, plus Android text; crops not re-run on the phone.
+2094:23337	android	fail-heatmap	3.23% on the OnePlus: waits on R1-R4 (ENG-431), as iOS; crop not re-run on the phone.
 2094:23454	android	text-width	2.36%: Android multi-line text runs about 1/3 to 2/3pt shorter per paragraph (Android text metrics), so rows under the 2-line step and the record card sit 1.33pt high; with that shift the body below the steps is 1.84% (diffs/android/2094-23454.below-steps), only text lines. Crops .s700 0.87% and .s946 0.99%.
-2095:23664	android	pass	1.62%; crop .s616 0.77% (the emulator's taller view clamps the seed at 560.67; offsets measured by row match).
-2095:23805	android	fail-heatmap	2.23%: the photo row waits on R5 (PhotoRow thumb 72 + dashed add button, ENG-431, not landed) and max={1} prints "That is the most: 1 photo." where the frame draws "Take it again" (plan §6, code wins); no camera notice on the emulator. Crop .s522 0.83%.
-2095:23918	android	fail-heatmap	1.62%, but the photo row waits on R5 (PhotoRow thumb 72 and dashed add button, ENG-431, not landed).
+2095:23664	android	pass	1.62% on the OnePlus: only Android text rendering differs; crop .s616 not re-run.
+2095:23805	android	fail-heatmap	2.20% on the OnePlus: the photo row waits on R5, and max={1} prints "That is the most: 1 photo." where the frame draws "Take it again" (code wins).
+2095:23918	android	fail-heatmap	1.57% on the OnePlus: the photo row waits on R5 (ENG-431).
 2096:26964	android	text-width	3.34%: the 2-line Bold title runs 1.33pt shorter on Android, so the radio tiles below sit 1.33pt high and their photo edges light up; with that shift the body below the title is 0.59% (diffs/android/2096-26964.below-title). Crop .s445 0.70%.
 2096:27115	android	text-width	3.76%: as 26964, the 2-line title runs 1.33pt shorter; body below it with that shift 0.60% (diffs/android/2096-27115.below-title). Crop .s556 1.29%.
 2096:27261	android	text-width	2.37% after the success head draws the outline check-circle 24 (the layer is named "check", its vector is the 18x18 circle): the card body wraps "Mon" onto line 2 (Android text width) and the tiles below drift 1pt; below the card with that shift 0.41% (diffs/android/2096-27261.below-card). Crop .s358 1.54%. Copy as iOS ("until 7:42 pm tomorrow").
-2096:27377	android	pass	1.73%; crops .s734 0.44% and .s892 0.88% (not-taken tiles dashed).
+2096:27377	android	pass	1.73% on the OnePlus; crops not re-run.
 2096:27556	android	text-width	2.99% after the success head draws the outline check-circle 24 (the layer is named "check", its vector is the 18x18 circle): the card body is the code's courier copy (as iOS) and Android multi-line text runs about 1/3 to 2/3pt shorter per paragraph (Android text metrics); below the card with a 1.67pt shift 1.53% (diffs/android/2096-27556.below-card), text lines only. Crop .s554 0.65% with the "Now" tiles dashed.
-2097:28524	android	fail-heatmap	5.15%: the photo row waits on R5 (ENG-431, not landed) and "What happened" wraps "remote" onto line 2 (Android text width). Crop .s146 void, as iOS (the PNG stops at 844).
+2097:28524	android	fail-heatmap	5.06% on the OnePlus: the photo row waits on R5 (ENG-431) and "What happened" wraps differently (Android text width). Crop .s146 void.
 2097:28598	android	fail-heatmap	0.65%; as iOS, Get help is the kit two-line ListRow at 72 where the frame hugs 70.
 2097:28652	android	fail-heatmap	1.98%; Get help kit ListRow 72 vs 70 (as iOS) and Android multi-line text runs about 1/3 to 2/3pt shorter per paragraph (Android text metrics).
-2097:28706	android	fail-heatmap	1.69%; the photo row waits on R5 (ENG-431, not landed); crop .s320 1.09%.
-2097:28775	android	fail-heatmap	1.90% after the success head draws the outline check-circle 24 (the layer is named "check", its vector is the 18x18 circle); crop .s379 2.80%: Get help (kit ListRow 72 vs 70) and the button 2pt under it, as iOS, plus Android text metrics.
-2171:31305	android	pass	1.85%; crops .s734 0.50% and .s938 0.70%.
+2097:28706	android	fail-heatmap	1.69% on the OnePlus; the photo row waits on R5 (ENG-431).
+2097:28775	android	fail-heatmap	1.90% on the OnePlus after the success head draws the outline check-circle 24; crop .s379 (not re-run) Get help 72 vs 70.
+2171:31305	android	pass	1.78% on the OnePlus; crops not re-run.

@@ -116,3 +116,49 @@ describe("ConfirmSheet blocked (kit change, 2094:23925)", () => {
     expect(confirm.props.disabled).toBe(false);
   });
 });
+
+describe('ConfirmSheet footer="sheet" (07 2089:34057, the report-confirm sheets)', () => {
+  const REPORT = "Renit gets your words and photos now. A report can't be taken back, and the item has to go back before any refund.";
+
+  it("sizes 34057 at 278 (the frame's 299 less the 21 home strip); the other looks are unchanged", () => {
+    expect(confirmSheetHeight(1, 3, 0, "sheet")).toBe(278);
+    expect(confirmSheetHeight(1, 3)).toBe(265);
+    expect(confirmSheetHeight(1, 3, 0)).toBe(265);
+  });
+
+  it("draws the kit Sheet footer: the Primary confirm and a Cancel link, no ghost Cancel button", () => {
+    const ref = React.createRef<BottomSheetModal>();
+    const onConfirm = jest.fn();
+    let renderer: any;
+    act(() => {
+      renderer = TestRenderer.create(
+        <ConfirmSheet
+          ref={ref}
+          title="Send this report to Renit?"
+          body={REPORT}
+          confirmLabel="Send to Renit"
+          footer="sheet"
+          onConfirm={onConfirm}
+        />
+      );
+    });
+    const root = renderer.root;
+    const measuring = root.findAllByType(RNText).filter((node: any) => node.props.onTextLayout);
+    act(() => {
+      measuring[0].props.onTextLayout(layout(1));
+      measuring[1].props.onTextLayout(layout(3));
+    });
+    act(() => ref.current?.present());
+    const sheet = root.findAllByProps({ testID: "sheet" }).find((node: any) => node.props.snapPoints);
+    expect(sheet.props.snapPoints).toEqual([278]);
+    const buttons = root.findAllByType(Button);
+    expect(buttons.map((node: any) => node.props.children)).toEqual(["Send to Renit"]);
+    expect(buttons[0].props.variant).toBe("primary");
+    act(() => buttons[0].props.onPress());
+    expect(onConfirm).toHaveBeenCalledTimes(1);
+    const cancel = root.findAll((node: any) => node.props.accessibilityLabel === "Cancel" && typeof node.props.onPress === "function");
+    expect(cancel.length).toBeGreaterThan(0);
+    act(() => cancel[0].props.onPress());
+    expect(root.findAllByProps({ testID: "sheet" })).toHaveLength(0);
+  });
+});

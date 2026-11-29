@@ -88,9 +88,11 @@ function PrimaryButton({ action, style }: { action: BarAction; style?: StyleProp
       accessibilityLabel={action.accessibilityLabel ?? (action.variant ? action.label : undefined)}
       haptic={action.haptic}
       size={action.labelSize === "compact" ? "compact" : undefined}
-      // `compact` is a 44 box; the kit keeps the bar's 52, and its centred label has no side padding (2089:23201's
-      // 142pt "Book for the morning" at x11 in a 164 button), so it stays on one line at half width.
-      style={action.labelSize === "compact" ? [{ minHeight: 52, paddingHorizontal: 0 }, style] : style}
+      // The kit's bar buttons have no side padding: the label is centred in the full box (07 2171:30925's 325pt "Ask the
+      // shop for 2:00 – 3:00 pm Sun 8 Nov" at x8.5 in 342; 09 2171:31305; 2089:23201's 142pt "Book for the morning" at
+      // x11 in a 164), so a long label stays on one line. The Button's own 20 is the hugging kit Action's (2074:14392).
+      // `compact` is a 44 box; the kit keeps the bar's 52.
+      style={[{ paddingHorizontal: 0 }, action.labelSize === "compact" && { minHeight: 52 }, style]}
     >
       {action.variant ? <OutlineLabel label={action.label} /> : action.label}
     </Button>
