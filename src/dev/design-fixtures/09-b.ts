@@ -86,10 +86,6 @@ export const fixtures: Record<string, DevFixture> = {
   // The same with no video asked (ENG-451): the code drops the video row and says "Six photos of the item".
   "2168:30679": intro(noVideo),
   "2168:30679.s291": intro(noVideo, 291),
-  // Obsolete since ENG-432: a design session now reads the camera as allowed (camera-off.tsx), so both rigs use
-  // .s360 / .s291. These were the iOS rig's offsets while its denied camera drew CameraOffNotice (140 / 120 down).
-  "2095:23972.s500": intro(list(), 500),
-  "2168:30679.s411": intro(noVideo, 411),
   // capture-owner · what's included, ID check (one screen: 628–713 sits under the bar's paint).
   "2095:24071": checklist(list()),
   // The same with the used-up items (ENG-451/453).

@@ -1,8 +1,8 @@
 {
  "ref": "../figma/09/2095-23972.png",
- "app": "../../../../../../../../private/tmp/claude-501/-Users-zineone-git-renit/17984c55-3674-4a35-8b8b-17c62090d120/scratchpad/shot.png",
+ "app": "android-2095-23972.s360.png",
  "platform": "android",
- "mismatch_pct": 0.447,
+ "mismatch_pct": 1.988,
  "threshold_pct": 2.0,
  "pass": true,
  "compared_px": [

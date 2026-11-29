@@ -486,10 +486,10 @@
 2089:32561	android	pass	Hand split as iOS: 1.25%.
 2089:32636	android	pass	Hand split as iOS: 0.62%.
 2089:30955	android	pass	Hand split as iOS: 1.20%.
-2095:23972	ios	pass	0.48% now that a design session reads the camera as allowed, clean; crop .s360 as before (.s500 obsolete). The PNG draws the shot-list dividers to x 331 although its JSON rows are 342 wide; the code draws 342.
-2095:23972	android	text-width	2.08% on the OnePlus: Android's 14/20 multi-line text sits about 1pt tighter per line, so the rows below drift up to 3pt; layout clean.
-2168:30679	ios	pass	0.47% now that a design session reads the camera as allowed, clean; crop .s291 as before (.s411 obsolete).
-2168:30679	android	pass	1.68% on the OnePlus: only Android text rendering differs.
+2095:23972	ios	pass	0.48% + crop .s360 0.34% now that a design session reads the camera as allowed, clean. The PNG draws the shot-list dividers to x 331 although its JSON rows are 342 wide; the code draws 342.
+2095:23972	android	text-width	2.08% + crop .s360 1.99% on the OnePlus: Android's 14/20 multi-line text sits about 1pt tighter per line, so the rows below drift up to 3pt; layout clean.
+2168:30679	ios	pass	0.47% + crop .s291 0.33% now that a design session reads the camera as allowed, clean.
+2168:30679	android	pass	1.68% + crop .s291 1.87% on the OnePlus: only Android text rendering differs.
 2095:24071	ios	pass	0.39% clean. Body 628–713 sits under the frame's bar paint: "Record the video again" and "Tick the ID check to finish." are checked by the 2168:30910.s256 crop (0.24%).
 2095:24071	android	pass	1.30% on the OnePlus (Android's 14/20 line spacing on the ID sub only).
 2168:30910	ios	pass	0.41%, crop .s256 0.24% clean. basket-record.tsx: no frame, restyled from the 09 rows (the shop's tick rows, the used-up group header), not diffed.
@@ -581,7 +581,7 @@
 2089:34057	ios	fail-heatmap	Hand split 2.65% counts the backdrop and the 13pt inset; sheet box 0.44%, clean (diffs/ios/2089-34057.sheet).
 2089:34057	android	fail-heatmap	Hand split 2.19% on the OnePlus; sheet box 1.55%, clean apart from Android text (diffs/android/2089-34057.sheet).
 2089:34230	ios	fail-heatmap	Re-ran 12-b 2097:29629 by hand: sheet box 0.29%, clean (diffs/ios/2089-34230.sheet); hand split 1.42% counts the delivery screen behind the scrim where the frame draws a neutral backdrop (not an app state).
-2089:34230	android	pass	Checked by 12's 2097:29629 Android diff 1.04% (sheet matches); not re-run: the emulator's system server died at the end of the run, and confirm-sheet.tsx's danger path is unchanged.
+2089:34230	android	fail-heatmap	12-b 2097:29629 on the OnePlus: sheet box 0.46%, clean (diffs/android/2089-34230.sheet, sheet 23pt higher above the navigation bar); hand split 1.19% counts the delivery screen behind the scrim (the frame's neutral backdrop is not an app state).
 2089:22073	ios	fail-heatmap	Hand split 5.06% counts the backdrop (rental-active, ENG-431) and the 13pt inset offset; sheet box 0.49%, clean (diffs/ios/2089-22073.sheet).
 2089:22073	android	fail-heatmap	Hand split 3.45% counts the backdrop and the sheet 22pt higher (it ends above the 44pt navigation bar); sheet box 2.64%: Android's line pitch drifts the rows about 2pt by the sheet's foot, layout clean (diffs/android/2089-22073.sheet).
 2089:29135	ios	fail-heatmap	Hand split 4.50% counts the backdrop and the 13pt inset offset; sheet box 0.43%, clean (diffs/ios/2089-29135.sheet).
@@ -607,7 +607,7 @@
 2089:25858	ios	pass	0.44% (seed design.camera off), clean after the notice adds 4 above the add row.
 2089:25858	android	pass	1.70% on the OnePlus (390dp override): only Android text rendering differs.
 2089:25925	ios	pass	0.40% + crop .s222 0.44%, clean.
-2089:25925	android	pass	1.24% + crop .s222 2.05% on the OnePlus: only Android text rendering differs (lines drift about 1pt); layout clean.
+2089:25925	android	fail-heatmap	1.24% + crop .s222 2.05% on the OnePlus: only Android text rendering differs (lines drift about 1pt down the strip); layout clean.
 2089:26022	ios	pass	0.44% (the walk at photo 5 from a seeded record; no camera opens), clean.
 2089:26022	android	pass	1.09% on the OnePlus (390dp override): only Android text rendering differs.
 2089:26079	ios	pass	0.39% (the walk at the video, seeded), clean.
@@ -633,7 +633,7 @@
 2089:33929	ios	pass	0.51% + crop .s160 0.24%, clean.
 2089:33929	android	fail	8.45% on the OnePlus: Android sets "₹1,200 asked for, of the ₹3,000 deposit" (SemiBold 16) in 305pt of its 308 box where Figma and iOS wrap "deposit" (measured), so all below sits 24pt higher; crop .s160 3.82% for the same reason. Layout clean.
 2089:33989	ios	pass	0.62% + crop .s400 0.40%, clean after the effect rows went 8 apart; the fixture leaves the booking read unserved, so the PaymentsList a refunded customer claim also shows is not drawn (not a pass of that part).
-2089:33989	android	pass	1.16% + crop .s400 2.22% on the OnePlus: only Android text rendering differs (lines drift about 1pt); layout clean.
+2089:33989	android	fail-heatmap	1.16% + crop .s400 2.22% on the OnePlus: only Android text rendering differs (lines drift about 1pt down the strip); layout clean. PaymentsList not drawn (booking read unserved), as iOS.
 2089:34117	ios	fail-heatmap	Hand split 2.02% counts the claim behind the scrim and the 13pt inset; sheet box 0.34%, clean (diffs/ios/2089-34117.sheet).
 2089:34117	android	fail-heatmap	Hand split 6.17% counts the claim behind the scrim (its wrap as 33857) and the 23pt offset; sheet box 1.28%, clean (diffs/android/2089-34117.sheet).
 2089:34192	ios	fail-heatmap	Hand split 5.28% counts the shop screen behind the scrim (the frame draws a neutral backdrop, not an app state); sheet box 0.42%, clean (diffs/ios/2089-34192.sheet).
