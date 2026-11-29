@@ -93,6 +93,9 @@ interface UserDetails {
   billing_as_business: boolean;
 }
 
+/** How long a signed-in boot waits for the account's details before showing the app anyway. */
+export const BOOT_DETAILS_WAIT_MS = 4000;
+
 const GlobalContext = createContext<GlobalContextType | undefined>(undefined);
 
 export const GlobalProvider: React.FC<{ children: React.ReactNode }> = ({
@@ -273,6 +276,16 @@ export const GlobalProvider: React.FC<{ children: React.ReactNode }> = ({
 
         if (tokens) {
           axiosInstance.defaults.headers.Authorization = `Bearer ${tokens.access_token}`;
+          // The splash stays up until this settles (ENG-477), and a slow server
+          // would hold it for axios's 30s. After a short wait, open the app as the
+          // offline branch below does; the request carries on, and its answer (or
+          // a 401's sign-out) lands on whatever screen is showing by then.
+          const openAnyway = setTimeout(() => {
+            setAuthTokensState((current) => current ?? tokens);
+            setIsAuthenticated((current) => current ?? true);
+            setHasSeenWelcomeState(seenWelcome);
+            setLoading(false);
+          }, BOOT_DETAILS_WAIT_MS);
           try {
             const details = await getMyDetails();
             const currentTokens = (await getAuthTokens()) ?? tokens;
@@ -303,6 +316,8 @@ export const GlobalProvider: React.FC<{ children: React.ReactNode }> = ({
               setAuthTokensState(tokens);
               setIsAuthenticated(true);
             }
+          } finally {
+            clearTimeout(openAnyway);
           }
         } else {
           delete axiosInstance.defaults.headers.Authorization;

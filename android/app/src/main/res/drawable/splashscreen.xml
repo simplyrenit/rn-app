@@ -1,6 +1,11 @@
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
   <item android:drawable="@color/splashscreen_background"/>
+  <!-- Logo only, for the first window before expo-splash-screen's view takes over
+       (Android 11 and older; 12+ shows the system splash). Not splashscreen_image:
+       that is a full-screen picture, which a bitmap draws unscaled, so the logo
+       jumped in size when the expo view drew it scaled to fit. This crop of it is
+       about the logo's scaled-to-fit size on a ~411dp-wide phone (ENG-477). -->
   <item>
-    <bitmap android:gravity="center" android:src="@drawable/splashscreen_image"/>
+    <bitmap android:gravity="center" android:src="@drawable/splashscreen_logo"/>
   </item>
 </layer-list>
