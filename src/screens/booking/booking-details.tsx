@@ -276,7 +276,11 @@ export function BookingDetails({ booking, receivedAt }: { booking: BookingCustom
       {rows.length > 0 ? (
         <View style={{ paddingTop: 8, gap: 12 }}>
           <SectionHeader title="Timeline" gutter={false} flush />
-          <Timeline rows={rows} />
+          {/* Its own View: the steps are a fragment, and the section's gap would add 12 between them (58 → 70). The
+              frame's last step keeps the kit step's 20 under its words (58 high), which the kit Timeline drops. */}
+          <View style={{ paddingBottom: 20 }}>
+            <Timeline rows={rows} />
+          </View>
         </View>
       ) : null}
 

@@ -85,7 +85,7 @@ export function CourierDayOf({ booking, receivedAt }: { booking: BookingCustomer
           paddingHorizontal: SCREEN_GUTTER,
           paddingTop: space.sm,
           paddingBottom: 24 + (opening ? 0 : insets.bottom),
-          gap: space.md,
+          gap: 16,
         }}
       >
         <Text role="screenTitle" accessibilityRole="header">
@@ -98,8 +98,9 @@ export function CourierDayOf({ booking, receivedAt }: { booking: BookingCustomer
           </Notice>
         ) : null}
 
-        {/* "Tracker (server steps)": the kit Timeline in a 16-padded card. */}
-        <Panel style={{ padding: space.md }}>
+        {/* "Tracker (server steps)": the kit Timeline in a 16-padded card. The frame's last step keeps its 20 under the
+            words (Rental started is 40 high, 2089:37117), where the kit Timeline drops it, so the card adds it. */}
+        <Panel style={{ padding: 16, paddingBottom: 16 + 20 }}>
           <Timeline rows={courierRows(courier?.steps, "out", now).map((row) => ({ label: row.label, when: row.sub, state: row.state }))} />
         </Panel>
         <RiderRow rider={courier?.rider} call={riderCall} caption={call.note} />
@@ -124,7 +125,7 @@ export function CourierDayOf({ booking, receivedAt }: { booking: BookingCustomer
 
         {/* "Place" (2089:37055): Where (16 padding, 2 between), then the Window row under a hairline. */}
         <Panel>
-          <View style={{ padding: space.md, gap: 2 }}>
+          <View style={{ padding: 16, gap: 2 }}>
             <Text fontSize="text-md" fontWeight="font-semibold">
               {copy.place.name}
             </Text>
@@ -140,7 +141,7 @@ export function CourierDayOf({ booking, receivedAt }: { booking: BookingCustomer
                 flexDirection: "row",
                 alignItems: "center",
                 gap: space.sm,
-                padding: space.md,
+                padding: 16,
                 borderTopWidth: 1,
                 borderTopColor: color.line,
               }}

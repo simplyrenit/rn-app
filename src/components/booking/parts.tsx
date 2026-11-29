@@ -158,8 +158,10 @@ export function Thumb({
   if (!more) return photo;
   // 06 2089:30076 "More badge (+N items)": solid black r999, 2/6 padding, SemiBold 12/16 white, 4 from the right and 2
   // from the bottom. Only the Rentals card and the booking screen's summary pass `more` (both ENG-431's).
+  // Sized to the thumb: in a stretching row (the Summary card) a bare wrapper grows to the row's height and the badge
+  // would sit under the photo.
   return (
-    <View>
+    <View style={{ width: size, height: size }}>
       {photo}
       <View
         style={{

@@ -118,7 +118,7 @@ export default function NotAsDescribedScreen() {
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         // 2090:21117: 16 above, 24 below, 16 between.
-        contentContainerStyle={{ paddingHorizontal: SCREEN_GUTTER, paddingTop: space.md, paddingBottom: 24 + keyboard, gap: space.md }}
+        contentContainerStyle={{ paddingHorizontal: SCREEN_GUTTER, paddingTop: 16, paddingBottom: 24 + keyboard, gap: 16 }}
       >
         {courier ? (
           <>
@@ -142,7 +142,7 @@ export default function NotAsDescribedScreen() {
                       flexDirection: "row",
                       alignItems: "center",
                       gap: space.sm,
-                      paddingHorizontal: space.md,
+                      paddingHorizontal: 16,
                       borderRadius: radius.button,
                       borderWidth: selected ? 2 : 1,
                       borderColor: selected ? color.brand : color.line,

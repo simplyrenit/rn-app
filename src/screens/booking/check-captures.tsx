@@ -6,7 +6,7 @@ import { CodeBoxes } from "@/components/capture/code";
 import { MomentSets } from "@/components/capture/moment-sets";
 import { RecordCardBody, useRecord } from "@/components/capture/record-card";
 import { Button, SubpageHeader, Text } from "@/components/core";
-import { SCREEN_GUTTER, space } from "@/lib/design-tokens";
+import { SCREEN_GUTTER } from "@/lib/design-tokens";
 import { NonScrollableContainer } from "@/components/core/non-scrollable-container";
 import { Block } from "@/components/handover/parts";
 import { BookingCustomer } from "@/lib/booking";
@@ -65,7 +65,7 @@ function Check({
         onLayout={seedScroll}
         showsVerticalScrollIndicator={false}
         // 2090:20880 Body: 16 above, 24 below, 16 between.
-        contentContainerStyle={{ paddingHorizontal: SCREEN_GUTTER, paddingTop: space.md, paddingBottom: 24, gap: space.md }}
+        contentContainerStyle={{ paddingHorizontal: SCREEN_GUTTER, paddingTop: 16, paddingBottom: 24, gap: 16 }}
       >
         <View style={{ gap: 2 }}>
           <Text role="screenTitle" accessibilityRole="header">
