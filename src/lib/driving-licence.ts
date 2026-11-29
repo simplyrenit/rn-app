@@ -91,6 +91,14 @@ export function dlResult(dl: DrivingLicence | null | undefined, now: Date = new 
   }
   if (held.length && dl?.valid_until) {
     const body = `${held.join(", ")} · valid until ${kycDate(dl.valid_until)}`;
+    if (dl.state === "rejected") {
+      // A re-check refused while the licence before it still counts: say so, and Try again opens the form.
+      return {
+        ok: false,
+        title: "We couldn't verify your driving licence",
+        body: `Check the number and date of birth, and try again. Your current check stays valid until ${kycDate(dl.valid_until)}.`,
+      };
+    }
     if (dlRenewable(dl, now)) {
       // Checking again gives the same date while the licence itself is the one running out: it is renewed first.
       return {
@@ -117,7 +125,9 @@ export function dlRow(dl: DrivingLicence | null | undefined, now: Date = new Dat
   if (dl === undefined) return null;
   const held = dlClasses(dl, now);
   if (held.length && dl?.valid_until) {
-    return { text: `✓ ${held.join(", ")} · valid until ${kycDate(dl.valid_until)}`, action: dlRenewable(dl, now) ? "Check again" : null };
+    const text = `✓ ${held.join(", ")} · valid until ${kycDate(dl.valid_until)}`;
+    if (dl.state === "rejected") return { text: `${text}. We couldn't verify the new check.`, action: "Try again" };
+    return { text, action: dlRenewable(dl, now) ? "Check again" : null };
   }
   if (dl?.state === "awaiting_review") return { text: "Being reviewed", action: null };
   if (dl?.state === "rejected") return { text: "We couldn't verify it. Check the number and date of birth.", action: "Try again" };

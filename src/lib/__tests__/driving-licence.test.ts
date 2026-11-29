@@ -136,6 +136,14 @@ describe("the Profile row", () => {
     expect(dlRenewable(reviewing, NOW)).toBe(false);
     expect(dlRow(reviewing, NOW)).toEqual({ text: "✓ LMV · valid until 29 Dec 2026", action: null });
     expect(dlResult(reviewing, NOW)).toMatchObject({ ok: true, title: "Your driving licence is being reviewed" });
+    // A re-check refused while the old licence still counts: not "verified", and Try again.
+    const refused = { ...in30, state: "rejected" as const };
+    expect(dlResult(refused, NOW)).toMatchObject({ ok: false, title: "We couldn't verify your driving licence" });
+    expect(dlResult(refused, NOW).body).toMatch(/stays valid until 29 Dec 2026\.$/);
+    expect(dlRow(refused, NOW)).toEqual({
+      text: "✓ LMV · valid until 29 Dec 2026. We couldn't verify the new check.",
+      action: "Try again",
+    });
   });
 
   it("is absent with an older API, which sends no driving_licence at all", () => {
