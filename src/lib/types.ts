@@ -981,4 +981,6 @@ export type KycErrorCode =
   | "provider_unavailable"
   | "kyc_unavailable"
   // ENG-448: the driving licence needs a valid ID check first
-  | "identity_required";
+  | "identity_required"
+  // ENG-471: a driving licence check is already waiting for review
+  | "licence_in_review";
