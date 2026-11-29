@@ -288,7 +288,10 @@ export const GlobalProvider: React.FC<{ children: React.ReactNode }> = ({
           }, BOOT_DETAILS_WAIT_MS);
           try {
             const details = await getMyDetails();
-            const currentTokens = (await getAuthTokens()) ?? tokens;
+            // The app may have opened (openAnyway) and been signed out while this
+            // was waiting: stored tokens gone means stay signed out.
+            const currentTokens = await getAuthTokens();
+            if (!currentTokens) return;
             setAuthTokensState(currentTokens);
             axiosInstance.defaults.headers.Authorization = `Bearer ${currentTokens.access_token}`;
             setUserDetails({
@@ -310,6 +313,9 @@ export const GlobalProvider: React.FC<{ children: React.ReactNode }> = ({
               console.warn("Unable to authenticate Firebase:", error)
             );
           } catch (error) {
+            // Only a sign-out cancels this request. Once openAnyway has opened the
+            // app one can happen here, and the branch below would sign back in.
+            if (axios.isCancel(error)) return;
             if (axios.isAxiosError(error) && error.response?.status === 401) {
               await logout("server_ended");
             } else {
