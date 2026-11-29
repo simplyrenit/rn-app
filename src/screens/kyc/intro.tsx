@@ -73,7 +73,6 @@ export default function KycIntroScreen() {
   // scroll (2089:30670). Release builds constant-fold `__DEV__`, so the seed is never read there.
   const design = __DEV__ ? (route.params as { design?: { scrollY?: number } } | undefined)?.design : undefined;
   const scrollRef = useRef<ScrollView>(null);
-  const seededScroll = useRef(false);
   const { color } = useTheme();
   const [agreed, setAgreed] = useState(false);
   const source = route.params?.source ?? "profile";
@@ -99,17 +98,19 @@ export default function KycIntroScreen() {
     else navigation.navigate("KycDetails", params);
   };
 
+  const seedScroll = design?.scrollY
+    ? () => requestAnimationFrame(() => scrollRef.current?.scrollTo({ y: design.scrollY, animated: false }))
+    : undefined;
+
   return (
     <NonScrollableContainer>
       <SubpageHeader title={words.header} />
       <ScrollView
         ref={scrollRef}
-        onContentSizeChange={() => {
-          // Dev seed: the content is static, so its first size is its final one.
-          if (!design?.scrollY || seededScroll.current) return;
-          seededScroll.current = true;
-          scrollRef.current?.scrollTo({ y: design.scrollY, animated: false });
-        }}
+        // Dev seed, on the next frame and again on layout: the bar below mounts after the first layout, and an offset
+        // clamped to the taller first view would stay (iOS stopped 47 short).
+        onContentSizeChange={seedScroll}
+        onLayout={seedScroll}
         contentContainerStyle={{ paddingHorizontal: SCREEN_GUTTER, paddingTop: 16, paddingBottom: 24, gap: 24 }}
       >
         <View style={{ gap: 12 }}>

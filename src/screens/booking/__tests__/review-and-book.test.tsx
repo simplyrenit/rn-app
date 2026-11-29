@@ -139,16 +139,24 @@ describe("ReviewAndBook design seed", () => {
     expect(scroll().props.onContentSizeChange).toBeUndefined();
   });
 
-  it("scrollY: scrolls the body to the offset once its content is laid out", () => {
+  it("scrollY: scrolls the body to the offset on the next frame, after a size change and again after a layout", () => {
+    const raf = jest.spyOn(global, "requestAnimationFrame").mockImplementation((cb: FrameRequestCallback) => {
+      cb(0);
+      return 0;
+    });
     render({ ticked: true, scrollY: 560 });
     const view = scroll();
     act(() => view.props.onContentSizeChange(390, 1189));
-    expect(view.instance.scrollTo).toHaveBeenCalledWith({ y: 560, animated: false });
+    act(() => view.props.onLayout({ nativeEvent: { layout: { height: 622 } } }));
+    expect(view.instance.scrollTo).toHaveBeenCalledTimes(2);
+    expect(view.instance.scrollTo).toHaveBeenLastCalledWith({ y: 560, animated: false });
+    raf.mockRestore();
   });
 
   it("without a seed the body is not scrolled", () => {
     render();
     expect(scroll().props.onContentSizeChange).toBeUndefined();
+    expect(scroll().props.onLayout).toBeUndefined();
   });
 
   it("never books from a seed", () => {

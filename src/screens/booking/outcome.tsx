@@ -106,6 +106,9 @@ export function Outcome({ booking }: { booking: BookingCustomer }) {
   const route = useRoute();
   const scrollY = __DEV__ ? (route.params as { design?: { scrollY?: number } } | undefined)?.design?.scrollY : undefined;
   const scroll = useRef<ScrollView>(null);
+  const seedScroll = scrollY
+    ? () => requestAnimationFrame(() => scroll.current?.scrollTo({ y: scrollY, animated: false }))
+    : undefined;
 
   const options = useQuery<Alternatives>(["booking-alternatives", booking.number], () =>
     fetchAlternatives(booking.number)
@@ -208,7 +211,9 @@ export function Outcome({ booking }: { booking: BookingCustomer }) {
     <ScrollView
       ref={scroll}
       showsVerticalScrollIndicator={false}
-      onContentSizeChange={scrollY ? () => scroll.current?.scrollTo({ y: scrollY, animated: false }) : undefined}
+      // Next frame, and again on layout (see confirming.tsx).
+      onContentSizeChange={seedScroll}
+      onLayout={seedScroll}
       contentContainerStyle={{
         paddingHorizontal: SCREEN_GUTTER,
         paddingTop: 16,

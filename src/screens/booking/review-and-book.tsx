@@ -138,6 +138,10 @@ export default function ReviewAndBookScreen() {
   // for the long frames' crops. Without it nothing changes.
   const design = __DEV__ ? (params as { design?: { ticked?: true; scrollY?: number } } | undefined)?.design : undefined;
   const scroll = useRef<ScrollView>(null);
+  const seedScroll =
+    design?.scrollY !== undefined
+      ? () => requestAnimationFrame(() => scroll.current?.scrollTo({ y: design.scrollY, animated: false }))
+      : undefined;
   // The customer's own ID check (ENG-351): what the ID card says, and where its button leads.
   const { data: kyc } = useKycStatus();
   // Book Now's one item on the card's quote reads its reasons as the quote's own, as for `product` (D41).
@@ -394,9 +398,9 @@ export default function ReviewAndBookScreen() {
         showsVerticalScrollIndicator={false}
         // The frames' body: 16 over the first card, 24 under the last, 24 between blocks.
         contentContainerStyle={{ paddingHorizontal: SCREEN_GUTTER, paddingTop: 16, paddingBottom: 24, gap: 24 }}
-        onContentSizeChange={
-          design?.scrollY !== undefined ? () => scroll.current?.scrollTo({ y: design.scrollY, animated: false }) : undefined
-        }
+        // Next frame, and again on layout: the bar below can mount after the first layout (see confirming.tsx).
+        onContentSizeChange={seedScroll}
+        onLayout={seedScroll}
       >
         {refusalCopy ? (
           <Notice tone="warning" icon="warning" title={refusalCopy.title}>
