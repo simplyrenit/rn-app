@@ -311,6 +311,9 @@ export const GlobalProvider: React.FC<{ children: React.ReactNode }> = ({
         setHasSeenWelcomeState(seenWelcome);
       } catch (error) {
         console.error("Error initializing app:", error);
+        // Navigation waits for a definite answer behind the splash, so leaving
+        // this undefined kept the logo up for good (ENG-477). Unknown is signed out.
+        setIsAuthenticated((current) => current ?? false);
       } finally {
         setLoading(false);
       }
