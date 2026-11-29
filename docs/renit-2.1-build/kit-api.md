@@ -227,7 +227,8 @@ Props added; defaults unchanged.
 - **`booking/card-lines.tsx`:** `ShopHead` and `LineRow` take `variant?: "cart" | "review"` (default `"cart"`, unchanged); `LineRow blocked?` draws the amount at 60% (27469).
 - **`booking/get-help.tsx` `GetHelp layout?: "list"`**: the `ListRow` list (05). `GetHelpSheet` is still ENG-431's.
 - **`booking/timeline.tsx` `Timeline`**: an empty `when` draws no time line; steps carry `a11yState`. **`PaymentsList`**: status as kit `StatusPill`s.
-- **`booking/parts.tsx`:** `TextButton` is SemiBold 14/20 with `align`, `loading` and `accessibilityHint`, and uses `dangerStrong` for the danger tone; `Panel` is r12; the `MoneyLine` note is at 60%. Inherited by 06, 07, 08 and 09.
+- **`booking/parts.tsx`:** `TextButton` is SemiBold 14/20 with `align`, `loading` and `accessibilityHint`, and uses `dangerStrong` for the danger tone; `Panel` is r12; the `MoneyLine` note is at 60%. Inherited by 06, 07, 08 and 09. `MoneyLine struck` now draws the struck amount and the amount as one text, a space apart ("₹59 ₹0", 05 2089:27091), instead of two texts 12 apart: `shop/booking.tsx` and `shop/handover.tsx` (ENG-433, ENG-434) re-diff their fee rows. `THUMB` (56) is exported.
+- **DevFixture (`screens/dev/fixture.tsx`)** resets the stack to `MainTabs` + the fixture's route instead of replacing itself, so an earlier fixture's screens no longer sit below (they re-read the new fixture's responses).
 - **`CancelSheet`** is Sheet · Confirm destructive (05 32636); it is also opened by `pay-rent.tsx` and `booking-details.tsx` (ENG-431).
 
 ## ENG-437 (implemented)
