@@ -3,7 +3,6 @@ import { shopBookingQueryKey, useShopBooking } from "@/backend/shop-ring";
 import { refreshShop } from "@/backend/shop-today";
 import { GetHelp } from "@/components/booking/get-help";
 import { BookingLoadError, BookingLoading, MoneyLine, Notice, TextButton } from "@/components/booking/parts";
-import { Timeline } from "@/components/booking/timeline";
 import { useAppActive } from "@/components/booking/use-app-active";
 import { useServerNow } from "@/components/booking/use-server-now";
 import { CODE_LENGTH, CodeInput } from "@/components/capture/code";

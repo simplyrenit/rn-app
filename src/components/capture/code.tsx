@@ -16,14 +16,13 @@ export const codeDigits = (text: string) => text.replace(/\D/g, "").slice(0, COD
  *
  * Every box is 56 high, r12, 8 apart, its digit Bold 20/28. The default is the customer's (06 2089:35767 and the other
  * day-of frames): 44 wide and centred, `surfaceMuted` with a 1pt `line`. `variant="shop"` is the shop's (09 2096:27115):
- * the boxes share the full width, white with a 1pt `brandPanelLine`. `tinted` (the older name for the shop's) draws the
- * same white and brand line at the default's width.
+ * the boxes share the full width, white with a 1pt `brandPanelLine`.
  */
-export function CodeBoxes({ code, tinted = false, variant }: { code: string; tinted?: boolean; variant?: "shop" }) {
+export function CodeBoxes({ code, variant }: { code: string; variant?: "shop" }) {
   const { color } = useTheme();
   const digits = codeDigits(code).split("");
   const shop = variant === "shop";
-  const light = shop || tinted;
+  const light = shop;
   return (
     <View
       accessible

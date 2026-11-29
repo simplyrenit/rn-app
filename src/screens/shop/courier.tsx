@@ -565,6 +565,7 @@ export function ReportProblemRow({ number, sub }: { number: string; sub: string 
       <ListRow
         label="Report a problem"
         subLabel={line}
+        subLines={2}
         accessibilityLabel={`Report a problem. ${line}`}
         onPress={() => navigation.navigate("ShopReportProblem", { number })}
       />
