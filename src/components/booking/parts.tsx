@@ -18,6 +18,7 @@ import {
   InformationCircleIcon,
 } from "react-native-heroicons/outline";
 import { CheckIcon } from "react-native-heroicons/solid";
+import { CheckIcon as TickIcon } from "react-native-heroicons/outline";
 
 /**
  * The small pieces every booking screen is built from (BK-01 to BK-12): the
@@ -50,6 +51,11 @@ export function Panel({ children, style }: { children: React.ReactNode; style?: 
 /**
  * A row that is ticked by tapping anywhere on it, in a Panel: the capture's "What's included" and the listing's "What
  * comes with it" (ENG-454). `trailing` sits at the row's end (a custom item's remove mark).
+ *
+ * `variant="shop"` (ENG-434, 09 2095:24071 / 2168:30910, the shop's checklist): no Panel and no side padding, rows 48
+ * (p12/0, gap 12, a 1pt `line` above all but the first), a 24 r6 box (brand with a white outline tick 16 when ticked, a
+ * 1.5 `textDim` stroke when not), the box and the text top-aligned, label Medium 16/24, sub 14/20 at 70%. The default
+ * is the 07 walk's round tick until ENG-432 restyles it.
  */
 export function TickRow({
   label,
@@ -59,6 +65,8 @@ export function TickRow({
   onPress,
   trailing,
   accessibilityHint,
+  accessibilityLabel,
+  variant,
 }: {
   label: string;
   sub?: string;
@@ -67,46 +75,64 @@ export function TickRow({
   onPress: () => void;
   trailing?: React.ReactNode;
   accessibilityHint?: string;
+  /** Replaces the label read out (default: the label, then the sub): a basket names the item a part belongs to. */
+  accessibilityLabel?: string;
+  variant?: "shop";
 }) {
   const { color } = useTheme();
+  const shop = variant === "shop";
   return (
     <TouchableOpacity
       accessibilityRole="checkbox"
       accessibilityState={{ checked: ticked }}
-      accessibilityLabel={sub ? `${label}. ${sub}` : label}
+      accessibilityLabel={accessibilityLabel ?? (sub ? `${label}. ${sub}` : label)}
       accessibilityHint={accessibilityHint}
       activeOpacity={0.7}
       onPress={() => {
         tapFeedback();
         onPress();
       }}
-      style={{
-        flexDirection: "row",
-        alignItems: "center",
-        gap: space.md,
-        minHeight: MIN_TOUCH_TARGET + 8,
-        paddingHorizontal: space.md,
-        paddingVertical: space.sm,
-        borderTopWidth: first ? 0 : 1,
-        borderTopColor: color.line,
-      }}
+      style={
+        shop
+          ? {
+              flexDirection: "row",
+              alignItems: "flex-start",
+              gap: 12,
+              minHeight: 48,
+              paddingVertical: 12,
+              borderTopWidth: first ? 0 : 1,
+              borderTopColor: color.line,
+            }
+          : {
+              flexDirection: "row",
+              alignItems: "center",
+              gap: space.md,
+              minHeight: MIN_TOUCH_TARGET + 8,
+              paddingHorizontal: space.md,
+              paddingVertical: space.sm,
+              borderTopWidth: first ? 0 : 1,
+              borderTopColor: color.line,
+            }
+      }
     >
       <View
         style={{
           width: 24,
           height: 24,
-          borderRadius: radius.full,
+          borderRadius: shop ? 6 : radius.full,
           borderWidth: ticked ? 0 : 1.5,
-          borderColor: color.inputLine,
-          backgroundColor: ticked ? color.brand : "transparent",
+          borderColor: shop ? color.textDim : color.inputLine,
+          backgroundColor: ticked ? color.brand : shop ? color.surface : "transparent",
           alignItems: "center",
           justifyContent: "center",
         }}
       >
-        {ticked ? <CheckIcon size={14} color={color.onBrand} /> : null}
+        {ticked ? shop ? <TickIcon size={16} color={color.onBrand} /> : <CheckIcon size={14} color={color.onBrand} /> : null}
       </View>
       <View style={{ flex: 1, gap: 2 }}>
-        <Text fontSize="text-md">{label}</Text>
+        <Text fontSize="text-md" fontWeight={shop ? "font-medium" : undefined}>
+          {label}
+        </Text>
         {sub ? (
           <Text fontSize="text-sm" tone="body">
             {sub}

@@ -486,3 +486,11 @@
 2089:32561	android	pass	Hand split as iOS: 1.25%.
 2089:32636	android	pass	Hand split as iOS: 0.62%.
 2089:30955	android	pass	Hand split as iOS: 1.20%.
+2095:23972	ios	fail-heatmap	4.33%: the simulator has the camera denied for com.renit.app, so CameraOffNotice (behaviour) draws 140pt above the lead notice; below it 0.41% clean (diffs/ios/2095-23972.below-camera-notice), crops .s360 0.52% and .s500 (the notice's offset) 0.34% clean. The PNG draws the shot-list dividers to x 331 although its JSON rows are 342 wide; the code draws 342. Android, camera not denied: 2.08%.
+2095:23972	android	text-width	2.08%: only Android's 14/20 multi-line text sits about 1pt tighter per line, so the rows below drift up to 3pt; layout, sizes and colours match. Crop .s360 (clamped at 295, the emulator's taller viewport) 0.45% clean.
+2168:30679	ios	fail-heatmap	Same as 2095:23972: the simulator's denied camera draws CameraOffNotice 120pt above the lead notice; below it 0.40% clean, crops .s291 0.54% and .s411 0.33% clean. No-video (ENG-453): the code already drops the video row and says "Six photos of the item", as the frame does. Android 1.67%.
+2168:30679	android	pass	1.67% first screen; crop .s291 (clamped at 226) 0.50% clean.
+2095:24071	ios	pass	0.39% clean. Body 628–713 sits under the frame's bar paint: "Record the video again" and "Tick the ID check to finish." are checked by the 2168:30910.s256 crop (0.24%).
+2095:24071	android	pass	1.34%, only Android's 14/20 line spacing on the ID sub; the body's end is checked by the 2168:30910.s256 crop (0.50%).
+2168:30910	ios	pass	0.41%, crop .s256 0.24% clean. basket-record.tsx: no frame, restyled from the 09 rows (the shop's tick rows, the used-up group header), not diffed.
+2168:30910	android	pass	1.17% (Android's 14/20 line spacing on the ID sub only), crop .s256 (clamped at 191) 0.50% clean. basket-record.tsx: no frame, restyled from the 09 rows, not diffed.

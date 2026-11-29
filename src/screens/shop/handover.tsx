@@ -2,15 +2,17 @@ import { setDayStatus, startRental } from "@/backend/handover";
 import { shopBookingQueryKey, useShopBooking } from "@/backend/shop-ring";
 import { refreshShop } from "@/backend/shop-today";
 import { GetHelp } from "@/components/booking/get-help";
-import { BookingLoadError, BookingLoading, MoneyLine, Notice, Panel, Pill, TextButton } from "@/components/booking/parts";
+import { BookingLoadError, BookingLoading, MoneyLine, Notice, TextButton } from "@/components/booking/parts";
+import { Timeline } from "@/components/booking/timeline";
 import { useAppActive } from "@/components/booking/use-app-active";
 import { useServerNow } from "@/components/booking/use-server-now";
 import { CODE_LENGTH, CodeInput } from "@/components/capture/code";
 import { MomentSets } from "@/components/capture/moment-sets";
-import { RecordCardBody, useRecord } from "@/components/capture/record-card";
-import { Button, SubpageHeader, Text } from "@/components/core";
+import { RecordCardBody, liftedAction, useRecord } from "@/components/capture/record-card";
+import type { RecordState } from "@/lib/capture";
+import { BarAction, BottomBar, Button, Chip, ListRow, StatusPill, SubpageHeader, Text } from "@/components/core";
 import { NonScrollableContainer } from "@/components/core/non-scrollable-container";
-import { Block, CallButton, LinkRow, StatusButtons, StepList, useGuardedTap } from "@/components/handover/parts";
+import { CallButton, useGuardedTap } from "@/components/handover/parts";
 import { apiError } from "@/lib/api-error";
 import { SLOW_POLL_MS } from "@/lib/booking";
 import { otherSetOffered, recordWanted } from "@/lib/capture";
@@ -28,7 +30,7 @@ import {
   statusButtons,
   statusNote,
 } from "@/lib/day-of";
-import { SCREEN_GUTTER, radius, space } from "@/lib/design-tokens";
+import { SCREEN_GUTTER, radius } from "@/lib/design-tokens";
 import { successFeedback } from "@/lib/haptics";
 import { BookingShop } from "@/lib/shop-booking";
 import { handoverCopy, handoverSteps, payoutPending, payoutWaits, recordFirstNote, startedCopy } from "@/lib/shop-handover";
@@ -36,17 +38,27 @@ import { courierOf } from "@/lib/shop-courier";
 import { useTheme } from "@/lib/theme";
 import { toast } from "@/lib/toast";
 import { RouteProps, useTypedNavigation } from "@/lib/types";
-import { CourierPack } from "@/screens/shop/courier";
+import { BodyTitle, BookingDetailsRow, CourierPack, Heading, ShopDayDesign, Steps, bodyStyle, useSeedScroll } from "@/screens/shop/courier";
 import { BasketRecord } from "@/components/shop/basket-record";
 import { basketTitle, isBasket } from "@/lib/shop-lines";
 import { useIsFocused, useRoute } from "@react-navigation/native";
 import React, { useEffect, useState } from "react";
-import { Linking, Platform, ScrollView, View } from "react-native";
-import { BanknotesIcon, CheckCircleIcon, ClockIcon } from "react-native-heroicons/outline";
+import { ActivityIndicator, Linking, Platform, ScrollView, View } from "react-native";
+import { BanknotesIcon, CheckIcon, ClockIcon } from "react-native-heroicons/outline";
 import { useQueryClient } from "react-query";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-function Handover({ booking, receivedAt, watching }: { booking: BookingShop; receivedAt: number; watching: boolean }) {
+function Handover({
+  booking,
+  receivedAt,
+  watching,
+  design,
+}: {
+  booking: BookingShop;
+  receivedAt: number;
+  watching: boolean;
+  design?: ShopDayDesign;
+}) {
   const navigation = useTypedNavigation();
   const { color } = useTheme();
   const queryClient = useQueryClient();
@@ -68,7 +80,8 @@ function Handover({ booking, receivedAt, watching }: { booking: BookingShop; rec
   const basket = isBasket(booking);
   const record = useRecord({ moment: "handover", role: "owner", booking, receivedAt, stake: payoutPending(booking), ...names });
   const theirRecord = useRecord({ moment: "handover", role: "owner", forOther: true, booking, receivedAt, ...names });
-  const [code, setCode] = useState("");
+  // Dev seed (design fixture 2094:23133): the typed digits, so the bar's "Start the rental" is live.
+  const [code, setCode] = useState(design?.code ?? "");
   const [round, setRound] = useState(0);
   const [codeError, setCodeError] = useState<string | null>(null);
   const [closed, setClosed] = useState(false);
@@ -128,213 +141,247 @@ function Handover({ booking, receivedAt, watching }: { booking: BookingShop; rec
 
   const after = started ? startedCopy(booking, now) : null;
   const waits = started ? payoutWaits(booking) : null;
+  const statusOff = !can("set_status") || !reached(day.call_from, now);
+  const note = statusNote(day, now);
+  const codeShows = ready && (can("enter_handover_code") || waitsForRecord) && !booking.claim_open;
+  const startDisabled = running !== null || waitsForRecord || code.length !== CODE_LENGTH;
+  // NEW · sticky bar (2094:23337, 23133): the shop's own record's "open" button takes the bar while it has one, and
+  // "Start the rental" then stays in the code block; otherwise the bar is "Start the rental" (plan §1.4).
+  const skip: RecordState[] = basket ? ["start", "continue", "uploading"] : [];
+  const lifted = liftedAction(record, skip);
+  const bar: BarAction | null =
+    lifted ??
+    (codeShows && !closed
+      ? { label: "Start the rental", onPress: () => void start(), loading: running === "code", disabled: startDisabled }
+      : null);
+  const seed = useSeedScroll(design?.scrollY);
 
   return (
-    <ScrollView
-      showsVerticalScrollIndicator={false}
-      keyboardShouldPersistTaps="handled"
-      contentContainerStyle={{ paddingHorizontal: SCREEN_GUTTER, paddingVertical: space.md, gap: space.md, paddingBottom: space.lg + insets.bottom }}
-    >
-      <View style={{ gap: 2 }}>
-        <Text role="screenTitle" accessibilityRole="header">
-          {basket ? basketTitle("handover", booking, first) : copy.title}
-        </Text>
-        <Text fontSize="text-md" tone="body">
-          {copy.sub}
-        </Text>
-      </View>
+    <>
+      <ScrollView
+        {...seed}
+        style={{ flex: 1 }}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={bodyStyle(bar ? 0 : insets.bottom)}
+      >
+        <BodyTitle title={basket ? basketTitle("handover", booking, first) : copy.title} sub={copy.sub} />
 
-      {booking.exit ? (
-        <Notice icon="info">This booking has ended. Open it to see what happened.</Notice>
-      ) : null}
-
-      <Panel style={{ padding: space.md, gap: space.sm }}>
-        <Text fontSize="text-md" fontWeight="font-bold">
-          {copy.who}
-        </Text>
-        {copy.pills.length > 0 ? (
-          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.sm }}>
-            {copy.pills.map((pill) => (
-              <Pill key={pill.label} label={pill.label} tone={pill.tone} />
-            ))}
-          </View>
+        {booking.exit ? (
+          <Notice icon="info">This booking has ended. Open it to see what happened.</Notice>
         ) : null}
-        {copy.address ? (
-          <Text
-            fontSize="text-md"
-            tone="body"
-            selectable
-            accessibilityRole={map ? "link" : undefined}
-            onPress={map ? () => void Linking.openURL(map).catch(() => toast.error("Maps could not be opened")) : undefined}
-          >
-            {`Deliver to: ${copy.address}`}
+
+        {/* 2094:23133 "Who": white, r12, 1px line, p16, gap 8 (b3-02: one border, no Panel around it). */}
+        <View style={{ padding: 16, gap: 8, borderRadius: radius.button, borderWidth: 1, borderColor: color.line, backgroundColor: color.surface }}>
+          <Text fontSize="text-md" lineHeight={24} fontWeight="font-bold">
+            {copy.who}
           </Text>
-        ) : null}
-      </Panel>
-
-      {ready ? (
-        <Block title={copy.letKnow}>
-          <StatusButtons
-            buttons={statusButtons("owner", booking.delivery_mode)}
-            mine={day.my_status}
-            disabled={!can("set_status") || !reached(day.call_from, now)}
-            sending={sendingStatus}
-            onTap={(status) => void tapStatus(status)}
-          />
-          {statusNote(day, now) ? (
-            <Text fontSize="text-xs" tone="body" style={{ textAlign: "center" }}>
-              {statusNote(day, now)}
-            </Text>
-          ) : null}
-          <CallButton copy={callCopy("owner", day, first, now)} />
-        </Block>
-      ) : null}
-
-      <Block title="At the handover">
-        <StepList steps={handoverSteps(booking, recorded)} />
-      </Block>
-
-      {booking.claim_open ? (
-        <Notice tone="warning" icon="clock">
-          {`${first} reported the item as not as described. Renit decides by the end of tomorrow, and the code is paused until then.`}
-        </Notice>
-      ) : null}
-
-      {/* Not tied to the stage: after the code the record is still taken, and the payout
-          waits for it (review r1 #1). A basket's own record is drawn item by item below. */}
-      <RecordCardBody record={record} skip={basket ? ["start", "continue", "uploading"] : []} />
-      {basket ? <BasketRecord booking={booking} moment="handover" record={record} complete={flags.mine} watching={watching} /> : null}
-      <RecordCardBody record={theirRecord} />
-
-      {(recorded || flags.theirs) && !basket ? (
-        <MomentSets
-          number={number}
-          moment="handover"
-          side="owner"
-          otherName={first}
-          otherTitle={`${first}'s`}
-          // Read again only while a set is still to come and the server still takes one.
-          poll={watching && recordWanted("handover", booking) && !(flags.mine && flags.theirs)}
-        />
-      ) : null}
-
-      {recorded && otherSetOffered("handover", booking, flags.theirs, theirRecord.draft) ? (
-        <TextButton label={`${first}'s phone can't record?`} onPress={theirRecord.open} />
-      ) : null}
-
-      {ready && (can("enter_handover_code") || waitsForRecord) && !booking.claim_open ? (
-        <Block title={copy.codeTitle}>
-          <Text fontSize="text-sm" tone="body">
-            {copy.codeSub}
-          </Text>
-          {waitsForRecord ? (
-            <Notice tone="warning" icon="warning">
-              {basket
-                ? `Opens when every item's shots are in. ${first} ticks each item on their phone, then shows you the code.`
-                : recordFirstNote(record.state === "uploading")}
-            </Notice>
-          ) : null}
-          {closed ? (
-            // Renit's desk can issue a new code while the two people are still at the counter (review r1 #10).
-            <TextButton
-              label={`${first} has a new code? Type it`}
-              onPress={() => {
-                setClosed(false);
-                setCodeError(null);
-              }}
-            />
-          ) : (
-            <CodeInput round={round} disabled={running === "code" || waitsForRecord} onChange={(value) => (setCode(value), setCodeError(null))} />
-          )}
-          {codeError ? (
-            <Text fontSize="text-sm" tone="danger" accessibilityRole="alert" style={{ textAlign: "center" }}>
-              {codeError}
-            </Text>
-          ) : null}
-          {closed ? null : (
-            <Button onPress={() => void start()} loading={running === "code"} disabled={running !== null || waitsForRecord || code.length !== CODE_LENGTH}>
-              Start the rental
-            </Button>
-          )}
-          <Text fontSize="text-xs" tone="body" style={{ textAlign: "center" }}>
-            {`If ${first}'s phone is off and the code can't be shown, Renit's desk can finish the handover by phone.`}
-          </Text>
-        </Block>
-      ) : null}
-
-      {ready && !can("enter_handover_code") && !booking.claim_open && !reached(day.call_from, now) ? (
-        <Notice icon="clock">
-          {codeOpensCopy(first, day, now)}
-        </Notice>
-      ) : null}
-
-      {after ? (
-        <View
-          style={{
-            gap: space.md,
-            padding: space.md,
-            borderRadius: radius.card,
-            backgroundColor: color.successWash,
-          }}
-        >
-          <View style={{ flexDirection: "row", alignItems: "center", gap: space.sm }}>
-            <CheckCircleIcon size={24} color={color.success} />
-            <Text fontSize="text-md" fontWeight="font-bold" tone="success" style={{ flex: 1 }}>
-              {after.title}
-            </Text>
-          </View>
-          {after.payout ? (
-            <View style={{ flexDirection: "row", gap: space.sm }}>
-              <BanknotesIcon size={20} color={color.text} />
-              <Text fontSize="text-md" style={{ flex: 1 }}>
-                {after.payout}
-              </Text>
+          {copy.pills.length > 0 ? (
+            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+              {copy.pills.map((pill) => (
+                <StatusPill key={pill.label} label={pill.label} tone={pill.tone} />
+              ))}
             </View>
           ) : null}
-          {waits ? (
-            <Text fontSize="text-sm" tone="body">
-              {waits}
+          {copy.address ? (
+            // 2094:23337 "Deliver to (opens Maps)": SemiBold 14/20 in brand purple.
+            <Text
+              fontSize="text-sm"
+              lineHeight={20}
+              fontWeight="font-semibold"
+              tone="brand"
+              selectable
+              accessibilityRole={map ? "link" : undefined}
+              onPress={map ? () => void Linking.openURL(map).catch(() => toast.error("Maps could not be opened")) : undefined}
+            >
+              {`Deliver to: ${copy.address}`}
             </Text>
-          ) : null}
-          <MoneyLine label="Renit's fee" amount={after.fee.charged} struck={after.fee.struck ?? undefined} note={after.fee.note} />
-          {after.dueBack ? (
-            <View style={{ flexDirection: "row", gap: space.sm }}>
-              <ClockIcon size={20} color={color.text} />
-              <Text fontSize="text-md" style={{ flex: 1 }}>
-                {after.dueBack}
-              </Text>
-            </View>
           ) : null}
         </View>
-      ) : null}
 
-      {ready ? (
-        <Panel>
-          <LinkRow
-            title={noShow.title}
-            sub={noShow.sub}
-            disabled={!noShow.open || !can("no_show")}
-            onPress={() =>
-              navigation.navigate("BookingReport", {
-                number,
-                kind: "no_show",
-                role: "owner",
-                name: first,
-                mode: booking.delivery_mode,
-              })
-            }
+        {ready ? (
+          <View style={{ gap: 12 }}>
+            <Heading>{copy.letKnow}</Heading>
+            {/* Kit Chips that hug their labels, 8 apart; the row is at 60% while closed (2094:23337). One tap at a time:
+                no chip takes a tap while one is sending, before calls open or when the server does not offer it. */}
+            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, opacity: statusOff ? 0.6 : 1 }}>
+              {statusButtons("owner", booking.delivery_mode).map((button) => {
+                const sending = sendingStatus === button.status;
+                const off = statusOff || sendingStatus !== null;
+                return (
+                  <Chip
+                    key={button.status}
+                    label={button.label}
+                    selected={day.my_status === button.status}
+                    leading={sending ? <ActivityIndicator size="small" color={color.brandText} /> : undefined}
+                    onPress={off ? undefined : () => void tapStatus(button.status)}
+                    accessibilityLabel={button.label}
+                    accessibilityState={{ disabled: off, selected: day.my_status === button.status, busy: sending }}
+                    hitSlop={{ top: 2, bottom: 2 }}
+                  />
+                );
+              })}
+            </View>
+            {note ? (
+              <Text fontSize="text-xs" lineHeight={16} tone="dim" style={{ textAlign: "center" }}>
+                {note}
+              </Text>
+            ) : null}
+            <CallButton copy={callCopy("owner", day, first, now)} />
+          </View>
+        ) : null}
+
+        <View style={{ gap: 12 }}>
+          <Heading>At the handover</Heading>
+          <Steps steps={handoverSteps(booking, recorded)} />
+        </View>
+
+        {booking.claim_open ? (
+          <Notice tone="warning" icon="clock">
+            {`${first} reported the item as not as described. Renit decides by the end of tomorrow, and the code is paused until then.`}
+          </Notice>
+        ) : null}
+
+        {/* Not tied to the stage: after the code the record is still taken, and the payout
+            waits for it (review r1 #1). A basket's own record is drawn item by item below. */}
+        <RecordCardBody record={record} skip={skip} lift />
+        {basket ? <BasketRecord booking={booking} moment="handover" record={record} complete={flags.mine} watching={watching} /> : null}
+        <RecordCardBody record={theirRecord} />
+
+        {(recorded || flags.theirs) && !basket ? (
+          <MomentSets
+            number={number}
+            moment="handover"
+            side="owner"
+            otherName={first}
+            otherTitle={`${first}'s`}
+            // Read again only while a set is still to come and the server still takes one.
+            poll={watching && recordWanted("handover", booking) && !(flags.mine && flags.theirs)}
+            variant="shop"
           />
-        </Panel>
-      ) : null}
+        ) : null}
 
-      <Panel>
-        <GetHelp booking={booking} />
-      </Panel>
+        {recorded && otherSetOffered("handover", booking, flags.theirs, theirRecord.draft) ? (
+          <TextButton label={`${first}'s phone can't record?`} onPress={theirRecord.open} />
+        ) : null}
 
-      <Button variant="outline" onPress={() => navigation.navigate("ShopBooking", { number })}>
-        Booking details
-      </Button>
-    </ScrollView>
+        {codeShows ? (
+          <View style={{ gap: 12 }}>
+            <Heading>{copy.codeTitle}</Heading>
+            <Text fontSize="text-sm" lineHeight={20} tone="body">
+              {copy.codeSub}
+            </Text>
+            {waitsForRecord ? (
+              <Notice tone="warning" icon="warning">
+                {basket
+                  ? `Opens when every item's shots are in. ${first} ticks each item on their phone, then shows you the code.`
+                  : recordFirstNote(record.state === "uploading")}
+              </Notice>
+            ) : null}
+            {closed ? (
+              // Renit's desk can issue a new code while the two people are still at the counter (review r1 #10).
+              <TextButton
+                label={`${first} has a new code? Type it`}
+                onPress={() => {
+                  setClosed(false);
+                  setCodeError(null);
+                }}
+              />
+            ) : (
+              <CodeInput
+                fill
+                initialValue={design?.code}
+                round={round}
+                disabled={running === "code" || waitsForRecord}
+                onChange={(value) => (setCode(value), setCodeError(null))}
+              />
+            )}
+            {codeError ? (
+              <Text fontSize="text-sm" tone="danger" accessibilityRole="alert" style={{ textAlign: "center" }}>
+                {codeError}
+              </Text>
+            ) : null}
+            {/* The bar carries it, unless the shop's own record has taken the bar (§1.4). */}
+            {closed || !lifted ? null : (
+              <Button onPress={() => void start()} loading={running === "code"} disabled={startDisabled}>
+                Start the rental
+              </Button>
+            )}
+            <Text fontSize="text-xs" lineHeight={16} tone="dim" style={{ textAlign: "center" }}>
+              {`If ${first}'s phone is off and the code can't be shown, Renit's desk can finish the handover by phone.`}
+            </Text>
+          </View>
+        ) : null}
+
+        {ready && !can("enter_handover_code") && !booking.claim_open && !reached(day.call_from, now) ? (
+          <Notice icon="info">
+            {codeOpensCopy(first, day, now)}
+          </Notice>
+        ) : null}
+
+        {after ? (
+          // 2094:23454 "Rental started card": successWash, r12, p16, gap 16; the icons in black at 20, the tick at 24.
+          <View style={{ gap: 16, padding: 16, borderRadius: radius.button, backgroundColor: color.successWash }}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+              <CheckIcon size={24} color={color.success} />
+              <Text fontSize="text-md" lineHeight={24} fontWeight="font-bold" tone="success" style={{ flex: 1 }}>
+                {after.title}
+              </Text>
+            </View>
+            {after.payout ? (
+              <View style={{ flexDirection: "row", gap: 8 }}>
+                <BanknotesIcon size={20} color={color.text} />
+                <Text fontSize="text-md" lineHeight={24} style={{ flex: 1 }}>
+                  {after.payout}
+                </Text>
+              </View>
+            ) : null}
+            {waits ? (
+              <Text fontSize="text-sm" lineHeight={20} tone="body">
+                {waits}
+              </Text>
+            ) : null}
+            <MoneyLine label="Renit's fee" amount={after.fee.charged} struck={after.fee.struck ?? undefined} note={after.fee.note} />
+            {after.dueBack ? (
+              <View style={{ flexDirection: "row", gap: 8 }}>
+                <ClockIcon size={20} color={color.text} />
+                <Text fontSize="text-md" lineHeight={24} style={{ flex: 1 }}>
+                  {after.dueBack}
+                </Text>
+              </View>
+            ) : null}
+          </View>
+        ) : null}
+
+        {ready ? (
+          // Kit List row, full bleed. Closed, it takes no tap. The three-line, dim and padded look of 2094:23133 is
+          // ENG-431's ListRow opt-in (plan §1.6 R1–R3); until then the sub is one line.
+          <View style={{ marginHorizontal: -SCREEN_GUTTER }}>
+            <ListRow
+              label={noShow.title}
+              subLabel={noShow.sub ?? undefined}
+              accessibilityLabel={noShow.sub ? `${noShow.title} ${noShow.sub}` : noShow.title}
+              onPress={
+                !noShow.open || !can("no_show")
+                  ? undefined
+                  : () =>
+                      navigation.navigate("BookingReport", {
+                        number,
+                        kind: "no_show",
+                        role: "owner",
+                        name: first,
+                        mode: booking.delivery_mode,
+                      })
+              }
+            />
+          </View>
+        ) : null}
+
+        <GetHelp booking={booking} layout="list" />
+        <BookingDetailsRow number={number} />
+      </ScrollView>
+      {bar ? <BottomBar primary={bar} /> : null}
+    </>
   );
 }
 
@@ -348,6 +395,8 @@ function Handover({ booking, receivedAt, watching }: { booking: BookingShop; rec
  */
 export default function ShopHandoverScreen() {
   const { params } = useRoute<RouteProps<"ShopHandover">>();
+  // Dev-only seed from a design fixture (section 09): read under __DEV__, so a release build never takes one.
+  const design = __DEV__ ? (params as { design?: ShopDayDesign }).design : undefined;
   const focused = useIsFocused();
   const active = useAppActive();
   const watching = focused && active;
@@ -374,9 +423,9 @@ export default function ShopHandoverScreen() {
       {booking ? (
         courier ? (
           // B1: Renit's courier carries it, and the shop never meets the customer.
-          <CourierPack booking={booking} courier={courier} receivedAt={query.dataUpdatedAt} watching={watching} />
+          <CourierPack booking={booking} courier={courier} receivedAt={query.dataUpdatedAt} watching={watching} design={design} />
         ) : (
-          <Handover booking={booking} receivedAt={query.dataUpdatedAt} watching={watching} />
+          <Handover booking={booking} receivedAt={query.dataUpdatedAt} watching={watching} design={design} />
         )
       ) : query.isError ? (
         <BookingLoadError error={query.error} what="this booking" onRetry={() => void refetch()} />

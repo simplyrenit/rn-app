@@ -5,7 +5,7 @@ import { Text as NativeText, TextInput } from "react-native";
 // @ts-ignore
 import TestRenderer, { act } from "react-test-renderer";
 
-jest.mock("@/lib/theme", () => ({ useTheme: () => ({ color: { surface: "#fff", brand: "#635BE8", inputLine: "#ccc" } }) }));
+jest.mock("@/lib/theme", () => ({ useTheme: () => ({ color: { surface: "#fff", brand: "#635BE8", inputLine: "#ccc", line: "#E6E6E6" } }) }));
 jest.mock("@/components/core", () => {
   const { Text } = require("react-native");
   return { Text: ({ children }: any) => <Text>{children}</Text> };
@@ -112,6 +112,34 @@ describe("the six boxes over one input", () => {
     const renderer = mount({ round: 0 });
     act(() => input(renderer).props.onChangeText("481926"));
     act(() => renderer.update(<CodeInput onChange={(code) => changes.push(code)} round={1} />));
+    expect(shown(renderer)).toEqual(["", "", "", "", "", ""]);
+  });
+});
+
+describe("ENG-434: the boxes' size and the dev seed", () => {
+  const boxes = (renderer: any) =>
+    renderer.root.findAll((n: any) => n.type === "View" && n.props.style && n.props.style.height === 56);
+  const shown = (renderer: any): string[] =>
+    renderer.root.findAllByType(NativeText).map((t: any) => String(t.props.children ?? ""));
+
+  it("draws six 56-high boxes at most 44 wide by default (07 2089:26263), sharing the width with `fill` (09 2094:23133)", () => {
+    let renderer: any;
+    act(() => {
+      renderer = TestRenderer.create(<CodeInput onChange={() => undefined} />);
+    });
+    expect(boxes(renderer)).toHaveLength(CODE_LENGTH);
+    expect(boxes(renderer)[0].props.style.maxWidth).toBe(44);
+    act(() => renderer.update(<CodeInput onChange={() => undefined} fill />));
+    expect(boxes(renderer)[0].props.style.maxWidth).toBeUndefined();
+  });
+
+  it("keeps a seeded value after mount, and a new round still empties it", () => {
+    let renderer: any;
+    act(() => {
+      renderer = TestRenderer.create(<CodeInput onChange={() => undefined} round={0} initialValue="482913" />);
+    });
+    expect(shown(renderer)).toEqual(["4", "8", "2", "9", "1", "3"]);
+    act(() => renderer.update(<CodeInput onChange={() => undefined} round={1} initialValue="482913" />));
     expect(shown(renderer)).toEqual(["", "", "", "", "", ""]);
   });
 });

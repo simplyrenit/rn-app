@@ -9,6 +9,7 @@
  *
  * Reached only through the `__DEV__` require in networkUtils.ts: release bundles never contain it.
  */
+import type { CaptureDraft } from "@/lib/capture";
 import type { MyDetailsResponse } from "@/lib/my-details";
 import type { RootStackParamList } from "@/lib/types";
 import { fixtures as s02 } from "./02";
@@ -36,6 +37,11 @@ export type DevFixture = {
    * does not list then get a 404 rather than going to QA. Keep `firebase_uid` empty so chat's Firestore stays off.
    */
   session?: { user: MyDetailsResponse };
+  /**
+   * Capture records this phone seems to hold while the fixture is on (ENG-434, drafts.ts): `useCaptureDraft` returns the
+   * matching one after the real queue misses. Never queued, stored or uploaded.
+   */
+  drafts?: CaptureDraft[];
 };
 
 // Exported so a release bundle that contained this module would show it (README, release safety).

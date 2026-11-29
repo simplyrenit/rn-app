@@ -78,4 +78,18 @@ describe("BottomBar on the 2.1 kit (ENG-426)", () => {
     const label = renderer.root.findAllByType(Text).find((t: any) => t.props.children === "Back to your booking");
     expect(StyleSheet.flatten(label.props.style)).toMatchObject({ fontSize: 16, lineHeight: 24, color: "#000000" });
   });
+
+  it("draws a cta-text link with tone danger in dangerStrong; the default link stays purple (ENG-434, 2096:26964)", () => {
+    const color = (tone?: "danger") => {
+      const renderer = render({
+        layout: "cta-text",
+        primary: { label: "All good · show my code", onPress: noop },
+        secondary: { label: "Report a problem", onPress: noop, tone },
+      });
+      const label = renderer.root.findAllByType(Text).find((t: any) => t.props.children === "Report a problem");
+      return StyleSheet.flatten(label.props.style);
+    };
+    expect(color("danger")).toMatchObject({ color: "#D92D20", fontSize: 14, lineHeight: 21 });
+    expect(color().color).toBe("#635BE8");
+  });
 });

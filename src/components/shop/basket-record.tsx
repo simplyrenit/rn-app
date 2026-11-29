@@ -1,7 +1,7 @@
 import { captureQueue } from "@/backend/capture-jobs";
 import { capturesQueryKey, readKeptShotList, useCaptures, useShotList } from "@/backend/captures";
 import { GetHelp } from "@/components/booking/get-help";
-import { Notice, Panel, TextButton } from "@/components/booking/parts";
+import { Notice, Panel, TextButton, TickRow } from "@/components/booking/parts";
 import type { RecordHandle } from "@/components/capture/record-card";
 import { Button, Text } from "@/components/core";
 import { CheckBox } from "@/components/core/checkbox";
@@ -106,7 +106,9 @@ function ItemCard({
   const ticked = item.parts.filter((p) => p.ticked).length;
   const firstMissing = item.shots.find((s) => s.state === "missing")?.key;
   return (
-    <Panel style={{ padding: space.md, gap: space.sm }}>
+    // ENG-434: no frame draws a basket. It is built from the 09 parts: the r12 card at p16, the shop's tick rows
+    // (2095:24071), the used-up heading as a group header (2168:30910), and no card inside a card.
+    <Panel style={{ padding: 16, gap: space.sm }}>
       <View style={{ flexDirection: "row", alignItems: "flex-start", gap: space.sm }}>
         {moment === "return" ? (
           <CheckBox
@@ -145,8 +147,8 @@ function ItemCard({
         ))}
       </View>
       {item.parts.length > 0 ? (
-        <View style={{ gap: 2, paddingTop: space.sm, borderTopWidth: 1, borderTopColor: color.line }}>
-          <Text fontSize="text-sm" fontWeight="font-bold">
+        <View style={{ paddingTop: space.sm, borderTopWidth: 1, borderTopColor: color.line }}>
+          <Text role="groupHeader" tone="default" accessibilityRole="header">
             {`Parts · ${ticked} of ${item.parts.length}`}
           </Text>
           {/* ENG-451: the used-up parts (handover only) follow under their own sub-heading, as on the capture's checklist. */}
@@ -154,22 +156,21 @@ function ItemCard({
             group.length === 0 ? null : (
               <React.Fragment key={g}>
                 {g === 1 ? (
-                  <Text fontSize="text-sm" fontWeight="font-bold" accessibilityRole="header" style={{ marginTop: space.xs }}>
+                  <Text role="groupHeader" tone="default" accessibilityRole="header" style={{ marginTop: space.sm }}>
                     {USED_UP_HEADING}
                   </Text>
                 ) : null}
-                <View style={{ flexDirection: "row", flexWrap: "wrap", columnGap: space.md }}>
-                  {group.map((part) => (
-                    <View key={part.item} style={{ flexDirection: "row", alignItems: "center", minHeight: MIN_TOUCH_TARGET }}>
-                      <CheckBox
-                        checked={part.ticked}
-                        onPress={() => (locked ? undefined : onPart(part.item))}
-                        accessibilityLabel={`${item.title}: ${part.label}`}
-                      />
-                      <Text fontSize="text-md">{part.label}</Text>
-                    </View>
-                  ))}
-                </View>
+                {group.map((part, index) => (
+                  <TickRow
+                    key={part.item}
+                    variant="shop"
+                    first={index === 0}
+                    label={part.label}
+                    accessibilityLabel={`${item.title}: ${part.label}`}
+                    ticked={part.ticked}
+                    onPress={() => (locked ? undefined : onPart(part.item))}
+                  />
+                ))}
               </React.Fragment>
             )
           )}
@@ -316,7 +317,7 @@ export function BasketRecord({
           </Text>
           <Panel>
             {showVideo ? (
-              <View style={{ flexDirection: "row", alignItems: "center", gap: space.md, padding: space.md }}>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: space.md, padding: 16 }}>
                 <VideoCameraIcon size={22} color={color.text} />
                 <View style={{ flex: 1, gap: 2 }}>
                   <Text fontSize="text-md" fontWeight="font-bold">
@@ -341,21 +342,17 @@ export function BasketRecord({
               </View>
             ) : null}
             {idTick ? (
-              <View style={{ flexDirection: "row", alignItems: "center", gap: space.sm, padding: space.md, borderTopWidth: showVideo ? 1 : 0, borderTopColor: color.line }}>
-                <CheckBox
-                  checked={idTicked}
+              // The ID row as the capture's (2095:24071): the shop's tick row, inside this card's 16.
+              <View style={{ paddingHorizontal: 16, borderTopWidth: showVideo ? 1 : 0, borderTopColor: color.line }}>
+                <TickRow
+                  variant="shop"
+                  first
+                  label={`I checked ${first}'s ID`}
+                  sub="One tick for this visit, not per item. At the handover, with the ID in front of you."
+                  ticked={idTicked}
                   onPress={() => (locked ? undefined : change((d) => setIdMatch(d, !idTicked)))}
-                  accessibilityLabel={`I checked ${first}'s ID`}
+                  trailing={<UserIcon size={20} color={color.textDim} />}
                 />
-                <View style={{ flex: 1, gap: 2 }}>
-                  <Text fontSize="text-md" fontWeight="font-bold">
-                    {`I checked ${first}'s ID`}
-                  </Text>
-                  <Text fontSize="text-sm" tone="body">
-                    One tick for this visit, not per item. At the handover, with the ID in front of you.
-                  </Text>
-                </View>
-                <UserIcon size={20} color={color.textDim} />
               </View>
             ) : null}
           </Panel>
@@ -370,7 +367,7 @@ export function BasketRecord({
       ) : null}
 
       {left.length > 0 ? (
-        <Panel style={{ padding: space.md, gap: space.xs }}>
+        <Panel style={{ padding: 16, gap: space.xs }}>
           <Text fontSize="text-md" fontWeight="font-bold" accessibilityRole="header">
             {`${moment === "return" ? "Before your code" : "Before the code"} · ${pluralize(left.length, "thing")} left`}
           </Text>
@@ -384,7 +381,8 @@ export function BasketRecord({
               {row.action === "take" && row.shot ? <TextButton label="Take" onPress={() => record.openAt(row.shot!)} /> : null}
             </View>
           ))}
-          <View style={{ marginTop: space.xs, borderRadius: radius.card, borderWidth: 1, borderColor: color.line }}>
+          {/* A hairline, not a second card inside this one (REVIEW b3-02). */}
+          <View style={{ marginTop: space.xs, borderTopWidth: 1, borderTopColor: color.line }}>
             <GetHelp booking={booking} title="Call desk" />
           </View>
         </Panel>

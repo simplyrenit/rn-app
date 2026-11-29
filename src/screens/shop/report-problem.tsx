@@ -1,7 +1,7 @@
 import { findMyReport, reportDamage, useClaimKinds } from "@/backend/claims";
 import { shopBookingQueryKey, fetchShopBooking, useShopBooking } from "@/backend/shop-ring";
 import { GetHelp } from "@/components/booking/get-help";
-import { BookingLoadError, BookingLoading, BottomBar, Notice, Panel } from "@/components/booking/parts";
+import { BookingLoadError, BookingLoading, BottomBar, Notice } from "@/components/booking/parts";
 import { useServerNow } from "@/components/booking/use-server-now";
 import { Button, SubpageHeader, Text, TextField } from "@/components/core";
 import { ConfirmSheet } from "@/components/core/confirm-sheet";
@@ -21,7 +21,7 @@ import {
   parseRupees,
   reportUntilLine,
 } from "@/lib/claims";
-import { SCREEN_GUTTER, space } from "@/lib/design-tokens";
+import { SCREEN_GUTTER, density } from "@/lib/design-tokens";
 import { failedPhotosText, forgetAddresses, refusedFiles, urlsOf } from "@/lib/evidence";
 import { customerName } from "@/lib/shop-ring";
 import { toast } from "@/lib/toast";
@@ -30,6 +30,17 @@ import { BottomSheetModal } from "@gorhom/bottom-sheet";
 import { StackActions, useRoute } from "@react-navigation/native";
 import React, { useRef, useState } from "react";
 import { ScrollView, View } from "react-native";
+
+/** Dev only (ENG-434, the route-param seed): a design fixture's filled form and scroll offset (2097:28524). */
+interface Design {
+  statement?: string;
+  amount?: string;
+  photos?: EvidencePhoto[];
+  scrollY?: number;
+}
+
+/** The kit field draws its own form gap below; the Body's 16 gap stands in for it (09 2097:28524). */
+const FLUSH = { marginBottom: -density.fieldGap };
 import { useQueryClient } from "react-query";
 
 /** The longest statement sent. */
@@ -50,6 +61,9 @@ const MAX_STATEMENT = 500;
 export default function ShopReportProblemScreen() {
   const { params } = useRoute<RouteProps<"ShopReportProblem">>();
   const { number } = params;
+  // Release builds constant-fold `__DEV__`, so the seed is never read there.
+  const design = __DEV__ ? (params as { design?: Design }).design : undefined;
+  const scrollRef = useRef<ScrollView>(null);
   const navigation = useTypedNavigation();
   const queryClient = useQueryClient();
   const query = useShopBooking(number);
@@ -58,10 +72,10 @@ export default function ShopReportProblemScreen() {
   const confirm = useRef<BottomSheetModal>(null);
   const { running, run } = useGuardedTap();
   const kinds = useClaimKinds(booking?.claims);
-  const [statement, setStatement] = useState("");
+  const [statement, setStatement] = useState(design?.statement ?? "");
   // Whole rupees, as digits: money is whole rupees at launch.
-  const [amount, setAmount] = useState("");
-  const [photos, setPhotos] = useState<EvidencePhoto[]>([]);
+  const [amount, setAmount] = useState(design?.amount ?? "");
+  const [photos, setPhotos] = useState<EvidencePhoto[]>(design?.photos ?? []);
   const [error, setError] = useState<string | null>(null);
 
   if (!booking) {
@@ -137,49 +151,63 @@ export default function ShopReportProblemScreen() {
       }
     });
 
+  // Dev seed, on the next frame and again on layout: the bar mounts after the first layout (kyc/intro.tsx).
+  const seedScroll = design?.scrollY
+    ? () => requestAnimationFrame(() => scrollRef.current?.scrollTo({ y: design.scrollY, animated: false }))
+    : undefined;
+
   return (
     <NonScrollableContainer>
       <SubpageHeader title="Return" />
       <ScrollView
+        ref={scrollRef}
+        onContentSizeChange={seedScroll}
+        onLayout={seedScroll}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingHorizontal: SCREEN_GUTTER, paddingVertical: space.md, gap: space.md, paddingBottom: space.md }}
+        // 09 2097:28524 / 28598: Body 8 above, 32 below, 16 between.
+        contentContainerStyle={{ paddingHorizontal: SCREEN_GUTTER, paddingTop: 8, paddingBottom: 32, gap: 16 }}
       >
-        <View style={{ gap: 2 }}>
+        <View style={{ gap: 4 }}>
           <Text role="screenTitle" accessibilityRole="header">
             What's wrong with it?
           </Text>
-          <Text fontSize="text-md" tone="body">
+          <Text fontSize="text-sm" tone="dim">
             {[booking.number, booking.product.title, name].join(" · ")}
           </Text>
         </View>
 
         {blocked ? (
-          <Notice tone="warning" icon="info">
+          <Notice tone="warning" icon="warning">
             {blocked}
           </Notice>
         ) : (
           <>
-            <TextField
-              label="What happened"
-              value={statement}
-              onChangeText={setStatement}
-              multiline
-              maxLength={MAX_STATEMENT}
-              editable={!sending}
-              placeholder="Say what is damaged or missing, and how it was at the handover."
-              style={{ minHeight: 110 }}
-            />
-            <TextField
-              label="How much are you asking for?"
-              hint={damageMaxLine(booking.money)}
-              value={rupees === null ? "" : money(rupees)}
-              onChangeText={(text) => setAmount(String(parseRupees(text) ?? ""))}
-              keyboardType="number-pad"
-              editable={!sending}
-              placeholder="₹0"
-              accessibilityLabel="How much are you asking for, in rupees"
-            />
+            <View style={FLUSH}>
+              <TextField
+                label="What happened"
+                value={statement}
+                onChangeText={setStatement}
+                multiline
+                maxLength={MAX_STATEMENT}
+                editable={!sending}
+                placeholder="Say what is damaged or missing, and how it was at the handover."
+                // The frame's box: 98 high (three 24pt lines), 12 above and below the text.
+                style={{ minHeight: 98, paddingTop: 12, paddingBottom: 12, lineHeight: 24 }}
+              />
+            </View>
+            <View style={FLUSH}>
+              <TextField
+                label="How much are you asking for?"
+                hint={damageMaxLine(booking.money)}
+                value={rupees === null ? "" : money(rupees)}
+                onChangeText={(text) => setAmount(String(parseRupees(text) ?? ""))}
+                keyboardType="number-pad"
+                editable={!sending}
+                placeholder="₹0"
+                accessibilityLabel="How much are you asking for, in rupees"
+              />
+            </View>
             <Text role="sectionTitle" accessibilityRole="header">
               Return photos
             </Text>
@@ -189,18 +217,21 @@ export default function ShopReportProblemScreen() {
               addLabel={photos.length > 0 ? "Add another photo" : "Take a photo"}
               disabled={sending}
             />
-            <Notice tone="brand" icon="info">
-              {damageNotice(first)}
-            </Notice>
+            <Notice icon="info">{damageNotice(first)}</Notice>
           </>
         )}
         {/* "Nothing is left of the deposit… use Get help" has its way on right under the words. */}
-        <Panel>
-          <GetHelp booking={booking} />
-        </Panel>
+        <GetHelp booking={booking} layout="list" />
+        {!blocked && until ? (
+          <Text fontSize="text-xs" tone="dim" style={{ textAlign: "center" }}>
+            {until}
+          </Text>
+        ) : null}
       </ScrollView>
       <BottomBar>
         {blocked ? (
+          // The legacy outline Button already draws the frame's brand Secondary (2097:28598); `BarAction.variant`
+          // would draw the neutral one.
           <Button variant="outline" onPress={() => navigation.goBack()}>
             Go back
           </Button>
@@ -214,11 +245,6 @@ export default function ShopReportProblemScreen() {
             <Button loading={sending} disabled={sending || hold !== null} onPress={() => confirm.current?.present()}>
               Send to Renit
             </Button>
-            {until ? (
-              <Text fontSize="text-xs" tone="body" style={{ textAlign: "center" }}>
-                {until}
-              </Text>
-            ) : null}
           </>
         )}
       </BottomBar>

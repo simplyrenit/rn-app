@@ -9,7 +9,7 @@ import { resolveButtonStyle } from "../core/button";
 
 const resolve = (
   variant: "primary" | "outline" | "warning" | "ghost",
-  extra: { size?: "default" | "compact"; tone?: "tonal" | "neutral" | "brand" | "muted"; blocked?: boolean } = {}
+  extra: { size?: "default" | "compact"; tone?: "tonal" | "neutral" | "brand" | "muted" | "danger"; blocked?: boolean } = {}
 ) =>
   resolveButtonStyle(
     { variant, size: extra.size ?? "default", tone: extra.tone, blocked: extra.blocked ?? false },
@@ -127,5 +127,14 @@ describe("Button on the 2.1 kit (ENG-426)", () => {
     expect(container.backgroundColor).toBe(darkColors.surface);
     expect(container.shadowOpacity).toBe(0);
     expect(label.color).toBe(darkColors.brandText);
+  });
+
+  it("draws ghost tone=danger as the red Text link, Bold 14/21 #D92D20 in the same 44 box (ENG-434, 2096:26964)", () => {
+    const { container, label } = resolve("ghost", { tone: "danger" });
+    expect(container).toMatchObject({ minHeight: 44, paddingHorizontal: 0, backgroundColor: "transparent" });
+    expect(label).toEqual({ color: "#D92D20", fontSize: "text-sm", fontWeight: "font-bold", lineHeight: 21 });
+    expect(label.color).toBe(lightColors.dangerStrong);
+    // Disabled dims it like every other non-primary.
+    expect(resolve("ghost", { tone: "danger", blocked: true }).label.color).toBe(lightColors.textDim);
   });
 });

@@ -6,7 +6,7 @@ import { useAppActive } from "@/components/booking/use-app-active";
 import { PaymentsList } from "@/components/booking/payments-list";
 import { useServerNow } from "@/components/booking/use-server-now";
 import { EvidenceStrip } from "@/components/claims/evidence";
-import { Button, SubpageHeader, Text, TextField } from "@/components/core";
+import { BottomBar, Button, SubpageHeader, Text, TextField } from "@/components/core";
 import { ConfirmSheet } from "@/components/core/confirm-sheet";
 import { NonScrollableContainer } from "@/components/core/non-scrollable-container";
 import { EvidencePhoto, PhotoRow, discardEvidence, uploadPhotos } from "@/components/handover/photo-row";
@@ -34,7 +34,7 @@ import {
   sideOf,
   statusBanner,
 } from "@/lib/claims";
-import { SCREEN_GUTTER, radius, space } from "@/lib/design-tokens";
+import { SCREEN_GUTTER, density } from "@/lib/design-tokens";
 import { failedPhotosText, forgetAddresses, refusedFiles, urlsOf } from "@/lib/evidence";
 import { useTheme } from "@/lib/theme";
 import { toast } from "@/lib/toast";
@@ -43,20 +43,41 @@ import { BottomSheetModal } from "@gorhom/bottom-sheet";
 import { useIsFocused, useRoute } from "@react-navigation/native";
 import React, { useEffect, useRef, useState } from "react";
 import { ScrollView, View } from "react-native";
-import { CheckCircleIcon, ClockIcon } from "react-native-heroicons/outline";
+import { CheckCircleIcon, CheckIcon, ClockIcon } from "react-native-heroicons/outline";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useQuery, useQueryClient } from "react-query";
 
 /** The longest reply sent. The server may be stricter and then says so in its own words. */
 const MAX_REPLY = 1000;
 
-/** A titled card: the heading, then what is under it. */
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+/** Dev only (ENG-434, the route-param seed): a design fixture's reply draft and scroll offset (2097:28706, crops). */
+interface Design {
+  reply?: string;
+  photos?: EvidencePhoto[];
+  scrollY?: number;
+}
+
+/**
+ * A titled block: the heading, then what is under it. The shop's side (09 2097:28652) draws it bare, 8 between; the
+ * customer's side keeps its card until ENG-432 restyles 07 (2089:33857 draws a bordered section).
+ */
+function Section({ title, owner, gap = 8, children }: { title: string; owner: boolean; gap?: number; children: React.ReactNode }) {
+  const heading = (
+    <Text fontSize="text-md" fontWeight="font-bold" accessibilityRole="header">
+      {title}
+    </Text>
+  );
+  if (owner) {
+    return (
+      <View style={{ gap }}>
+        {heading}
+        {children}
+      </View>
+    );
+  }
   return (
-    <Panel style={{ padding: space.md, gap: space.sm }}>
-      <Text fontSize="text-md" fontWeight="font-bold" accessibilityRole="header">
-        {title}
-      </Text>
+    <Panel style={{ padding: 14, gap: 8 }}>
+      {heading}
       {children}
     </Panel>
   );
@@ -71,12 +92,27 @@ function Section({ title, children }: { title: string; children: React.ReactNode
  * the answer never comes, the claim is read again: a reply that is there means it
  * got through, so the person is never invited to send it twice.
  */
-function ReplyForm({ claim, due, now }: { claim: Claim; due: string; now: Date }) {
+function useReplyForm({
+  claim,
+  due,
+  now,
+  open,
+  owner,
+  seed,
+}: {
+  claim: Claim;
+  due: string;
+  now: Date;
+  /** The reply view is the form: only then are the body, the bar and the sheet drawn. */
+  open: boolean;
+  owner: boolean;
+  seed?: Design;
+}): { body: React.ReactNode; bar: React.ReactNode; sheet: React.ReactNode } | null {
   const queryClient = useQueryClient();
   const confirm = useRef<BottomSheetModal>(null);
   const { running, run } = useGuardedTap();
-  const [text, setText] = useState("");
-  const [photos, setPhotos] = useState<EvidencePhoto[]>([]);
+  const [text, setText] = useState(seed?.reply ?? "");
+  const [photos, setPhotos] = useState<EvidencePhoto[]>(seed?.photos ?? []);
   const [error, setError] = useState<string | null>(null);
   const sending = running !== null;
   const hold = replyHold(text);
@@ -121,35 +157,47 @@ function ReplyForm({ claim, due, now }: { claim: Claim; due: string; now: Date }
       }
     });
 
-  return (
-    <Section title="Reply to this claim">
-      <Text fontSize="text-sm" tone="body">
-        {`You can reply once, by ${deadlineLabel(due, now)}. Say what happened and add photos if you have them.`}
-      </Text>
-      <TextField
-        value={text}
-        onChangeText={setText}
-        multiline
-        maxLength={MAX_REPLY}
-        editable={!sending}
-        placeholder="For example: the remote was in the bag's side pocket."
-        accessibilityLabel="Your reply"
-        style={{ minHeight: 110 }}
+  if (!open) return null;
+  return {
+    // 09 2097:28706: the heading, the line, the box and the photos 12 apart (07 2089:33857: 8).
+    body: (
+      <Section title="Reply to this claim" owner={owner} gap={12}>
+        <Text fontSize="text-sm" tone="body">
+          {`You can reply once, by ${deadlineLabel(due, now)}. Say what happened and add photos if you have them.`}
+        </Text>
+        <View style={{ marginBottom: -density.fieldGap }}>
+          <TextField
+            value={text}
+            onChangeText={setText}
+            multiline
+            maxLength={MAX_REPLY}
+            editable={!sending}
+            placeholder="For example: the remote was in the bag's side pocket."
+            accessibilityLabel="Your reply"
+            // The frame's box: 110 high, 12 above and below its 24pt lines.
+            style={{ minHeight: 110, paddingTop: 12, paddingBottom: 12, lineHeight: 24 }}
+          />
+        </View>
+        <PhotoRow photos={photos} onChange={setPhotos} addLabel={photos.length > 0 ? "Add another photo" : "Add a photo"} disabled={sending} />
+        {/* The bar is the kit's one button, so what holds or refused it is said at the end of the form. */}
+        {error ? (
+          <Text fontSize="text-sm" tone="danger" accessibilityRole="alert">
+            {error}
+          </Text>
+        ) : null}
+        {hold ? (
+          <Text fontSize="text-xs" tone="dim">
+            {hold}
+          </Text>
+        ) : null}
+      </Section>
+    ),
+    bar: (
+      <BottomBar
+        primary={{ label: "Send reply", onPress: () => confirm.current?.present(), loading: sending, disabled: sending || hold !== null }}
       />
-      <PhotoRow photos={photos} onChange={setPhotos} addLabel={photos.length > 0 ? "Add another photo" : "Add a photo"} disabled={sending} />
-      {error ? (
-        <Text fontSize="text-sm" tone="danger" accessibilityRole="alert">
-          {error}
-        </Text>
-      ) : null}
-      <Button loading={sending} disabled={sending || hold !== null} onPress={() => confirm.current?.present()}>
-        Send reply
-      </Button>
-      {hold ? (
-        <Text fontSize="text-xs" tone="body" style={{ textAlign: "center" }}>
-          {hold}
-        </Text>
-      ) : null}
+    ),
+    sheet: (
       <ConfirmSheet
         ref={confirm}
         title="Send your reply?"
@@ -161,11 +209,11 @@ function ReplyForm({ claim, due, now }: { claim: Claim; due: string; now: Date }
           void send();
         }}
       />
-    </Section>
-  );
+    ),
+  };
 }
 
-function ClaimBody({ read, receivedAt }: { read: ClaimRead; receivedAt: number }) {
+function ClaimBody({ read, receivedAt, design }: { read: ClaimRead; receivedAt: number; design?: Design }) {
   const navigation = useTypedNavigation();
   const { color } = useTheme();
   const insets = useSafeAreaInsets();
@@ -210,153 +258,196 @@ function ClaimBody({ read, receivedAt }: { read: ClaimRead; receivedAt: number }
   const returnLine =
     role === "customer" && claim.lines.length === 0 ? faultReturnLine(claim, faultReturnTarget(claim, first, chain.data), now) : null;
   const raised = claim.created_at ? momentLabel(claim.created_at, now) : "";
+  // The shop's side is 09's look (2097:28652 / 28706 / 28775); where 07 draws the customer's side differently it is kept
+  // for ENG-432.
+  const owner = role === "owner";
+  // Called on every render, before anything returns, so the form's state and its one-send guard stay put.
+  const form = useReplyForm({
+    claim,
+    due: reply.kind === "form" ? reply.due : "",
+    now,
+    open: reply.kind === "form",
+    owner,
+    seed: design,
+  });
+  const scrollRef = useRef<ScrollView>(null);
+  // Dev seed, on the next frame and again on layout: the bar mounts after the first layout (kyc/intro.tsx).
+  const seedScroll = design?.scrollY
+    ? () => requestAnimationFrame(() => scrollRef.current?.scrollTo({ y: design.scrollY, animated: false }))
+    : undefined;
 
   return (
-    <ScrollView
-      showsVerticalScrollIndicator={false}
-      keyboardShouldPersistTaps="handled"
-      contentContainerStyle={{ paddingHorizontal: SCREEN_GUTTER, paddingVertical: space.md, gap: space.md, paddingBottom: insets.bottom + space.lg }}
-    >
-      <View style={{ gap: 2 }}>
-        <Text role="screenTitle" accessibilityRole="header">
-          {kindLabel(claim.kind)}
-        </Text>
-        <Text fontSize="text-md" tone="body">
-          {claimBookingLine(claim)}
-        </Text>
-      </View>
-
-      <View
-        accessible
-        accessibilityLabel={banner.sub ? `${banner.title}. ${banner.sub}` : banner.title}
-        style={{
-          flexDirection: "row",
-          gap: space.md,
-          padding: space.md,
-          borderRadius: radius.card,
-          borderWidth: 1,
-          borderColor: banner.tone === "brand" ? color.brandPanelLine : color.line,
-          backgroundColor: banner.tone === "brand" ? color.brandPanel : color.surfaceRaised,
+    <>
+      <ScrollView
+        ref={scrollRef}
+        onContentSizeChange={seedScroll}
+        onLayout={seedScroll}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        // Body 8 above and 32 below (both 07 and 09); the bar, when there is one, carries the home inset.
+        contentContainerStyle={{
+          paddingHorizontal: SCREEN_GUTTER,
+          paddingTop: 8,
+          paddingBottom: 32 + (form ? 0 : insets.bottom),
+          gap: owner ? 24 : 14,
         }}
       >
-        {claim.status === "open" ? <ClockIcon size={24} color={color.brandText} /> : <CheckCircleIcon size={24} color={color.textBody} />}
-        <View style={{ flex: 1, gap: 2 }}>
-          <Text fontSize="text-md" fontWeight="font-bold">
-            {banner.title}
+        <View style={{ gap: 4 }}>
+          <Text role="screenTitle" accessibilityRole="header">
+            {kindLabel(claim.kind)}
           </Text>
-          {banner.sub ? (
-            <Text fontSize="text-sm" tone="body">
-              {banner.sub}
-            </Text>
-          ) : null}
+          <Text fontSize="text-sm" tone="dim">
+            {claimBookingLine(claim)}
+          </Text>
         </View>
-      </View>
 
-      <Section title="What was reported">
-        <Text fontSize="text-sm" tone="body">
-          {[raisedByLine(claim, role), raised ? `Sent ${raised}.` : null].filter(Boolean).join(" ")}
-        </Text>
-        {claim.statement ? <Text fontSize="text-md">{claim.statement}</Text> : null}
-        {amounts.map((line) => (
-          <Text key={line} fontSize="text-md" fontWeight="font-bold">
-            {line}
-          </Text>
-        ))}
-        <EvidenceStrip urls={claim.evidence} label="Photo" />
-      </Section>
-
-      {returnLine ? (
-        <Notice tone="warning" icon="clock">
-          {returnLine}
-        </Notice>
-      ) : null}
-
-      {reply.kind === "sent" ? (
-        <Section title={role === null ? "The reply" : againstMe(claim, role) ? "Your reply" : `${other[0].toUpperCase()}${other.slice(1)}'s reply`}>
-          <Text fontSize="text-md">{reply.reply.text}</Text>
-          {reply.reply.at ? (
-            <Text fontSize="text-xs" tone="body">
-              {`Sent ${momentLabel(reply.reply.at, now)}`}
-            </Text>
-          ) : null}
-          <EvidenceStrip urls={reply.reply.evidence} label="Reply photo" />
-        </Section>
-      ) : reply.kind === "form" ? (
-        <ReplyForm claim={claim} due={reply.due} now={now} />
-      ) : reply.kind === "late" ? (
-        <Notice tone="warning" icon="clock">
-          {`The time to reply has passed (${deadlineLabel(reply.due, now)}). Renit decides from what it has.`}
-        </Notice>
-      ) : reply.kind === "waiting" ? (
-        <Text fontSize="text-sm" tone="body">
-          {`${other[0].toUpperCase()}${other.slice(1)} can reply once, until ${deadlineLabel(reply.due, now)}.`}
-        </Text>
-      ) : reply.kind === "none_sent" ? (
-        <Text fontSize="text-sm" tone="body">
-          No reply was sent.
-        </Text>
-      ) : null}
-
-      {claim.status === "decided" || claim.decision_note ? (
-        <Section title={claim.status === "decided" ? "What Renit decided" : "From Renit"}>
-          {claim.decision_note ? <Text fontSize="text-md">{claim.decision_note}</Text> : null}
-          {rows.length > 0 ? (
-            <View>
-              {rows.map((row, index) => (
-                <View
-                  key={row.key}
-                  accessible
-                  accessibilityLabel={`${row.label}. ${row.title}${row.amount ? `. ${row.amount}` : ""}`}
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    gap: space.md,
-                    paddingVertical: space.sm,
-                    borderTopWidth: index === 0 ? 0 : 1,
-                    borderTopColor: color.line,
-                  }}
-                >
-                  <View style={{ flex: 1, gap: 2 }}>
-                    <Text fontSize="text-md" fontWeight="font-bold">
-                      {row.title}
-                    </Text>
-                    <Text fontSize="text-sm" tone="body">
-                      {row.label}
-                    </Text>
-                  </View>
-                  {row.amount ? (
-                    <Text fontSize="text-md" fontWeight="font-bold">
-                      {row.amount}
-                    </Text>
-                  ) : null}
-                </View>
-              ))}
-            </View>
-          ) : null}
-          {claim.decided_at ? (
-            <Text fontSize="text-xs" tone="body">
-              {`Decided ${momentLabel(claim.decided_at, now)}`}
-            </Text>
-          ) : null}
-        </Section>
-      ) : null}
-
-      {refunded && booking.data ? <PaymentsList booking={booking.data} /> : null}
-
-      {/* The claim has the booking's number; the booking's `can` offers `get_help` to either party, so the row is offered here. */}
-      <Panel>
-        <GetHelp booking={{ number: bookingNumber, can: ["get_help"] }} />
-      </Panel>
-
-      {role ? (
-        <Button
-          variant="outline"
-          onPress={() => navigation.navigate(role === "customer" ? "Booking" : "ShopBooking", { number: bookingNumber })}
+        <View
+          accessible
+          accessibilityLabel={banner.sub ? `${banner.title}. ${banner.sub}` : banner.title}
+          style={{
+            flexDirection: "row",
+            // 07 and 09 agree: 16 inside a 1pt edge, 12 between, r12.
+            gap: 12,
+            padding: 16,
+            borderRadius: 12,
+            borderWidth: 1,
+            borderColor: banner.tone === "brand" ? color.brandPanelLine : color.line,
+            backgroundColor: banner.tone === "brand" ? color.brandPanel : color.surfaceMuted,
+          }}
         >
-          Open the booking
-        </Button>
-      ) : null}
-    </ScrollView>
+          {claim.status === "open" ? (
+            <ClockIcon size={24} color={color.brandText} />
+          ) : owner ? (
+            // 09 2097:28775 draws the bare check; 07 2089:33989 the circled one.
+            <CheckIcon size={24} color={color.textBody} />
+          ) : (
+            <CheckCircleIcon size={24} color={color.textBody} />
+          )}
+          <View style={{ flex: 1, gap: owner ? 4 : 2 }}>
+            <Text fontSize="text-md" fontWeight="font-bold">
+              {banner.title}
+            </Text>
+            {banner.sub ? (
+              <Text fontSize="text-sm" tone="body">
+                {banner.sub}
+              </Text>
+            ) : null}
+          </View>
+        </View>
+
+        <Section title="What was reported" owner={owner}>
+          <Text fontSize="text-sm" tone="body">
+            {[raisedByLine(claim, role), raised ? `Sent ${raised}.` : null].filter(Boolean).join(" ")}
+          </Text>
+          {claim.statement ? <Text fontSize="text-md">{claim.statement}</Text> : null}
+          {amounts.map((line) => (
+            <Text key={line} fontSize="text-md" fontWeight="font-bold">
+              {line}
+            </Text>
+          ))}
+          <EvidenceStrip urls={claim.evidence} label="Photo" />
+        </Section>
+
+        {returnLine ? (
+          <Notice tone="warning" icon="clock">
+            {returnLine}
+          </Notice>
+        ) : null}
+
+        {reply.kind === "sent" ? (
+          <Section
+            title={role === null ? "The reply" : againstMe(claim, role) ? "Your reply" : `${other[0].toUpperCase()}${other.slice(1)}'s reply`}
+            owner={owner}
+          >
+            <Text fontSize="text-md">{reply.reply.text}</Text>
+            {reply.reply.at ? (
+              <Text fontSize="text-xs" tone="dim">
+                {`Sent ${momentLabel(reply.reply.at, now)}`}
+              </Text>
+            ) : null}
+            <EvidenceStrip urls={reply.reply.evidence} label="Reply photo" />
+          </Section>
+        ) : form ? (
+          form.body
+        ) : reply.kind === "late" ? (
+          <Notice tone="warning" icon="clock">
+            {`The time to reply has passed (${deadlineLabel(reply.due, now)}). Renit decides from what it has.`}
+          </Notice>
+        ) : reply.kind === "waiting" ? (
+          <Text fontSize="text-sm" tone="body">
+            {`${other[0].toUpperCase()}${other.slice(1)} can reply once, until ${deadlineLabel(reply.due, now)}.`}
+          </Text>
+        ) : reply.kind === "none_sent" ? (
+          <Text fontSize="text-sm" tone="body">
+            No reply was sent.
+          </Text>
+        ) : null}
+
+        {claim.status === "decided" || claim.decision_note ? (
+          <Section title={claim.status === "decided" ? "What Renit decided" : "From Renit"} owner={owner}>
+            {claim.decision_note ? <Text fontSize="text-md">{claim.decision_note}</Text> : null}
+            {rows.length > 0 ? (
+              <View>
+                {rows.map((row, index) => (
+                  <View
+                    key={row.key}
+                    accessible
+                    accessibilityLabel={`${row.label}. ${row.title}${row.amount ? `. ${row.amount}` : ""}`}
+                    style={{
+                      flexDirection: "row",
+                      alignItems: "center",
+                      // 09 2097:28775's effect row: 8 above and below, 16 to the amount (07 2089:33989: 12).
+                      gap: owner ? 16 : 14,
+                      paddingVertical: 8,
+                      borderTopWidth: index === 0 ? 0 : 1,
+                      borderTopColor: color.line,
+                    }}
+                  >
+                    <View style={{ flex: 1, gap: 2 }}>
+                      <Text fontSize="text-md" fontWeight="font-bold">
+                        {row.title}
+                      </Text>
+                      <Text fontSize="text-sm" tone="body">
+                        {row.label}
+                      </Text>
+                    </View>
+                    {row.amount ? (
+                      <Text fontSize="text-md" fontWeight="font-bold">
+                        {row.amount}
+                      </Text>
+                    ) : null}
+                  </View>
+                ))}
+              </View>
+            ) : null}
+            {claim.decided_at ? (
+              <Text fontSize="text-xs" tone="dim">
+                {`Decided ${momentLabel(claim.decided_at, now)}`}
+              </Text>
+            ) : null}
+          </Section>
+        ) : null}
+
+        {refunded && booking.data ? <PaymentsList booking={booking.data} /> : null}
+
+        {/* The claim has the booking's number; the booking's `can` offers `get_help` to either party, so the row is offered here.
+            07 and 09 both draw it as the kit List row. */}
+        <GetHelp booking={{ number: bookingNumber, can: ["get_help"] }} layout="list" />
+
+        {role ? (
+          // The kit Secondary at 44, as 07 and 09 both draw it.
+          <Button
+            variant="outline"
+            size="compact"
+            onPress={() => navigation.navigate(role === "customer" ? "Booking" : "ShopBooking", { number: bookingNumber })}
+          >
+            Open the booking
+          </Button>
+        ) : null}
+      </ScrollView>
+      {form?.bar}
+      {form?.sheet}
+    </>
   );
 }
 
@@ -370,6 +461,8 @@ function ClaimBody({ read, receivedAt }: { read: ClaimRead; receivedAt: number }
 export default function ClaimScreen() {
   const { params } = useRoute<RouteProps<"Claim">>();
   const { id } = params;
+  // Release builds constant-fold `__DEV__`, so the seed is never read there.
+  const design = __DEV__ ? (params as { design?: Design }).design : undefined;
   const focused = useIsFocused();
   const active = useAppActive();
   const watching = focused && active;
@@ -399,7 +492,7 @@ export default function ClaimScreen() {
     <NonScrollableContainer>
       <SubpageHeader title="Claim" />
       {query.data ? (
-        <ClaimBody read={query.data} receivedAt={query.dataUpdatedAt} />
+        <ClaimBody read={query.data} receivedAt={query.dataUpdatedAt} design={design} />
       ) : query.isError ? (
         <BookingLoadError error={query.error} what="this claim" onRetry={() => void refetch()} />
       ) : (
