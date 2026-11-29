@@ -66,6 +66,9 @@ const handoverReady: BookingShop = {
 // payout waits for it. Kabir's set is in.
 const started: BookingShop = {
   ...kabir,
+  // The frame draws no ID line under "Record its condition", which the code prints whenever the booking asks for the ID
+  // match; a booking that does not ask is the state the frame shows.
+  id_match_required: false,
   stage: "out",
   handover_at: at("23", "10:14"),
   money: {

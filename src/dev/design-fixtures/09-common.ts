@@ -50,7 +50,17 @@ export const help = {
  * "". The grey tile is the frames' flat #F2F2F2 photo; the radio and VR tiles are 3x crops of 2096:26964 / 2096:27377
  * (Figwright was not connected for `save_image_fills`).
  */
-const asset = (source: number): string => Image.resolveAssetSource(source)?.uri ?? "";
+export const asset = (source: number): string => pathUri(Image.resolveAssetSource(source)?.uri ?? "");
+
+/**
+ * Metro serves a dev asset as `…/assets/?unstable_path=<file>&…`, and the capture tiles cache by the URL before its
+ * query (signed URLs, `sets.tsx`), so every bundled tile would share one cache entry and show whichever loaded first.
+ * Metro serves the same file at `…/assets/<file>?…`, which gives each tile its own key.
+ */
+const pathUri = (uri: string): string => {
+  const m = uri.match(/^(.*\/assets\/)\?unstable_path=([^&]*)&?(.*)$/);
+  return m ? `${m[1]}${decodeURIComponent(m[2]).replace(/^\.\//, "")}?${m[3]}` : uri;
+};
 export const GREY_TILE = asset(require("../assets/09a/design-grey-tile.png"));
 export const RADIO_TILE = asset(require("../assets/09a/design-radio-tile.png"));
 export const VR_TILE = asset(require("../assets/09a/design-vr-tile.png"));

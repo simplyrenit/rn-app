@@ -1,7 +1,6 @@
 import type { EvidencePhoto } from "@/components/handover/photo-row";
 import type { BookingShop } from "@/lib/shop-booking";
-import { Image } from "react-native";
-import { GREY_TILE, at, help, shopUser } from "./09-common";
+import { GREY_TILE, asset, at, help, shopUser } from "./09-common";
 import type { DevFixture } from "./registry";
 
 /**
@@ -18,7 +17,7 @@ import type { DevFixture } from "./registry";
 
 // A 3x crop of the frames' radio evidence (2097:28524 / 28652 / 28775, square at 72; Figwright's image export timed out).
 // 09-common's GREY_TILE is the flat #F2F2F2 photo. Jest resolves no asset source.
-const RADIO: string = Image.resolveAssetSource(require("../assets/09c/radio-photo.png"))?.uri ?? "";
+const RADIO: string = asset(require("../assets/09c/radio-photo.png"));
 const photo = (uri: string): EvidencePhoto => ({ uri, url: null });
 
 const session = { user: shopUser };
