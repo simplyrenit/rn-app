@@ -218,6 +218,11 @@ export interface ListingDraft {
    * changes, so Review shows the new one's defaults.
    */
   items?: ListingItems | null;
+  /**
+   * ENG-468: what the model guessed when it left the category blank, best first, offered as one-tap picks while the
+   * category is empty. Dropped with the photos they were read from. Absent on older drafts and runs.
+   */
+  categorySuggestions?: CategoryValue[];
 }
 
 // ---- Wire shapes (IMPLEMENTATION.md §4.6) ----------------------------------
@@ -243,6 +248,8 @@ export interface FieldEvent {
   value: unknown;
   confidence?: number;
   evidence?: string;
+  /** ENG-468: on a blank category, the model's top guesses (each also has a `slug`). */
+  suggestions?: unknown;
 }
 
 export interface WarningEvent {

@@ -20,6 +20,7 @@ import {
 import { NonScrollableContainer } from "@/components/core/non-scrollable-container";
 import { SegmentedChoice } from "@/components/core/segmented-choice";
 import { CategorySheet } from "@/components/list-flow/category-sheet";
+import { CategorySuggestions } from "@/components/list-flow/category-suggestions";
 import {
   CONDITION_HINT,
   CONDITION_LABEL,
@@ -544,8 +545,13 @@ export default function ListReviewScreen() {
   const categoryLabel = f.category.value
     ? `${categoryDisplayName(f.category.value.title)} · ${categoryDisplayName(f.category.value.parent)}`
     : null;
+  // ENG-468: the server sends guesses only when step 2 filled the fields for the first one, so picking it needs no
+  // second run.
+  const firstGuess = draft.categorySuggestions?.[0];
+  const pickedFirstGuess = Boolean(firstGuess?.id && f.category.value?.id === firstGuess.id);
   const showFillRest =
     aiMissedItem &&
+    !pickedFirstGuess &&
     run.status === "done" &&
     f.category.source === "user" &&
     Boolean(f.category.value) &&
@@ -579,6 +585,7 @@ export default function ListReviewScreen() {
   };
 
   const specs = currentSpecs(draft);
+  const suggestions = draft.categorySuggestions ?? [];
   const categorySection = (
     <>
       <Animated.View
@@ -587,26 +594,38 @@ export default function ListReviewScreen() {
         style={{ marginBottom: SECTION_GAP, gap: LABEL_GAP }}
       >
         <Text role="fieldLabel">{labelWithSource("Category", f.category.source)}</Text>
-        {/* The label, not the value: the app attaching the id to the model's
-            category is not a new value, and must not wash the field again. */}
-        <AiValueFade value={categoryLabel} active={f.category.source === "ai"}>
-          <PickerField
-            icon={
-              <CategoryIcon
-                name={f.category.value?.parent ?? ""}
-                size={20}
-                color={f.category.value ? color.text : color.textDim}
-              />
-            }
-            value={categoryLabel}
-            placeholder="Choose a category"
-            onPress={() => {
+        {/* ENG-468: while the model was unsure, its guesses in place of the empty field. */}
+        {!f.category.value && suggestions.length > 0 ? (
+          <CategorySuggestions
+            suggestions={suggestions}
+            onPick={onCategory}
+            onBrowse={() => {
               if (design) return;
               categorySheet.current?.present();
             }}
-            accessibilityLabel={categoryLabel ? `Category, ${categoryLabel}` : "Choose a category"}
           />
-        </AiValueFade>
+        ) : (
+          /* The label, not the value: the app attaching the id to the model's
+             category is not a new value, and must not wash the field again. */
+          <AiValueFade value={categoryLabel} active={f.category.source === "ai"}>
+            <PickerField
+              icon={
+                <CategoryIcon
+                  name={f.category.value?.parent ?? ""}
+                  size={20}
+                  color={f.category.value ? color.text : color.textDim}
+                />
+              }
+              value={categoryLabel}
+              placeholder="Choose a category"
+              onPress={() => {
+                if (design) return;
+                categorySheet.current?.present();
+              }}
+              accessibilityLabel={categoryLabel ? `Category, ${categoryLabel}` : "Choose a category"}
+            />
+          </AiValueFade>
+        )}
         {showFillRest ? (
           <Button variant="outline" size="compact" onPress={fillForCategory}>
             Fill the rest for this category

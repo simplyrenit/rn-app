@@ -2595,7 +2595,8 @@ export function stagePill(
     case "cancelled_by_owner":
       return { label: "Cancelled by owner", tone: "neutral" };
     case "lapsed_unpaid":
-      return { label: "Lapsed", tone: "warning" };
+      // Neutral, as the other closed exits (06 2089:30215, REVIEW b3-09 semantic tones).
+      return { label: "Lapsed", tone: "neutral" };
     case "no_show":
       // Whose no-show it was matters: the shop not coming is not a mark beside the customer's name.
       return booking.exit_reason === "owner"
@@ -2611,7 +2612,8 @@ export function stagePill(
       if (booking.ring_state === "waiting_to_open") return { label: "Asked at opening", tone: "warning" };
       return { label: "Asking the owner", tone: "warning" };
     case "accepted":
-      return { label: "Accepted", tone: "brand" };
+      // The shop said yes: success, as Ready (06 2089:30076, REVIEW b3-09).
+      return { label: "Accepted", tone: "success" };
     case "confirmed":
       return { label: "Confirmed", tone: "brand" };
     case "ready":

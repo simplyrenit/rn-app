@@ -151,6 +151,20 @@ describe("CancelSheet", () => {
     expect(texts().join(" ")).not.toContain("delivery fee");
   });
 
+  it("pay-rent's basket (06 2089:33177, one item left out): the shop's partial answer, the free way out and the cart", async () => {
+    const { fixtures: six } = require("@/dev/design-fixtures/06-booking");
+    const basket06 = six["2089:33177"].responses["GET /api/bookings/RN-24907/"];
+    mockFetch.mockResolvedValue({ ...outcome, case: "shop_changed" });
+    render({ number: "RN-24907", booking: basket06 });
+    act(() => sheet.current!.present());
+    await flush();
+    const all = texts().join(" | ");
+    expect(all).toContain("GameZone Rentals can do 2 of your 3 items");
+    expect(all).toContain("The Meta VR Glasses is not available, so you can leave for free.");
+    expect(all).toContain("All 3 items stay in your cart.");
+    expect(all).toContain("Cancel · ₹99 back");
+  });
+
   it("never cancels by itself", async () => {
     mockFetch.mockResolvedValue(outcome);
     render();

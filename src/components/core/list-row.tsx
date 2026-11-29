@@ -28,6 +28,16 @@ export interface ListRowProps {
   onPress?: () => void;
   /** Defaults to `label`. */
   accessibilityLabel?: string;
+  /**
+   * ENG-431, opt-in: a row that cannot be pressed yet (06 2089:35891 "List row · The shop isn't here? (not open yet)"):
+   * the label at 70% (`textBody`), the sub still at 60%, no chevron, and `accessibilityState.disabled`.
+   */
+  disabled?: boolean;
+  /**
+   * ENG-431, opt-in: how many lines the sub may take (default 1). The day-of and courier rows draw two-line subs
+   * (Text 342×40, 06 35767/35891/35964/37117/37174), which one line would cut off.
+   */
+  subLines?: number;
 }
 
 /** The kit's two-line row height; the single row is `density.row` (56). */
@@ -52,16 +62,19 @@ export function ListRow({
   tone = "default",
   onPress,
   accessibilityLabel,
+  disabled = false,
+  subLines = 1,
 }: ListRowProps) {
   const { color } = useTheme();
-  const ink = tone === "danger" ? color.dangerStrong : color.text;
+  const ink = disabled ? color.textBody : tone === "danger" ? color.dangerStrong : color.text;
 
   return (
     <TouchableOpacity
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
+      accessibilityState={disabled ? { disabled } : undefined}
       activeOpacity={0.6}
-      disabled={!onPress}
+      disabled={disabled || !onPress}
       onPress={onPress}
       style={{
         flexDirection: "row",
@@ -80,7 +93,7 @@ export function ListRow({
           {label}
         </Text>
         {subLabel ? (
-          <Text fontSize="text-sm" tone="dim" numberOfLines={1}>
+          <Text fontSize="text-sm" tone="dim" numberOfLines={subLines}>
             {subLabel}
           </Text>
         ) : null}
@@ -91,7 +104,7 @@ export function ListRow({
         </Text>
       ) : null}
       {/* The kit's chevron is a filled glyph, so the mini set, not outline. */}
-      {chevron ? <ChevronRightIcon size={CHEVRON_SIZE} color={color.textDim} /> : null}
+      {chevron && !disabled ? <ChevronRightIcon size={CHEVRON_SIZE} color={color.textDim} /> : null}
     </TouchableOpacity>
   );
 }

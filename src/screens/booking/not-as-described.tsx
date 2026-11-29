@@ -2,8 +2,10 @@ import { bookingQueryKey, useBooking } from "@/backend/bookings";
 import { useCaptureDraft } from "@/backend/capture-jobs";
 import { useCaptures } from "@/backend/captures";
 import { refuseAtDoor } from "@/backend/handover";
-import { BookingLoadError, BookingLoading, BottomBar, Notice } from "@/components/booking/parts";
-import { Button, SubpageHeader, Text, TextField } from "@/components/core";
+import { BookingLoadError, BookingLoading, Notice } from "@/components/booking/parts";
+import { SubpageHeader, Text, TextField } from "@/components/core";
+// By path, as booking/parts imports it: tests mock the barrel.
+import { BottomBar } from "@/components/core/bottom-bar";
 import { NonScrollableContainer } from "@/components/core/non-scrollable-container";
 import { EvidencePhoto, PhotoRow, discardEvidence, uploadEvidence } from "@/components/handover/photo-row";
 import { useGuardedTap } from "@/components/handover/parts";
@@ -11,7 +13,7 @@ import { apiError } from "@/lib/api-error";
 import { DOOR_PROBLEMS, DoorProblem, dayErrorText, refuseCopy, refuseHold } from "@/lib/day-of";
 import { byRenit } from "@/lib/delivery";
 import { MAX_EVIDENCE_PHOTOS } from "@/lib/evidence";
-import { MIN_TOUCH_TARGET, SCREEN_GUTTER, radius, space } from "@/lib/design-tokens";
+import { MIN_TOUCH_TARGET, SCREEN_GUTTER, density, radius, space } from "@/lib/design-tokens";
 import { useTheme } from "@/lib/theme";
 import { useKeyboardInset } from "@/lib/use-keyboard-inset";
 import { toast } from "@/lib/toast";
@@ -19,11 +21,14 @@ import { RouteProps, useTypedNavigation } from "@/lib/types";
 import { useRoute } from "@react-navigation/native";
 import React, { useMemo, useState } from "react";
 import { ScrollView, TouchableOpacity, View } from "react-native";
-import { CheckIcon } from "react-native-heroicons/mini";
+import { CheckIcon } from "react-native-heroicons/outline";
 import { useQueryClient } from "react-query";
 
 /** The longest statement sent. Enough for what is different; the photos carry the rest. */
 const MAX_STATEMENT = 500;
+
+/** Dev only (ENG-431, the route-param seed): the statement typed and the problem picked, for 2090:21117 and 2090:21182. */
+type RefuseDesign = { statement?: string; problem?: DoorProblem };
 
 /**
  * BK-19, "Not as described": the customer refuses at the door, before the code,
@@ -46,8 +51,10 @@ export default function NotAsDescribedScreen() {
   const draft = useCaptureDraft(number, "handover", "customer");
   const { color } = useTheme();
   const { running, run } = useGuardedTap();
-  const [problem, setProblem] = useState<DoorProblem>("not_as_described");
-  const [statement, setStatement] = useState("");
+  // Release builds constant-fold `__DEV__`, so the seed is never read there; it only fills the first state.
+  const design = __DEV__ ? (params as { design?: RefuseDesign }).design : undefined;
+  const [problem, setProblem] = useState<DoorProblem>(design?.problem ?? "not_as_described");
+  const [statement, setStatement] = useState(design?.statement ?? "");
   const [extra, setExtra] = useState<EvidencePhoto[]>([]);
   const [error, setError] = useState<string | null>(null);
 
@@ -110,7 +117,8 @@ export default function NotAsDescribedScreen() {
       <ScrollView
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingHorizontal: SCREEN_GUTTER, paddingVertical: space.md, gap: space.md, paddingBottom: space.md + keyboard }}
+        // 2090:21117: 16 above, 24 below, 16 between.
+        contentContainerStyle={{ paddingHorizontal: SCREEN_GUTTER, paddingTop: 16, paddingBottom: 24 + keyboard, gap: 16 }}
       >
         {courier ? (
           <>
@@ -128,22 +136,23 @@ export default function NotAsDescribedScreen() {
                     activeOpacity={0.7}
                     disabled={sending}
                     onPress={() => setProblem(choice.problem)}
+                    // 2090:21203: 52 high, r12, 16 inside the edge; chosen is brandPanel with a 2pt brand edge.
                     style={{
                       minHeight: MIN_TOUCH_TARGET + 8,
                       flexDirection: "row",
                       alignItems: "center",
                       gap: space.sm,
-                      paddingHorizontal: space.md,
+                      paddingHorizontal: 16,
                       borderRadius: radius.button,
                       borderWidth: selected ? 2 : 1,
-                      borderColor: selected ? color.brand : color.inputLine,
+                      borderColor: selected ? color.brand : color.line,
                       backgroundColor: selected ? color.brandPanel : color.surface,
                     }}
                   >
-                    <Text fontSize="text-md" fontWeight={selected ? "font-bold" : "font-normal"} style={{ flex: 1 }}>
+                    <Text fontSize="text-md" fontWeight={selected ? "font-semibold" : "font-normal"} style={{ flex: 1 }}>
                       {choice.label}
                     </Text>
-                    {selected ? <CheckIcon size={18} color={color.brandText} /> : null}
+                    {selected ? <CheckIcon size={18} color={color.brandText} strokeWidth={2} /> : null}
                   </TouchableOpacity>
                 );
               })}
@@ -157,22 +166,25 @@ export default function NotAsDescribedScreen() {
             What's different from the listing?
           </Text>
         )}
-        <TextField
-          value={statement}
-          onChangeText={setStatement}
-          multiline
-          maxLength={MAX_STATEMENT}
-          editable={!sending}
-          placeholder="Say what you see: a crack, a missing part, a different model."
-          accessibilityLabel="What is different from the listing"
-          style={{ minHeight: 110 }}
-        />
+        {/* The kit box at 110 with 12/16 inside (2090:21138); the form gap under a TextField is not in the frame. */}
+        <View style={{ marginBottom: -density.fieldGap }}>
+          <TextField
+            value={statement}
+            onChangeText={setStatement}
+            multiline
+            maxLength={MAX_STATEMENT}
+            editable={!sending}
+            placeholder="Say what you see: a crack, a missing part, a different model."
+            accessibilityLabel="What is different from the listing"
+            style={{ minHeight: 110, paddingTop: 12, paddingBottom: 12, lineHeight: 24 }}
+          />
+        </View>
         <View style={{ flexDirection: "row", alignItems: "center", gap: space.sm }}>
           <Text role="sectionTitle" accessibilityRole="header" style={{ flex: 1 }}>
             Photos attached
           </Text>
           {copy.attachedNote ? (
-            <Text fontSize="text-xs" tone="body">
+            <Text fontSize="text-xs" tone="dim">
               {copy.attachedNote}
             </Text>
           ) : null}
@@ -183,24 +195,29 @@ export default function NotAsDescribedScreen() {
           addLabel={photos.length > 0 ? "Add another photo" : "Take a photo"}
           disabled={sending}
           courier={courier}
+          layout="grid"
         />
-        <Notice tone="warning" icon="info">
-          {copy.notice}
-        </Notice>
+        {/* The warning glyph, as the frames' Notice card draws it. */}
+        <Notice tone="warning">{copy.notice}</Notice>
       </ScrollView>
-      <BottomBar>
-        {error ?? hold ? (
-          <Text fontSize="text-sm" tone={error ? "danger" : "body"} accessibilityRole={error ? "alert" : undefined}>
-            {error ?? hold}
-          </Text>
-        ) : null}
-        <Button onPress={() => void send()} loading={sending} disabled={sending || hold !== null}>
-          Send to Renit
-        </Button>
-        <Button variant="outline" disabled={sending} onPress={() => navigation.goBack()}>
-          Go back
-        </Button>
-      </BottomBar>
+      {/* Why Send is off, or what went wrong, kept in sight next to Send as the old bar had it. No frame draws it (both
+          are ready to send) and the kit bar has no slot for it, so it sits just above the bar. */}
+      {error ?? hold ? (
+        <Text
+          fontSize="text-sm"
+          tone={error ? "danger" : "body"}
+          accessibilityRole={error ? "alert" : undefined}
+          style={{ paddingHorizontal: SCREEN_GUTTER, paddingVertical: space.sm }}
+        >
+          {error ?? hold}
+        </Text>
+      ) : null}
+      {/* 2090:21162: the kit's Secondary + Primary, "Go back" on the left. */}
+      <BottomBar
+        layout="secondary-primary"
+        secondary={{ label: "Go back", onPress: () => navigation.goBack(), disabled: sending }}
+        primary={{ label: "Send to Renit", onPress: () => void send(), loading: sending, disabled: sending || hold !== null }}
+      />
     </NonScrollableContainer>
   );
 }

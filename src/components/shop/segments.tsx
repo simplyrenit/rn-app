@@ -14,7 +14,8 @@ export function Segments<T extends string>({
   value,
   onChange,
 }: {
-  options: readonly { key: T; label: string }[];
+  /** `accessibilityLabel` (ENG-431, optional): what a screen reader hears instead of the label ("Active, 3"). */
+  options: readonly { key: T; label: string; accessibilityLabel?: string }[];
   value: T;
   onChange: (key: T) => void;
 }) {
@@ -30,13 +31,14 @@ export function Segments<T extends string>({
         backgroundColor: color.surfaceMuted,
       }}
     >
-      {options.map(({ key, label }) => {
+      {options.map(({ key, label, accessibilityLabel }) => {
         const selected = key === value;
         return (
           <TouchableOpacity
             key={key}
             accessibilityRole="tab"
             accessibilityState={{ selected }}
+            accessibilityLabel={accessibilityLabel}
             activeOpacity={0.8}
             // The 36 pill plus the track's 4 above and below: a 44 target.
             hitSlop={{ top: 4, bottom: 4 }}

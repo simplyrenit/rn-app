@@ -1,6 +1,7 @@
 import { useBookings } from "@/backend/bookings";
 import { Pill, SummaryCard } from "@/components/booking/parts";
-import { EmptyState, NonScrollableContainer, Skeleton, Text } from "@/components/core";
+import { EmptyState, NonScrollableContainer, Skeleton, SubpageHeader, Text } from "@/components/core";
+import { Segments } from "@/components/shop/segments";
 import ProfilePreAuth from "@/components/profile/pre-auth/profile-pre-auth";
 import { useGlobalContext } from "@/context/global-context";
 import {
@@ -14,18 +15,20 @@ import {
   stagePill,
 } from "@/lib/booking";
 import { basketNextLine, moreBadge } from "@/lib/booking-lines";
-import { MIN_TOUCH_TARGET, SCREEN_GUTTER, radius, space } from "@/lib/design-tokens";
-import { selectionFeedback } from "@/lib/haptics";
+import { SCREEN_GUTTER } from "@/lib/design-tokens";
 import { useTheme } from "@/lib/theme";
 import { useTypedNavigation } from "@/lib/types";
 import ShopHome from "@/screens/shop/home";
-import { useFocusEffect } from "@react-navigation/native";
+import { useFocusEffect, useRoute } from "@react-navigation/native";
 import React, { useCallback, useMemo, useState } from "react";
 import { FlatList, RefreshControl, TouchableOpacity, View } from "react-native";
 import { CalendarIcon, ClockIcon, ExclamationTriangleIcon } from "react-native-heroicons/outline";
 
-// The frame's topbar, as on Saved: an H2 with 16 above and below it.
-const TOPBAR_PADDING = 16;
+// 06 2089:30076: 8 from the Top bar to the segments, 12 from them to the first card and between cards.
+const GAP = 12;
+
+/** Dev-only seed (ENG-431 design fixtures): the list the tab opens on (2089:30215 opens on Past). */
+type RentalsDesign = { list?: RentalsList };
 
 /** One booking: the product, the shop and dates, its stage, and the next thing to do. */
 function RentalCard({ booking, onPress }: { booking: BookingCustomer; onPress: () => void }) {
@@ -43,17 +46,21 @@ function RentalCard({ booking, onPress }: { booking: BookingCustomer; onPress: (
       activeOpacity={0.7}
       onPress={onPress}
     >
+      {/* 06 "Rental card": the Summary card with 100% lines, an inset thumb and the brand "Next step" strip. */}
       <SummaryCard
         title={booking.product.title}
         image={booking.product.cover_image}
         more={moreBadge(booking)}
         lines={[sub, number]}
+        lineTone="default"
+        thumbInset={6}
+        footerTone="brand"
         right={<Pill label={pill.label} tone={pill.tone} />}
         footer={
           next ? (
-            <View style={{ flexDirection: "row", alignItems: "center", gap: space.sm }}>
-              <ClockIcon size={18} color={color.brandText} />
-              <Text fontSize="text-sm" style={{ flex: 1 }}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+              <ClockIcon size={16} color={color.brandText} />
+              <Text fontSize="text-sm" lineHeight={20} fontWeight="font-semibold" style={{ flex: 1 }}>
                 {next}
               </Text>
             </View>
@@ -89,7 +96,9 @@ function MyRentals({ embedded = false }: { embedded?: boolean }) {
   const navigation = useTypedNavigation();
   const { color, isDark } = useTheme();
   const { authTokens, isAuthenticated, userDetailsFailed, fetchUserDetails } = useGlobalContext();
-  const [list, setList] = useState<RentalsList>("open");
+  const route = useRoute();
+  const design = __DEV__ ? (route.params as { design?: RentalsDesign } | undefined)?.design : undefined;
+  const [list, setList] = useState<RentalsList>(design?.list ?? "open");
   const open = useBookings(true, list === "open");
   const past = useBookings(false, list === "past");
   const query = list === "open" ? open : past;
@@ -107,17 +116,23 @@ function MyRentals({ embedded = false }: { embedded?: boolean }) {
   // The same on every answer, whichever list it was for.
   const counts = (open.data ?? past.data)?.pages[0]?.counts;
 
-  const heading = (
-    <Text accessibilityRole="header" role="screenTitle" style={{ paddingVertical: TOPBAR_PADDING }}>
-      Rentals
-    </Text>
+  // The kit Top bar on the tab (30076); under the shop's segments (30544) the title is body text, 12 above the list's
+  // segments, as the frame draws it.
+  const heading = embedded ? (
+    <View style={{ paddingHorizontal: SCREEN_GUTTER, paddingBottom: GAP }}>
+      <Text accessibilityRole="header" role="screenTitle">
+        Rentals
+      </Text>
+    </View>
+  ) : (
+    <SubpageHeader variant="tab-title" title="Rentals" />
   );
 
   if (!authTokens || !isAuthenticated) {
     return (
       <Frame embedded={embedded}>
         <View style={{ flex: 1 }}>
-          <View style={{ paddingHorizontal: SCREEN_GUTTER }}>{heading}</View>
+          {heading}
           <ProfilePreAuth isDarkMode={isDark} />
         </View>
       </Frame>
@@ -134,54 +149,18 @@ function MyRentals({ embedded = false }: { embedded?: boolean }) {
 
   return (
     <Frame embedded={embedded}>
+      {heading}
       <View style={{ flex: 1, paddingHorizontal: SCREEN_GUTTER }}>
-        {heading}
-
-        <View
-          accessibilityRole="tablist"
-          style={{
-            flexDirection: "row",
-            padding: 3,
-            borderRadius: radius.button,
-            backgroundColor: color.surfaceRaised,
-            marginBottom: space.md,
-          }}
-        >
-          {RENTALS_LISTS.map(({ key, label }) => {
-            const selected = key === list;
-            const count = counts?.[key];
-            return (
-              <TouchableOpacity
-                key={key}
-                accessibilityRole="tab"
-                accessibilityState={{ selected }}
-                accessibilityLabel={count === undefined ? label : `${label}, ${count}`}
-                activeOpacity={0.8}
-                onPress={() => {
-                  if (!selected) selectionFeedback();
-                  setList(key);
-                }}
-                style={{
-                  flex: 1,
-                  minHeight: MIN_TOUCH_TARGET - 6,
-                  alignItems: "center",
-                  justifyContent: "center",
-                  borderRadius: radius.button - 3,
-                  backgroundColor: selected ? color.canvas : "transparent",
-                  borderWidth: selected ? 1 : 0,
-                  borderColor: color.line,
-                }}
-              >
-                <Text
-                  fontSize="text-md"
-                  fontWeight={selected ? "font-bold" : "font-normal"}
-                  tone={selected ? "default" : "body"}
-                >
-                  {label}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
+        {/* The shop's own Segments (ENG-433): track surfaceMuted r12, padding 4, the chosen one canvas r9 with a hairline. */}
+        <View style={{ paddingTop: embedded ? 0 : 8, paddingBottom: GAP }}>
+          <Segments
+            options={RENTALS_LISTS.map(({ key, label }) => {
+              const count = counts?.[key];
+              return { key, label, accessibilityLabel: count === undefined ? label : `${label}, ${count}` };
+            })}
+            value={list}
+            onChange={setList}
+          />
         </View>
 
         {loading ? (
@@ -190,17 +169,18 @@ function MyRentals({ embedded = false }: { embedded?: boolean }) {
             accessibilityRole="progressbar"
             accessibilityLabel="Loading your rentals"
             accessibilityState={{ busy: true }}
-            style={{ gap: space.md }}
+            style={{ gap: GAP }}
           >
             <Skeleton width="100%" height={124} />
             <Skeleton width="100%" height={124} />
             <Skeleton width="100%" height={88} />
           </View>
         ) : failed ? (
-          <View style={{ flex: 1, justifyContent: "center" }}>
+          // 06 2089:30410: the kit Empty state on the lavender disc with a brand icon (not the danger wash), centred in
+          // the same area as the empty list, 24 above the tab bar.
+          <View style={{ flex: 1, justifyContent: "center", paddingBottom: 24 }}>
             <EmptyState
-              variant="error"
-              icon={<ExclamationTriangleIcon size={28} color={color.danger} />}
+              icon={<ExclamationTriangleIcon size={32} color={color.brandText} />}
               title="We couldn't load your rentals"
               body="Check your connection and try again."
               actionLabel="Try again"
@@ -248,7 +228,7 @@ function MyRentals({ embedded = false }: { embedded?: boolean }) {
               />
             }
             contentContainerStyle={{
-              gap: space.md,
+              gap: GAP,
               // The tab bar is in the layout below this list; no bar-height padding.
               paddingBottom: 24,
               flexGrow: shown.length ? 0 : 1,

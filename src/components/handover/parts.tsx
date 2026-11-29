@@ -9,7 +9,7 @@ import { toast } from "@/lib/toast";
 import React, { useRef, useState } from "react";
 import { ActivityIndicator, Linking, TouchableOpacity, View } from "react-native";
 import { ChevronRightIcon } from "react-native-heroicons/mini";
-import { MapPinIcon, PhoneIcon } from "react-native-heroicons/outline";
+import { MapPinIcon } from "react-native-heroicons/outline";
 import { CheckIcon } from "react-native-heroicons/solid";
 
 /**
@@ -33,6 +33,70 @@ export function useGuardedTap() {
   return { running, run };
 }
 
+/**
+ * One preset tap, the 2.1 "Status button (Chip)" (06 2089:35891, 35964): 44 high, r12, white with a 1pt `line` edge
+ * and a Medium 14/20 label; chosen, `brandPanel` with a 1pt `brand` edge and a SemiBold `brand` label. Dimmed to 50% while
+ * it is shut (36101). It shares the row's width with its neighbours, so a label wider than the kit's 16 side padding
+ * ("Running late" in 108.7) keeps a small padding and stays on one line. The day-of item ticks draw it too.
+ */
+export function StatusChip({
+  label,
+  chosen = false,
+  disabled = false,
+  dimmed = disabled,
+  sending = false,
+  onPress,
+  accessibilityLabel,
+}: {
+  label: string;
+  chosen?: boolean;
+  disabled?: boolean;
+  /** Drawn at 50%. Default: while `disabled`. */
+  dimmed?: boolean;
+  /** A spinner in place of the label. */
+  sending?: boolean;
+  onPress: () => void;
+  accessibilityLabel?: string;
+}) {
+  const { color } = useTheme();
+  return (
+    <TouchableOpacity
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel ?? label}
+      accessibilityState={{ selected: chosen, disabled }}
+      disabled={disabled}
+      activeOpacity={0.7}
+      onPress={onPress}
+      style={{
+        flex: 1,
+        minHeight: MIN_TOUCH_TARGET,
+        paddingHorizontal: space.xs,
+        borderRadius: radius.button,
+        borderWidth: 1,
+        borderColor: chosen ? color.brand : color.line,
+        backgroundColor: chosen ? color.brandPanel : color.surface,
+        alignItems: "center",
+        justifyContent: "center",
+        opacity: dimmed ? 0.5 : 1,
+      }}
+    >
+      {sending ? (
+        <ActivityIndicator size="small" color={color.brandText} />
+      ) : (
+        <Text
+          fontSize="text-sm"
+          lineHeight={20}
+          fontWeight={chosen ? "font-semibold" : "font-medium"}
+          tone={chosen ? "brand" : "default"}
+          style={{ textAlign: "center" }}
+        >
+          {label}
+        </Text>
+      )}
+    </TouchableOpacity>
+  );
+}
+
 /** The preset buttons: two or three in a row, the one last tapped filled in. No free text. */
 export function StatusButtons({
   buttons,
@@ -48,44 +112,19 @@ export function StatusButtons({
   sending: string | null;
   onTap: (status: StatusButton["status"]) => void;
 }) {
-  const { color } = useTheme();
   return (
     <View style={{ flexDirection: "row", gap: space.sm }}>
-      {buttons.map((button) => {
-        const chosen = mine === button.status;
-        const off = disabled || sending !== null;
-        return (
-          <TouchableOpacity
-            key={button.status}
-            accessibilityRole="button"
-            accessibilityLabel={button.label}
-            accessibilityState={{ selected: chosen, disabled: off }}
-            disabled={off}
-            activeOpacity={0.7}
-            onPress={() => onTap(button.status)}
-            style={{
-              flex: 1,
-              minHeight: MIN_TOUCH_TARGET,
-              paddingHorizontal: space.xs,
-              borderRadius: radius.button,
-              borderWidth: 1,
-              borderColor: chosen ? color.brand : color.inputLine,
-              backgroundColor: chosen ? color.brandPanel : color.surface,
-              alignItems: "center",
-              justifyContent: "center",
-              opacity: disabled ? 0.5 : 1,
-            }}
-          >
-            {sending === button.status ? (
-              <ActivityIndicator size="small" color={color.brandText} />
-            ) : (
-              <Text fontSize="text-sm" fontWeight="font-bold" tone={chosen ? "brand" : "default"} style={{ textAlign: "center" }}>
-                {button.label}
-              </Text>
-            )}
-          </TouchableOpacity>
-        );
-      })}
+      {buttons.map((button) => (
+        <StatusChip
+          key={button.status}
+          label={button.label}
+          chosen={mine === button.status}
+          disabled={disabled || sending !== null}
+          dimmed={disabled}
+          sending={sending === button.status}
+          onPress={() => onTap(button.status)}
+        />
+      ))}
     </View>
   );
 }
@@ -117,9 +156,15 @@ export function RiderContact({ rider }: { rider: CourierRider | null | undefined
   );
 }
 
-/** Call: a direct dial from the phone, with the line that says when calls are open. */
-export function CallButton({ copy }: { copy: CallCopy }) {
+/**
+ * Call: a direct dial from the phone, with the line that says when calls are open. The 2.1 kit Secondary (outline) at
+ * 44, with no icon and a SemiBold 14/20 brand label, and its note 12/16 at 60% 4 under it (06 2089:35891 "Call"; 09
+ * 2095:23664 draws the same). `faded`: while it is shut, the whole button at 50% with its brand label, as 06 2089:36101
+ * draws it; without it a shut button keeps the kit's dim label (09 2094:23337 draws its own, ENG-434).
+ */
+export function CallButton({ copy, faded = false }: { copy: CallCopy; faded?: boolean }) {
   const { color } = useTheme();
+  const shut = !copy.number;
   const dial = () => {
     if (!copy.number) return;
     void Linking.openURL(telUrl(copy.number)).catch(() =>
@@ -128,15 +173,21 @@ export function CallButton({ copy }: { copy: CallCopy }) {
   };
   return (
     <View style={{ gap: space.xs }}>
-      <Button variant="outline" disabled={!copy.number} onPress={dial} accessibilityLabel={copy.label}>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: space.sm }}>
-          <PhoneIcon size={20} color={copy.number ? color.text : color.textDim} />
-          <Text fontSize="text-md" fontWeight="font-bold" tone={copy.number ? "default" : "dim"}>
+      {/* The fade is on a wrapper: Button's own press feedback sets the opacity it draws with, so a `style` opacity
+          would be overridden. */}
+      <View style={{ opacity: faded && shut ? 0.5 : 1 }}>
+        <Button variant="outline" size="compact" disabled={shut} onPress={dial} accessibilityLabel={copy.label}>
+          <Text
+            fontSize="text-sm"
+            lineHeight={20}
+            fontWeight="font-semibold"
+            style={{ color: shut && !faded ? color.textDim : color.brandText, textAlign: "center" }}
+          >
             {copy.label}
           </Text>
-        </View>
-      </Button>
-      <Text fontSize="text-xs" tone="body" style={{ textAlign: "center" }}>
+        </Button>
+      </View>
+      <Text fontSize="text-xs" lineHeight={16} tone="dim" style={{ textAlign: "center" }}>
         {copy.note}
       </Text>
     </View>
@@ -257,15 +308,44 @@ export function StepList({ steps }: { steps: StepRow[] }) {
   );
 }
 
-/** A card with a small heading, for a block of a day-of screen. */
-export function Block({ title, children }: { title?: string; children: React.ReactNode }) {
+/**
+ * A card with a small heading, for a block of a day-of screen. The defaults are the card every caller had before 2.1
+ * (padding and gap 14, a Bold title). ENG-431 opt-ins, each from a frame: `boxed={false}` drops the card (no fill, no
+ * edge, no padding: 06 2089:35891 "Your handover code", 2090:20980); `gap` and `padding` are the frame's (16/16 for 06
+ * 2089:35964's basket code card, 12 gap for 37117 "When it arrives"); `titleWeight="semibold"` is the 06 title, SemiBold
+ * 16/24 (09's blocks draw Bold, so it is not the default).
+ */
+export function Block({
+  title,
+  children,
+  boxed = true,
+  gap = space.md,
+  padding = space.md,
+  titleWeight = "bold",
+}: {
+  title?: string;
+  children: React.ReactNode;
+  boxed?: boolean;
+  gap?: number;
+  padding?: number;
+  titleWeight?: "bold" | "semibold";
+}) {
+  const heading = title ? (
+    <Text fontSize="text-md" lineHeight={24} fontWeight={titleWeight === "semibold" ? "font-semibold" : "font-bold"} accessibilityRole="header">
+      {title}
+    </Text>
+  ) : null;
+  if (!boxed) {
+    return (
+      <View style={{ gap }}>
+        {heading}
+        {children}
+      </View>
+    );
+  }
   return (
-    <Panel style={{ padding: space.md, gap: space.md }}>
-      {title ? (
-        <Text fontSize="text-md" fontWeight="font-bold" accessibilityRole="header">
-          {title}
-        </Text>
-      ) : null}
+    <Panel style={{ padding, gap }}>
+      {heading}
       {children}
     </Panel>
   );
