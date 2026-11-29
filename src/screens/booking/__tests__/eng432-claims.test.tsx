@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, jest } from "@jest/globals";
 import React from "react";
+import { StyleSheet } from "react-native";
 // No type package for it is installed (it comes with jest-expo); the tests only need create and act.
 // @ts-ignore
 import TestRenderer, { act } from "react-test-renderer";
@@ -168,7 +169,9 @@ const panels = (r: any): any[] => r.root.findAll((n: any) => n.type === "View" &
 /** The scroll body's gap between its parts. */
 const bodyGap = (r: any): number => r.root.findAll((n: any) => n.props.contentContainerStyle)[0].props.contentContainerStyle.gap;
 const gaps = (r: any): number[] =>
-  r.root.findAll((n: any) => n.type === "View" && typeof n.props.style?.gap === "number").map((n: any) => n.props.style.gap);
+  r.root
+    .findAll((n: any) => n.type === "View" && typeof StyleSheet.flatten(n.props.style)?.gap === "number")
+    .map((n: any) => StyleSheet.flatten(n.props.style).gap);
 
 const body = (key: string, part: string, from: Record<string, any> = fixtures): any => {
   const responses = from[key].responses;

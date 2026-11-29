@@ -4,7 +4,7 @@ import { space } from "@/lib/design-tokens";
 import { NavigationRouteContext } from "@react-navigation/native";
 import * as ImagePicker from "expo-image-picker";
 import React, { useContext, useEffect } from "react";
-import { Linking, View } from "react-native";
+import { Linking, StyleProp, View, ViewStyle } from "react-native";
 
 /**
  * True when the person has switched the camera off for Renit. A camera that has not been asked for yet is not off: the
@@ -36,12 +36,12 @@ export function useCameraOff(): boolean {
  * report), with the way to Settings, so nobody finds out only by tapping the shutter (D-25). Draws nothing while the
  * camera is on.
  */
-export function CameraOffNotice({ children }: { children: string }) {
+export function CameraOffNotice({ children, style }: { children: string; style?: StyleProp<ViewStyle> }) {
   const off = useCameraOff();
   if (!off) return null;
   return (
     // 07 2089:25858 "camera-off-notice": the warning Notice, 8, then the SemiBold 14/20 "Open Settings" link at the start.
-    <View style={{ gap: space.sm }}>
+    <View style={[{ gap: space.sm }, style]}>
       <Notice tone="warning" icon="warning">
         {children}
       </Notice>

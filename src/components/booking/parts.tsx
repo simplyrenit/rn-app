@@ -106,12 +106,14 @@ export function TickRow({
               borderTopColor: color.line,
             }
           : {
+              // 07 2089:26132 "Tick row": p14/16, gap 12, a 24 label, so 52 plus the 1pt divider (the only frames that
+              // draw this look; the shop's is `variant="shop"`).
               flexDirection: "row",
               alignItems: "center",
-              gap: space.md,
+              gap: 12,
               minHeight: MIN_TOUCH_TARGET + 8,
-              paddingHorizontal: space.md,
-              paddingVertical: space.sm,
+              paddingHorizontal: 16,
+              paddingVertical: 14,
               borderTopWidth: first ? 0 : 1,
               borderTopColor: color.line,
             }
@@ -129,7 +131,7 @@ export function TickRow({
           justifyContent: "center",
         }}
       >
-        {ticked ? shop ? <TickIcon size={16} color={color.onBrand} /> : <CheckIcon size={14} color={color.onBrand} /> : null}
+        {ticked ? shop ? <TickIcon size={16} color={color.onBrand} /> : <TickIcon size={14} strokeWidth={2.5} color={color.onBrand} /> : null}
       </View>
       <View style={{ flex: 1, gap: 2 }}>
         <Text fontSize="text-md" fontWeight={shop ? "font-medium" : undefined}>

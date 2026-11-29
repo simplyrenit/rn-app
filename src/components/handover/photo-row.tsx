@@ -156,7 +156,10 @@ export function PhotoRow({
 
   return (
     <View style={{ gap: space.sm }}>
-      <CameraOffNotice>Camera access is off for Renit, so a photo can't be taken. Allow it in Settings.</CameraOffNotice>
+      {/* 07 2089:25858: the add row sits 12 under the notice (8 under the photos, 25743), so the notice adds the 4. */}
+      <CameraOffNotice style={{ marginBottom: 4 }}>
+        Camera access is off for Renit, so a photo can't be taken. Allow it in Settings.
+      </CameraOffNotice>
       {photos.length > 0 || (grid && !full) ? (
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: grid ? GRID_GAP : space.sm }}>
           {photos.map((photo, index) => (

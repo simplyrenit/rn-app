@@ -251,7 +251,7 @@ function Return({ booking, receivedAt, watching }: { booking: BookingCustomer; r
         {/* The record can be made before the code or after it: the server takes it while the
             booking is out or returned, and the card is here in both (review r1 #2). */}
         {/* Only when the bar carries its button: the courier cards (31511, 2171:31090/31194) keep theirs. */}
-        <RecordCardBody record={record} lift={lifted !== null} />
+        <RecordCardBody record={record} lift={lifted !== null} look={courier ? "flat" : "inset"} />
         {can("pick_return_window") && windowSet ? (
           <Button variant="outline" size="compact" onPress={() => navigation.navigate("BookingReturnWindow", { number })}>
             Change the return window
