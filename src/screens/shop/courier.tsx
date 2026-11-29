@@ -18,7 +18,7 @@ import { apiError } from "@/lib/api-error";
 import { recordWanted } from "@/lib/capture";
 import { reportUntilLine } from "@/lib/claims";
 import { captured, dayBlock } from "@/lib/day-of";
-import { SCREEN_GUTTER, radius } from "@/lib/design-tokens";
+import { SCREEN_GUTTER, density, radius } from "@/lib/design-tokens";
 import { successFeedback } from "@/lib/haptics";
 import { dayShort } from "@/lib/booking";
 import { BookingShop, shopActionErrorText } from "@/lib/shop-booking";
@@ -303,18 +303,21 @@ export function CourierPack({ booking, courier, receivedAt, design }: Props) {
         {packing ? (
           // 2095:23664: the kit Form field with its own label and helper; no block heading around it.
           <View style={{ gap: 12 }}>
-            <TextField
-              label="Seal number"
-              value={seal}
-              onChangeText={(text) => (setSeal(text), setError(null))}
-              autoCapitalize="characters"
-              autoCorrect={false}
-              maxLength={24}
-              editable={running === null}
-              placeholder="R-1042"
-              accessibilityLabel="Seal number"
-              hint="The number printed on the seal. The customer checks it when the bag arrives."
-            />
+            {/* The frame's field ends at its helper (116 high), so the kit's form gap under it is cancelled. */}
+            <View style={{ marginBottom: -density.fieldGap }}>
+              <TextField
+                label="Seal number"
+                value={seal}
+                onChangeText={(text) => (setSeal(text), setError(null))}
+                autoCapitalize="characters"
+                autoCorrect={false}
+                maxLength={24}
+                editable={running === null}
+                placeholder="R-1042"
+                accessibilityLabel="Seal number"
+                hint="The number printed on the seal. The customer checks it when the bag arrives."
+              />
+            </View>
             {recorded && !flags.mine ? (
               <Text fontSize="text-sm" lineHeight={20} tone="body">
                 Packed opens once your record has uploaded.
