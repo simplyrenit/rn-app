@@ -68,14 +68,19 @@ export function Confirming({ booking, receivedAt }: { booking: BookingCustomer; 
   // The frames' hand-drawn link bar (24858, 32490, 32561): 12 above its content and the kit's 21 strip under it.
   const linkBar = { paddingTop: 12, paddingBottom: 21 + insets.bottom };
 
+  const seedScroll = design?.scrollY
+    ? () => requestAnimationFrame(() => scroll.current?.scrollTo({ y: design.scrollY, animated: false }))
+    : undefined;
+
   return (
     <View style={{ flex: 1 }}>
       <ScrollView
         ref={scroll}
         showsVerticalScrollIndicator={false}
-        onContentSizeChange={
-          design?.scrollY ? () => scroll.current?.scrollTo({ y: design.scrollY, animated: false }) : undefined
-        }
+        // Again on layout: the bar below comes and goes while the booking loads, and the offset clamped to the taller
+        // view would stay.
+        onContentSizeChange={seedScroll}
+        onLayout={seedScroll}
         contentContainerStyle={{
           paddingHorizontal: SCREEN_GUTTER,
           paddingTop: 16,
