@@ -72,3 +72,13 @@ export function startIdCheck(
     navigation.dispatch(StackActions.push("KycStatus", { source }));
   }
 }
+
+/**
+ * ENG-448: the driving licence screen over the price screen, the same way: pushed, so Back returns to the price screen
+ * with its dates, which reads the quote again when it is in view again.
+ */
+export function startDlCheck(navigation: NavigationUseType) {
+  const routes = navigation.getState?.()?.routes ?? [];
+  if (routes[routes.length - 1]?.name?.startsWith("Kyc")) return; // a second tap while it opens
+  navigation.dispatch(StackActions.push("KycDrivingLicence", { source: "booking" }));
+}

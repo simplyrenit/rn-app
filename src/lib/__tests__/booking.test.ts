@@ -762,6 +762,8 @@ describe("what is in the way", () => {
 
   it("leaves the tick and the ID check to their own places on the price screen", () => {
     expect(reviewBlocker(quote({ blockers: ["id_check_needed", "terms_not_accepted"] }))).toBeNull();
+    // ENG-448: the driving licence has its own card too.
+    expect(reviewBlocker(quote({ blockers: ["driving_licence_needed"] }))).toBeNull();
     expect(reviewBlocker(quote({ blockers: ["no_unit_free", "terms_not_accepted"] }))?.code).toBe("no_unit_free");
     expect(reviewBlocker(quote({ blockers: ["phone_required"] }))?.code).toBe("phone_required");
   });
@@ -937,6 +939,9 @@ describe("the ID check", () => {
     expect(
       bookErrorText({ status: 403, code: "id_check_needed", message: null, details: { needed: "id" } })
     ).toBe("Verify your ID to book this item.");
+    expect(
+      bookErrorText({ status: 403, code: "driving_licence_needed", message: null, details: { classes: ["LMV"] } })
+    ).toBe("Verify your driving licence to book this vehicle.");
   });
 });
 

@@ -8,6 +8,7 @@
  */
 import { useGlobalContext } from "@/context/global-context";
 import {
+  KYC_DRIVING_LICENCE_ENDPOINT,
   KYC_RESUME_ENDPOINT,
   KYC_RETURN_URL,
   KYC_START_ENDPOINT,
@@ -18,7 +19,7 @@ import { track } from "@/lib/events";
 import { kycError, parseKycReturn, sessionClaim } from "@/lib/kyc";
 import axiosInstance from "@/lib/networkUtils";
 import { toast } from "@/lib/toast";
-import type { KycNextAction, KycStatusResponse, StartKycBody } from "@/lib/types";
+import type { DrivingLicenceBody, KycNextAction, KycStatusResponse, StartKycBody } from "@/lib/types";
 import * as WebBrowser from "expo-web-browser";
 import { useCallback, useEffect, useRef } from "react";
 import { AppState, Linking } from "react-native";
@@ -95,6 +96,20 @@ export function useResumeKyc() {
   const store = useStoreStatus();
   return async () => {
     const { data } = await axiosInstance.post<KycStatusResponse>(KYC_RESUME_ENDPOINT);
+    await store(data);
+    return data;
+  };
+}
+
+/**
+ * `driving-licence/` (ENG-448): checks the DL number and date of birth there and then, and answers with the status,
+ * `driving_licence` showing how it went. Not a React Query mutation, like `start/`: its body holds the number and the
+ * date of birth.
+ */
+export function useSubmitDrivingLicence() {
+  const store = useStoreStatus();
+  return async (body: DrivingLicenceBody) => {
+    const { data } = await axiosInstance.post<KycStatusResponse>(KYC_DRIVING_LICENCE_ENDPOINT, body);
     await store(data);
     return data;
   };
