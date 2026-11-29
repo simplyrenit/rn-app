@@ -158,11 +158,12 @@ export function RiderContact({ rider }: { rider: CourierRider | null | undefined
 
 /**
  * Call: a direct dial from the phone, with the line that says when calls are open. The 2.1 kit Secondary (outline) at
- * 44, with no icon and a SemiBold 14/20 brand label, and its note 12/16 at 60% 4 under it (06 2089:35891 "Call"; 09
- * 2095:23664 draws the same). `faded`: while it is shut, the whole button at 50% with its brand label, as 06 2089:36101
- * draws it; without it a shut button keeps the kit's dim label (09 2094:23337 draws its own, ENG-434).
+ * 44, with no icon and a SemiBold 14/20 brand label, and its note 12/16 at 60% `noteGap` under it (default 4: 06
+ * 2089:35891 "Call"; 09 2095:23664 draws the same; 09 2094:23133 / 23337 draw 12). `faded`: while it is shut, the whole
+ * button at 50% with its brand label, as 06 2089:36101 draws it; without it a shut button is the kit's neutral
+ * Secondary, the grey `line` edge with the dim label (09 2094:23337 "Secondary button · Call Rohan").
  */
-export function CallButton({ copy, faded = false }: { copy: CallCopy; faded?: boolean }) {
+export function CallButton({ copy, faded = false, noteGap = space.xs }: { copy: CallCopy; faded?: boolean; noteGap?: number }) {
   const { color } = useTheme();
   const shut = !copy.number;
   const dial = () => {
@@ -172,11 +173,18 @@ export function CallButton({ copy, faded = false }: { copy: CallCopy; faded?: bo
     );
   };
   return (
-    <View style={{ gap: space.xs }}>
+    <View style={{ gap: noteGap }}>
       {/* The fade is on a wrapper: Button's own press feedback sets the opacity it draws with, so a `style` opacity
           would be overridden. */}
       <View style={{ opacity: faded && shut ? 0.5 : 1 }}>
-        <Button variant="outline" size="compact" disabled={shut} onPress={dial} accessibilityLabel={copy.label}>
+        <Button
+          variant="outline"
+          tone={shut && !faded ? "neutral" : undefined}
+          size="compact"
+          disabled={shut}
+          onPress={dial}
+          accessibilityLabel={copy.label}
+        >
           <Text
             fontSize="text-sm"
             lineHeight={20}

@@ -362,11 +362,17 @@ export function Notice({
   icon,
   title,
   children,
+  action,
 }: {
   tone?: NoticeTone;
   icon?: "info" | "clock" | "warning" | "check";
   title?: string;
   children: React.ReactNode;
+  /**
+   * ENG-440: a link line under the body, in the text column and 4 under it like the title above (12 2097:29504 "Notice ·
+   * Every area is off" Link). Its own element, not nested in the body Text, so it sits on its own 20 line.
+   */
+  action?: React.ReactNode;
 }) {
   const { color } = useTheme();
   const kitTone = tone === "brand" ? "info" : tone;
@@ -410,6 +416,7 @@ export function Notice({
         <Text fontSize="text-sm" tone="body">
           {children}
         </Text>
+        {action}
       </View>
     </View>
   );
@@ -571,19 +578,26 @@ export function BookingLoadError({
   error,
   what,
   onRetry,
+  tone = "danger",
 }: {
   error: unknown;
   /** What could not be loaded: "this booking", "the price". */
   what: string;
   onRetry: () => void;
+  /**
+   * ENG-440: `brand` draws the lavender disc with the brand glyph (06 2089:33060 "Icon circle" #EDEDFC, the icon stroke
+   * #635BE8); the default `danger` is the red one 08 and 13 draw.
+   */
+  tone?: "danger" | "brand";
 }) {
   const { color } = useTheme();
   const missing = apiError(error)?.status === 404;
+  const brand = tone === "brand";
   return (
     <View style={{ flex: 1, justifyContent: "center" }}>
       <EmptyState
-        variant="error"
-        icon={<ExclamationTriangleIcon size={28} color={color.danger} />}
+        variant={brand ? "empty" : "error"}
+        icon={<ExclamationTriangleIcon size={28} color={brand ? color.brand : color.danger} />}
         title={missing ? `We couldn't find ${what}` : `We couldn't load ${what}`}
         body={missing ? "It may have been removed." : "Check your connection and try again."}
         actionLabel={missing ? undefined : "Try again"}

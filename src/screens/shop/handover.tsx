@@ -226,7 +226,8 @@ function Handover({
                 {note}
               </Text>
             ) : null}
-            <CallButton copy={callCopy("owner", day, first, now)} />
+            {/* 2094:23133 / 23337: the note 12 under the button. */}
+            <CallButton copy={callCopy("owner", day, first, now)} noteGap={12} />
           </View>
         ) : null}
 
@@ -353,13 +354,18 @@ function Handover({
         ) : null}
 
         {ready ? (
-          // Kit List row, full bleed. Closed, it is disabled (no chevron, label at 70%, told to screen readers) and the
-          // sub wraps to four lines, as day-of does. The 60% dim and padded look of 2094:23133 waits on ListRow R2/R3.
+          // Kit List row, full bleed, padded so it hugs its text (2094:23133 / 23337 "List row · Kabir hasn't come?":
+          // 390×110, p12/24, a three-line sub). Closed, it is disabled (told to screen readers, takes no tap) and drawn
+          // as the frames draw it: label and sub at 60%, the chevron kept.
           <View style={{ marginHorizontal: -SCREEN_GUTTER }}>
             <ListRow
               label={noShow.title}
               subLabel={noShow.sub ?? undefined}
+              // Three lines at 390 as drawn; four is room for 360 dp, where the padded row grows instead of cutting it off.
               subLines={4}
+              padded
+              chevron
+              labelTone={!noShow.open || !can("no_show") ? "dim" : "default"}
               disabled={!noShow.open || !can("no_show")}
               accessibilityLabel={noShow.sub ? `${noShow.title} ${noShow.sub}` : noShow.title}
               onPress={() =>
@@ -375,7 +381,7 @@ function Handover({
           </View>
         ) : null}
 
-        <GetHelp booking={booking} layout="list" />
+        <GetHelp booking={booking} layout="list" padded />
         <BookingDetailsRow number={number} />
       </ScrollView>
       {bar ? <BottomBar primary={bar} /> : null}

@@ -2,12 +2,14 @@ import { acceptRing, refuseBooking, ringEndedQueryKey, settleRing, useLive, useS
 import { MoneyLine, Notice, Panel } from "@/components/booking/parts";
 import { useAppActive } from "@/components/booking/use-app-active";
 import { BottomBar, Button, EmptyState, Skeleton, StatusPill, Text } from "@/components/core";
+// By path, as the other kit parts the tests do not mock.
+import { CheckBox } from "@/components/core/checkbox";
 import { LineChip, LineMoney } from "@/components/shop/lines";
 import { RefuseSheet } from "@/components/shop/refuse-sheet";
 import { UntickSheet, UntickSheetHandle } from "@/components/shop/untick-sheet";
 import { apiError } from "@/lib/api-error";
 import { SCREEN_GUTTER, space } from "@/lib/design-tokens";
-import { errorFeedback, successFeedback, tapFeedback } from "@/lib/haptics";
+import { errorFeedback, successFeedback } from "@/lib/haptics";
 import { clock, money, rangeLabel } from "@/lib/booking";
 import { ringCourierLine } from "@/lib/shop-courier";
 import {
@@ -69,7 +71,6 @@ import {
   MapPinIcon,
 } from "react-native-heroicons/outline";
 import { CheckCircleIcon as CheckCircleMini, ChevronRightIcon } from "react-native-heroicons/mini";
-import { CheckIcon } from "react-native-heroicons/solid";
 import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useQuery, useQueryClient } from "react-query";
@@ -191,32 +192,18 @@ function CustomerRow({ customer }: { customer: Ring["customer"] }) {
   );
 }
 
-/** A basket line's tick (2092:21288 `Checkbox`): 24, r6, in a 44 touch area that does not move the row. */
+/**
+ * A basket line's tick (2092:21288 `Checkbox`): the kit CheckBox at 24 (r6, brand fill with the white 16 check, the
+ * 1.5 `textDim` edge unticked). Its 44 target is laid out as 24 by a −10 margin on every side, so the line's text and
+ * height do not move (2092:21288, 2094:24240), and the wrapper's own bounds are the 44: Android takes no touch outside
+ * a parent, so the target must not hang outside one. The line's 14/16 padding holds the overhang.
+ */
 function LineTick({ checked, label, onPress }: { checked: boolean; label: string; onPress: () => void }) {
-  const { color } = useTheme();
   return (
-    <TouchableOpacity
-      accessibilityRole="checkbox"
-      accessibilityState={{ checked }}
-      accessibilityLabel={label}
-      hitSlop={10}
-      onPress={() => {
-        tapFeedback();
-        onPress();
-      }}
-      style={{
-        width: 24,
-        height: 24,
-        borderRadius: 6,
-        alignItems: "center",
-        justifyContent: "center",
-        backgroundColor: checked ? color.brand : color.surface,
-        borderWidth: checked ? 0 : 1.5,
-        borderColor: color.textDim,
-      }}
-    >
-      {checked ? <CheckIcon size={16} color={color.onBrand} /> : null}
-    </TouchableOpacity>
+    // paddingLeft cancels the CheckBox's own −10 gutter pull, so it spans the wrapper's 0–44.
+    <View style={{ width: 44, height: 44, margin: -10, paddingLeft: 10 }}>
+      <CheckBox size={24} checked={checked} onPress={onPress} accessibilityLabel={label} />
+    </View>
   );
 }
 

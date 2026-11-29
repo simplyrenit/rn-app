@@ -146,7 +146,7 @@ describe("a shop booking reads as today", () => {
       const b = booking(by ? { delivered_by: by } : {});
       expect(courierOf(b)).toBeNull();
       expect(howLine(b)).toBe("Delivery · 3.2 km");
-      expect(cardNote(b, NOW)).toBe("Deliver today, 4:00 – 5:00 pm");
+      expect(cardNote(b, NOW)).toBe("Deliver today, 4:00\u00A0– 5:00\u00A0pm");
       expect(customerBlock(b, NOW).address).toBe("Flat 4, Sunrise CHS, Andheri East");
       expect(customerBlock(b, NOW).note).toMatch(/You can call each other/);
       expect(moneyView(b).delivery).toBe("₹170");
@@ -170,9 +170,9 @@ describe("a shop booking reads as today", () => {
         deposit_state: "paid",
         ...(by ? { delivered_by: by } : {}),
       };
-      expect(goingOutRow(out, NOW).sub).toBe("Deliver 4:00 – 5:00 pm");
+      expect(goingOutRow(out, NOW).sub).toBe("Deliver 4:00\u00A0– 5:00\u00A0pm");
       // A pack-by sent on a shop booking is not the shop's to read.
-      expect(goingOutRow({ ...out, pack_by: "2026-10-24T08:15:00Z" }, NOW).sub).toBe("Deliver 4:00 – 5:00 pm");
+      expect(goingOutRow({ ...out, pack_by: "2026-10-24T08:15:00Z" }, NOW).sub).toBe("Deliver 4:00\u00A0– 5:00\u00A0pm");
     });
   }
 
@@ -228,7 +228,7 @@ describe("Today and the booking page of a courier booking", () => {
     };
     expect(goingOutRow({ ...out, pack_by: "2026-10-24T08:15:00Z" }, NOW).sub).toBe("Pack by 1:45 pm");
     // A server that does not send `pack_by` on Today yet.
-    expect(goingOutRow(out, NOW).sub).toBe("Arrives at the customer 4:00 – 5:00 pm");
+    expect(goingOutRow(out, NOW).sub).toBe("Arrives at the customer 4:00\u00A0– 5:00\u00A0pm");
     expect(goingOutRow({ ...out, window: null }, NOW).sub).toBe("No arrival time picked yet");
   });
 
@@ -249,7 +249,7 @@ describe("Today and the booking page of a courier booking", () => {
     expect(cardNote(courierBooking({}, { seal: null, state: "awaiting_pack" }), NOW)).toBe("Pack by 1:45 pm");
     expect(cardNote(courierBooking({ stage: "confirmed" }, { seal: null, state: "awaiting_pack" }), NOW)).toBe("Pack by 1:45 pm");
     expect(cardNote(courierBooking({}, { seal: null, pack_by: "2026-10-25T08:15:00Z" }), NOW)).toBe("Pack by 1:45 pm, Sun 25 Oct");
-    expect(cardNote(courierBooking(), NOW)).toBe("Arrives at the customer today, 4:00 – 5:00 pm");
+    expect(cardNote(courierBooking(), NOW)).toBe("Arrives at the customer today, 4:00\u00A0– 5:00\u00A0pm");
   });
 
   it("the day button packs first", () => {
@@ -364,9 +364,9 @@ describe("the return of a courier booking", () => {
   it("item arriving, in the server's window", () => {
     expect(arrivingLine(courier())).toMatch(/customer picks a return window/);
     const set = { state: "rider_assigned", window: { from: "2026-10-26T10:30:00Z", to: "2026-10-26T12:30:00Z" }, earliest: "2026-10-26", seal: null };
-    expect(arrivingLine(courier({ return: set }))).toBe("Item arriving Mon 26 Oct, 4:00 – 6:00 pm");
+    expect(arrivingLine(courier({ return: set }))).toBe("Item arriving Mon 26 Oct, 4:00\u00A0– 6:00\u00A0pm");
     expect(arrivingLine(courier({ return: { ...set, state: "picked_up" } }))).toBe(
-      "Item arriving Mon 26 Oct, 4:00 – 6:00 pm: it is with the rider now"
+      "Item arriving Mon 26 Oct, 4:00\u00A0– 6:00\u00A0pm: it is with the rider now"
     );
     expect(arrivingLine(courier({ return: { ...set, state: "at_shop" } }))).toBeNull();
   });
@@ -410,14 +410,14 @@ describe("ENG-442, the customer's early return", () => {
   it("an earlier day: when, how early, by when, and what happens with no answer", () => {
     expect(earlyReturnCard(asking({}), can, "Canon EOS R6", now)).toEqual({
       title: "The customer wants to return it early",
-      body: "A rider would bring Canon EOS R6 back Sun 25 Oct, 10:00 – 11:00 am (1 day early). Accept by 1:42 pm today. If you don't answer, it comes back Mon 26 Oct.",
+      body: "A rider would bring Canon EOS R6 back Sun 25 Oct, 10:00\u00A0– 11:00\u00A0am (1 day early). Accept by 1:42 pm today. If you don't answer, it comes back Mon 26 Oct.",
     });
   });
 
   it("Return now: booked as soon as the shop accepts", () => {
     const card = earlyReturnCard(asking({ now: true, start: "2026-10-24T09:30:00Z", end: "2026-10-24T10:30:00Z" }), can, "Canon EOS R6", now);
     expect(card?.title).toBe("The customer wants to return it now");
-    expect(card?.body).toMatch(/^A rider would bring Canon EOS R6 back about 3:00 – 4:00 pm today\. Renit books the rider as soon as you accept\./);
+    expect(card?.body).toMatch(/^A rider would bring Canon EOS R6 back about 3:00\u00A0– 4:00\u00A0pm today\. Renit books the rider as soon as you accept\./);
   });
 
   it("nothing to answer once it ended, past its time, or not the shop's to answer", () => {

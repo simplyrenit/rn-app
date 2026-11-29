@@ -133,7 +133,7 @@ describe("reading under a design seed", () => {
     mockParams = seed(draftWith([{ type: "stock_photo", photo: 2 }]), { status: "running" });
     await render();
     await press("Keep it");
-    await press("Retake photo 2");
+    await press("Retake photo\u00A02");
     await press("Skip to review — we'll keep filling in");
     untouched();
   });
@@ -163,7 +163,7 @@ describe("reading without a seed", () => {
     await render();
     await press("Keep it");
     expect(mockReal.dispatch).toHaveBeenCalled();
-    await press("Retake photo 2");
+    await press("Retake photo\u00A02");
     expect(mockNavigation.navigate).toHaveBeenCalledWith("ListAddPhotos", { focusPhoto: 2 });
     await press("Skip to review — we'll keep filling in");
     expect(mockNavigation.dispatch).toHaveBeenCalled();

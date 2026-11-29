@@ -78,10 +78,11 @@ export default function BookingScreen() {
     return (
       <NonScrollableContainer>
         <SubpageHeader title={bookingLabel(params.number)} />
+        {/* 06 2089:33060 draws the lavender disc; the shop's and 13's load errors keep the kit's red one. */}
         {loadError ? (
-          <BookingLoadError error={SEEDED_LOAD_ERROR} what="this booking" onRetry={() => void refetch()} />
+          <BookingLoadError error={SEEDED_LOAD_ERROR} what="this booking" onRetry={() => void refetch()} tone="brand" />
         ) : query.isError ? (
-          <BookingLoadError error={query.error} what="this booking" onRetry={() => void refetch()} />
+          <BookingLoadError error={query.error} what="this booking" onRetry={() => void refetch()} tone="brand" />
         ) : (
           <BookingLoading label="Loading your booking" />
         )}

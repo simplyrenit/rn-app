@@ -2,7 +2,7 @@
  "ref": "../figma/09/2094-23337.png",
  "app": "android-phone-2094-23337.png",
  "platform": "android",
- "mismatch_pct": 3.231,
+ "mismatch_pct": 2.383,
  "threshold_pct": 2.0,
  "pass": false,
  "compared_px": [

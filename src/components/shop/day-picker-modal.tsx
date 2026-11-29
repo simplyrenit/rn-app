@@ -23,6 +23,12 @@ interface Props {
   title?: string;
   /** The line under it, from the day now picked. */
   line?: (picked: string | null) => string;
+  /**
+   * ENG-440: `settings` is the rental-settings card (12 2096:26658 "Day picker card"): r12, one column padded 24/16/16
+   * with 4 between heading, line, month, grid and footer; a 44 month row; 28 weekday and 44×40 day cells 2 apart; day
+   * numbers Regular; the footer with no hairline and its secondary as a text button. The default is 08's 2094:22168.
+   */
+  variant?: "default" | "settings";
 }
 
 // 2094:22168 names the weekdays with one letter. The library takes its names from the app-wide locale, which the other
@@ -30,16 +36,28 @@ interface Props {
 const WEEKDAYS = ["S", "M", "T", "W", "T", "F", "S"];
 
 function MonthHeader(props: React.ComponentProps<typeof CalendarHeader>) {
+  return <Header {...props} cell={CELL} row={styles.weekdays} />;
+}
+
+function SettingsMonthHeader(props: React.ComponentProps<typeof CalendarHeader>) {
+  return <Header {...props} cell={SETTINGS.cell} row={styles.settingsWeekdays} />;
+}
+
+function Header({
+  cell,
+  row,
+  ...props
+}: React.ComponentProps<typeof CalendarHeader> & { cell: number; row: object }) {
   const { color } = useTheme();
   return (
     <View>
       <CalendarHeader {...props} hideDayNames />
-      <View style={styles.weekdays} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <View style={row} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
         {WEEKDAYS.map((day, index) => (
           <Text
             key={index}
             allowFontScaling={false}
-            style={{ width: CELL, textAlign: "center", fontSize: 12, lineHeight: 16, fontFamily: fontFamily.medium, color: color.textDim }}
+            style={{ width: cell, textAlign: "center", fontSize: 12, lineHeight: 16, fontFamily: fontFamily.medium, color: color.textDim }}
           >
             {day}
           </Text>
@@ -54,6 +72,9 @@ const closedUntilLine = (picked: string | null) =>
 
 // The frame's day cell (2094:22168): 40 round, seven to a 308 row with the space between them.
 const CELL = 40;
+// 2096:26658: seven 44×40 cells fill the 308 row, the picked day a 44×40 pill (r20); weeks 2 apart; a 44 month row
+// padded 12 above and 8 below, its chevrons on the row's edges.
+const SETTINGS = { cell: 44, height: 40, weekGap: 2, monthRow: 44 } as const;
 
 /**
  * One day, for "Closed until". The range picker next door picks two; this is the
@@ -73,27 +94,31 @@ export function DayPickerModal({
   onCancel,
   title = "Closed until",
   line = closedUntilLine,
+  variant = "default",
 }: Props) {
   const { color } = useTheme();
   const [picked, setPicked] = useState<string | null>(value);
+  const settings = variant === "settings";
+  const cell = settings ? SETTINGS.cell : CELL;
+  const cellHeight = settings ? SETTINGS.height : CELL;
 
   // react-native-calendars takes its inner styles by stylesheet key; these keys are not in its `Theme` type.
   const stylesheets = {
     "stylesheet.calendar.main": {
       container: { paddingLeft: 0, paddingRight: 0, backgroundColor: color.surface },
-      week: { marginTop: 4, marginBottom: 0, flexDirection: "row", justifyContent: "space-between" },
-      dayContainer: { width: CELL, alignItems: "center" },
-      emptyDayContainer: { width: CELL },
+      week: { marginTop: settings ? SETTINGS.weekGap : 4, marginBottom: 0, flexDirection: "row", justifyContent: "space-between" },
+      dayContainer: { width: cell, alignItems: "center" },
+      emptyDayContainer: { width: cell },
     },
     "stylesheet.calendar.header": {
       header: {
-        height: 36,
+        height: settings ? SETTINGS.monthRow : 36,
         flexDirection: "row",
         justifyContent: "space-between",
         alignItems: "center",
-        paddingTop: 4,
+        paddingTop: settings ? 12 : 4,
         paddingBottom: 8,
-        paddingHorizontal: 4,
+        paddingHorizontal: settings ? 0 : 4,
         marginTop: 0,
       },
       monthText: { margin: 0, fontSize: 16, lineHeight: 24, fontFamily: fontFamily.semibold, color: color.text },
@@ -115,9 +140,15 @@ export function DayPickerModal({
     // This picker marks nothing, so the dot takes no room.
     "stylesheet.dot": { dot: { width: 0, height: 0, marginTop: 0, marginHorizontal: 0 } },
     "stylesheet.day.basic": {
-      base: { width: CELL, height: CELL, alignItems: "center", justifyContent: "center" },
-      text: { marginTop: 0, fontSize: 14, lineHeight: 20, fontFamily: fontFamily.medium, color: color.text },
-      selected: { backgroundColor: color.brand, borderRadius: CELL / 2 },
+      base: { width: cell, height: cellHeight, alignItems: "center", justifyContent: "center" },
+      text: {
+        marginTop: 0,
+        fontSize: 14,
+        lineHeight: 20,
+        fontFamily: settings ? fontFamily.regular : fontFamily.medium,
+        color: color.text,
+      },
+      selected: { backgroundColor: color.brand, borderRadius: cellHeight / 2 },
       selectedText: { color: color.onBrand, fontFamily: fontFamily.semibold },
       // A day before the first that can be picked: Regular at 60%, at 60% again.
       disabledText: { color: color.textDim, fontFamily: fontFamily.regular, opacity: 0.6 },
@@ -137,10 +168,10 @@ export function DayPickerModal({
       >
         <TouchableOpacity
           activeOpacity={1}
-          style={[styles.card, { backgroundColor: color.surface, borderColor: color.line }]}
+          style={[styles.card, settings && styles.settingsCard, { backgroundColor: color.surface, borderColor: color.line }]}
           onPress={() => {}}
         >
-          <View style={styles.heading}>
+          <View style={settings ? styles.settingsHeading : styles.heading}>
             <Text role="sectionTitle" accessibilityRole="header">
               {title}
             </Text>
@@ -148,13 +179,13 @@ export function DayPickerModal({
               {line(picked)}
             </Text>
           </View>
-          <View style={styles.month}>
+          <View style={settings ? undefined : styles.month}>
             <Calendar
               current={picked ?? minDate}
               minDate={minDate}
               maxDate={maxDate}
               hideExtraDays
-              customHeader={MonthHeader}
+              customHeader={settings ? SettingsMonthHeader : MonthHeader}
               markedDates={picked ? { [picked]: { selected: true } } : {}}
               onDayPress={(day: { dateString: string }) => setPicked(day.dateString)}
               renderArrow={(direction: "left" | "right") =>
@@ -179,9 +210,20 @@ export function DayPickerModal({
               }}
             />
           </View>
-          <TouchableOpacity activeOpacity={1} style={[styles.footer, { borderTopColor: color.line }]}>
-            {/* 2094:22168 draws Cancel as the neutral Secondary (#E6E6E6 stroke, black label). No frame draws Clear date. */}
-            {onClear ? (
+          <TouchableOpacity
+            activeOpacity={1}
+            style={settings ? styles.settingsFooter : [styles.footer, { borderTopColor: color.line }]}
+          >
+            {/* 2094:22168 draws Cancel as the neutral Secondary (#E6E6E6 stroke, black label). No frame draws Clear date.
+                2096:26658 draws the secondary as a 52 text button, SemiBold 14/21 brand; Clear date (a day is set) is
+                behaviour and takes that look there. */}
+            {settings ? (
+              <Button variant="ghost" style={[styles.button, styles.settingsSecondary]} onPress={onClear ?? onCancel}>
+                <Text fontSize="text-sm" lineHeight={21} fontWeight="font-semibold" tone="brand">
+                  {onClear ? "Clear date" : "Cancel"}
+                </Text>
+              </Button>
+            ) : onClear ? (
               <Button variant="outline" style={styles.button} onPress={onClear}>
                 Clear date
               </Button>
@@ -225,4 +267,12 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
   },
   button: { flex: 1 },
+  // 2096:26658: the border is inside the 24/16/16 padding, as Figma counts it.
+  settingsCard: { borderRadius: 12, paddingTop: 24, paddingHorizontal: 16, paddingBottom: 16, gap: 4 },
+  settingsHeading: { gap: 4 },
+  settingsWeekdays: { marginTop: 4, height: 28, flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
+  settingsFooter: { flexDirection: "row", gap: 8, paddingTop: 12 },
+  // The ghost Button drops the 20 side padding, and Yoga counts padding in a `flex: 1` basis, so without it the halves
+  // split 130/170 instead of the frame's 150/150 (measured on iOS).
+  settingsSecondary: { minHeight: 52, paddingHorizontal: 20 },
 });

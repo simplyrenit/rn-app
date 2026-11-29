@@ -1,3 +1,4 @@
+import { fixtures as eng440 } from "./02-eng440";
 import type { DevFixture } from "./registry";
 
 const phone = "+919812345678"; // Never sent: every send handler returns early under a seed (plan §1, seed-guards test).
@@ -19,4 +20,5 @@ export const fixtures: Record<string, DevFixture> = {
   "2089:28209": { route: "Terms", params: { design: { state: "loading" } }, responses: {} },
   "2089:28232": { route: "Terms", params: { design: { state: "fallback" } }, responses: {} },
   "2089:28263": { route: "Privacy", responses: {} },
+  ...eng440,
 };

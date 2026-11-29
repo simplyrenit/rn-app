@@ -114,10 +114,9 @@ export const ResumeDraftSheet = forwardRef<
         <SheetHeader title={`Finish your ${title} listing?`} grabber={false} />
       </View>
       <View style={{ height: 8 }} />
-      {/* The frame draws Discard red; the kit footer's link has no danger tone yet (ENG-440). */}
       <SheetFooter
         primary={{ label: "Continue", onPress: onContinue }}
-        secondary={{ label: "Discard", onPress: onDiscard }}
+        secondary={{ label: "Discard", onPress: onDiscard, tone: "danger" }}
       />
     </CustomBottomSheetModal>
   );

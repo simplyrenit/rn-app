@@ -126,7 +126,7 @@ describe("DayOf, pickup with the calls open (2089:35891)", () => {
       "Open in Maps",
       "SkyHire Rentals",
       "12, 4th Cross, HAL 2nd Stage, Indiranagar",
-      "10:00 – 11:00 am",
+      "10:00\u00A0– 11:00\u00A0am",
       "Arrival window",
       "The shop is ready for you, 9:40 am",
       "On my way",

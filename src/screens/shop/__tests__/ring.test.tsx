@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "react-query";
 // @ts-ignore
 import TestRenderer, { act } from "react-test-renderer";
 import { hereEnding } from "@/lib/shop-ring";
+import { CheckBox } from "@/components/core/checkbox";
 import ShopRingScreen from "../ring";
 
 let mockParams: any = { number: "RN-24852" };
@@ -150,6 +151,27 @@ describe("the ring screen", () => {
     render();
     const labels = new Set(buttons().map((b: any) => b.findAll((n: any) => typeof n.props.children === "string")[0].props.children));
     expect([...labels].sort()).toEqual(["Done", "See booking"]);
+  });
+
+  it("ticks a basket's lines with the kit CheckBox at 24, one per line, labelled per item (ENG-440 K2c)", () => {
+    const line = (id: number, title: string) => ({
+      id,
+      n: id,
+      ref: `REF-${id}`,
+      product: { name: null, title, cover_image: null },
+      rent: "100",
+      deposit: "1000",
+      owner_earns: "100",
+      units: { in_use: 0, quantity: 1 },
+      state: "live",
+    });
+    mockLive = live({ ...ring("RN-24852"), lines: [line(1, "Sony A7 IV"), line(2, "Manfrotto tripod")] } as any);
+    render();
+    const ticks = screen.root.findAll((n: any) => n.type === CheckBox);
+    expect(ticks.map((t: any) => [t.props.size, t.props.checked, t.props.accessibilityLabel])).toEqual([
+      [24, true, "Give Sony A7 IV"],
+      [24, true, "Give Manfrotto tripod"],
+    ]);
   });
 
   it("Accept on a single item goes through the shared accept with the ring, once", async () => {

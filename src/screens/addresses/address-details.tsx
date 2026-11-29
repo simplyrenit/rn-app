@@ -616,9 +616,11 @@ export default function AddressDetailsScreen() {
                 checked={isDefault}
                 onPress={() => setMakeDefault((on) => !on)}
                 accessibilityLabel="Make this my default address"
+                offLine="line"
               />
             </View>
-            <View style={{ flex: 1, gap: 2, marginLeft: 2 }}>
+            {/* The text 12 right of the 22 box (x34, 2089:31157); the box's 44 target ends 11 past it. */}
+            <View style={{ flex: 1, gap: 2, marginLeft: 1 }}>
               <Text fontSize="text-md">Make this my default address</Text>
               {forcedDefault ? (
                 <Text fontSize="text-xs">

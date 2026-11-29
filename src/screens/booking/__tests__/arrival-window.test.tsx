@@ -81,7 +81,7 @@ describe("BookingWindow", () => {
     render();
     expect(chips()).toHaveLength(2);
     expect(chips()[0].props).toMatchObject({
-      label: "10:00 – 11:00 am",
+      label: "10:00\u00A0– 11:00\u00A0am",
       accessibilityRole: "radio",
       accessibilityState: { checked: false, disabled: false },
       hitSlop: { top: 2, bottom: 2 },
@@ -91,9 +91,9 @@ describe("BookingWindow", () => {
 
   it("picked: starts the pick at the seeded window", () => {
     render({ picked: SLOTS[0].start });
-    expect(selected()).toEqual(["10:00 – 11:00 am"]);
+    expect(selected()).toEqual(["10:00\u00A0– 11:00\u00A0am"]);
     expect(chips()[0].props.accessibilityState).toMatchObject({ checked: true });
-    expect(confirm().props.children).toBe("Confirm 10:00 – 11:00 am");
+    expect(confirm().props.children).toBe("Confirm 10:00\u00A0– 11:00\u00A0am");
   });
 
   it("without a seed nothing is picked", () => {
@@ -111,7 +111,7 @@ describe("BookingWindow", () => {
   it("a tap picks the window and sets nothing", () => {
     render();
     act(() => chips()[1].props.onPress());
-    expect(selected()).toEqual(["11:00 am – 12:00 pm"]);
+    expect(selected()).toEqual(["11:00\u00A0am\u00A0– 12:00\u00A0pm"]);
     expect(mockSetWindow).not.toHaveBeenCalled();
   });
 });

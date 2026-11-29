@@ -29,9 +29,10 @@ const mockQuote = {
   id_check: { needed: "none", passed: null },
   terms: { version: "2026-10", url: "https://example.test/terms", accepted: false },
   can_book: true,
-  blockers: [],
+  blockers: [] as string[],
 };
 const mockBookNow = jest.fn();
+let mockKyc: any;
 
 jest.mock("@/backend/bookings", () => ({
   bookNow: (...args: unknown[]) => mockBookNow(...args),
@@ -41,7 +42,7 @@ jest.mock("@/backend/bookings", () => ({
 jest.mock("@/backend/business", () => ({ useBuyerGstin: () => ({ data: null, isError: false, refetch: jest.fn() }) }));
 jest.mock("@/backend/cart", () => ({ cartQueryKey: () => ["cart"] }));
 jest.mock("@/backend/handover", () => ({ extendBooking: jest.fn() }));
-jest.mock("@/backend/kyc", () => ({ useKycStatus: () => ({ data: undefined }) }));
+jest.mock("@/backend/kyc", () => ({ useKycStatus: () => ({ data: mockKyc, isFetching: false }) }));
 jest.mock("react-query", () => ({ useQueryClient: () => ({ invalidateQueries: jest.fn(), setQueryData: jest.fn() }) }));
 jest.mock("@react-navigation/native", () => ({
   useRoute: () => ({ params: mockParams }),
@@ -80,7 +81,8 @@ jest.mock("@/components/booking/parts", () => {
 jest.mock("@/components/core", () => {
   const { Text, View } = require("react-native");
   return {
-    Button: () => null,
+    // Kept as a View with its props, so a case can read a button's variant and size.
+    Button: (props: any) => <View testID="button" {...props} />,
     SectionHeader: () => null,
     SubpageHeader: () => null,
     Text: ({ children }: any) => <Text>{children}</Text>,
@@ -117,6 +119,8 @@ const g = globalThis as { __DEV__?: boolean };
 afterEach(() => {
   act(() => renderer?.unmount());
   g.__DEV__ = true;
+  mockKyc = undefined;
+  mockQuote.blockers = [];
 });
 const tick = () => renderer.root.find((n: any) => n.props.testID === "terms-tick" && typeof n.type !== "string");
 const scroll = () => renderer.root.findByType(ScrollView);
@@ -162,5 +166,20 @@ describe("ReviewAndBook design seed", () => {
   it("never books from a seed", () => {
     render({ ticked: true, scrollY: 560 });
     expect(mockBookNow).not.toHaveBeenCalled();
+  });
+});
+
+// ENG-448 has no 2.1 frame; ENG-440 draws its card as 2089:27180's ID check card (the `nf:rab-dl` fixture's inputs).
+describe("ReviewAndBook driving licence card", () => {
+  it("asks for the licence in the ID check card's look once the ID check is in force", () => {
+    mockQuote.blockers = ["driving_licence_needed"];
+    mockKyc = { kyc_status: "verified", valid_until: "2099-01-01T00:00:00Z", driving_licence: null };
+    render({ ticked: true });
+    const words = renderer.root.findAll((n: any) => typeof n.props.children === "string").map((n: any) => n.props.children);
+    expect(words).toContain("Verify your driving licence to book this vehicle");
+    const button = renderer.root.find((n: any) => n.props.testID === "button" && n.props.children === "Verify driving licence");
+    expect(button.props).toMatchObject({ variant: "outline", size: "compact" });
+    // No ID check card asks first.
+    expect(renderer.root.findAll((n: any) => n.props.testID === "button" && /ID/.test(String(n.props.children)))).toHaveLength(0);
   });
 });

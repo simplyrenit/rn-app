@@ -90,10 +90,10 @@ describe("Today's lists", () => {
     expect(goingOutRow(out)).toEqual({
       number: "RN-24831",
       title: "Epson projector · Kabir A.",
-      sub: "Arrives 10:00 – 11:00 am",
+      sub: "Arrives 10:00\u00A0– 11:00\u00A0am",
       pill: { label: "Deposit paid", tone: "success" },
     });
-    expect(goingOutRow({ ...out, delivery_mode: "owner_delivery" }).sub).toBe("Deliver 10:00 – 11:00 am");
+    expect(goingOutRow({ ...out, delivery_mode: "owner_delivery" }).sub).toBe("Deliver 10:00\u00A0– 11:00\u00A0am");
     expect(goingOutRow({ ...out, window: null, deposit_state: "due" })).toMatchObject({
       sub: "No arrival time picked yet",
       pill: { label: "Deposit due", tone: "warning" },

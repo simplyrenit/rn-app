@@ -55,7 +55,8 @@ export default function ShopHome({ mine }: { mine?: React.ReactNode }) {
   return (
     <NonScrollableContainer>
       {mine ? null : <SubpageHeader title="Your shop" />}
-      {/* 2091:20977: 8 above the segments, 16 under them to the content. */}
+      {/* 2091:20977: 8 above the segments, 16 under them to the content. 2089:30544 (My rentals) also measures 16 on
+          device: 14 put its heading 2pt high (ENG-440 re-diff 3.70% vs 0.91%), its 46 Segments being a frame outlier. */}
       <View style={{ paddingHorizontal: SCREEN_GUTTER, paddingTop: 8, paddingBottom: 16 }}>
         <Segments options={mine ? WITH_MINE : SHOP_MODES} value={mode} onChange={setMode} />
       </View>

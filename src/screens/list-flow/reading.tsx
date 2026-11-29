@@ -233,13 +233,15 @@ export default function ListReadingScreen() {
                   </Text>
                 ) : null}
               </View>
+              {/* 2095:24471 draws both buttons with no side padding (the label centred in its half), so "Retake photo 2"
+                  fits a half at 360 dp; the no-break space keeps the number with "photo" at a large text size. */}
               <View style={{ flexDirection: "row", gap: 8 }}>
-                <Button size="compact" variant="outline" style={{ flex: 1 }} onPress={onKeep}>
+                <Button size="compact" variant="outline" style={{ flex: 1, paddingHorizontal: 0 }} onPress={onKeep}>
                   Keep it
                 </Button>
                 {retakeCard.photo ? (
-                  <Button size="compact" style={{ flex: 1 }} onPress={onRetakePhoto}>
-                    {`Retake photo ${retakeCard.photo}`}
+                  <Button size="compact" style={{ flex: 1, paddingHorizontal: 0 }} onPress={onRetakePhoto}>
+                    {`Retake photo\u00A0${retakeCard.photo}`}
                   </Button>
                 ) : null}
               </View>

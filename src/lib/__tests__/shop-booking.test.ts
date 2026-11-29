@@ -160,8 +160,8 @@ describe("a card on the list", () => {
 
   it("says what the shop does next", () => {
     const today = booking({ stage: "ready", window: { start: "2026-10-13T04:30:00Z", end: "2026-10-13T05:30:00Z" } });
-    expect(cardNote(today, NOW)).toBe("Collects today, 10:00 – 11:00 am");
-    expect(cardNote(booking({ stage: "ready" }), NOW)).toBe("Collects Sat 24 Oct, 10:00 – 11:00 am");
+    expect(cardNote(today, NOW)).toBe("Collects today, 10:00\u00A0– 11:00\u00A0am");
+    expect(cardNote(booking({ stage: "ready" }), NOW)).toBe("Collects Sat 24 Oct, 10:00\u00A0– 11:00\u00A0am");
     expect(cardNote(booking({ stage: "confirmed", window: null }), NOW)).toBe("Waiting for the customer to pick an arrival time");
     expect(cardNote(booking({ stage: "accepted" }), NOW)).toBe("Waiting for the customer to pay the rent");
     expect(cardNote(booking({ stage: "out", return_by: "2026-10-13T14:30:00Z" }), NOW)).toBe("Back by 8:00 pm");
@@ -217,7 +217,7 @@ describe("a booking's timeline", () => {
       { label: "Booked", when: "Mon 12 Oct, 9:41 am", state: "done" },
       { label: "Accepted", when: "Mon 12 Oct, 9:43 am on the dashboard (Chrome on Windows)", state: "done" },
       { label: "Rent paid", when: "Mon 12 Oct, 9:52 am", state: "done" },
-      { label: "Arrival window picked", when: "Sat 24 Oct, 10:00 – 11:00 am", state: "done" },
+      { label: "Arrival window picked", when: "Sat 24 Oct, 10:00\u00A0– 11:00\u00A0am", state: "done" },
     ]);
     expect(rows.slice(4)).toEqual([
       { label: "Deposit", when: "due Fri 23 Oct", state: "next" },
@@ -445,7 +445,7 @@ describe("the time-change request", () => {
   it("the customer's request can be answered by the shop", () => {
     expect(customerRequest(booking({ window_request: request, can: ["answer_window_change"] }))).toEqual({
       title: "Aarav asked to move the arrival time",
-      body: "New time: Sat 24 Oct, 12:00 – 1:00 pm. The time stays as it is unless you accept.",
+      body: "New time: Sat 24 Oct, 12:00\u00A0– 1:00\u00A0pm. The time stays as it is unless you accept.",
       ended: false,
     });
   });
@@ -467,7 +467,7 @@ describe("the time-change request", () => {
   });
 
   it("the shop's own request says it is waiting", () => {
-    expect(ownRequest(booking({ window_request: { ...request, by: "owner" } }))).toMatch(/You asked to move it to Sat 24 Oct, 12:00 – 1:00 pm/);
+    expect(ownRequest(booking({ window_request: { ...request, by: "owner" } }))).toMatch(/You asked to move it to Sat 24 Oct, 12:00\u00A0– 1:00\u00A0pm/);
     expect(ownRequest(booking({ window_request: request }))).toBeNull();
   });
 });

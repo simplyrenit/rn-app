@@ -4,13 +4,16 @@ import React from "react";
 import { TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { BarAction } from "./bottom-bar";
-import { Button } from "./button";
+import { Button, useButtonLabelColor } from "./button";
 import { Text } from "./text";
 
 export interface SheetFooterProps {
   /** The sheet's one filled button, 52 full width. */
   primary: BarAction;
-  /** Optional text link below the primary: "Cancel", "Reset". */
+  /**
+   * Optional text link below the primary: "Cancel", "Reset". `secondary.tone: "danger"` draws it in `dangerStrong`
+   * (resume-draft "Discard draft", 10 2094:25236).
+   */
   secondary?: BarAction;
   /**
    * `danger`: the primary is the kit's Destructive button (red label on a neutral box) and the link is 70% black, as
@@ -48,14 +51,15 @@ export function SheetFooter({ primary, secondary, tone = "default" }: SheetFoote
       }}
     >
       <Button
-        variant={tone === "danger" ? "warning" : "primary"}
+        variant={primary.variant ?? (tone === "danger" ? "warning" : "primary")}
+        tone={primary.variant ? "neutral" : undefined}
         onPress={primary.onPress}
         disabled={primary.disabled}
         loading={primary.loading}
-        accessibilityLabel={primary.accessibilityLabel}
+        accessibilityLabel={primary.accessibilityLabel ?? (primary.variant ? primary.label : undefined)}
         style={{ alignSelf: "stretch" }}
       >
-        {primary.label}
+        {primary.variant ? <OutlineLabel label={primary.label} /> : primary.label}
       </Button>
       {secondary ? (
         <TouchableOpacity
@@ -70,12 +74,34 @@ export function SheetFooter({ primary, secondary, tone = "default" }: SheetFoote
             fontSize="text-sm"
             fontWeight="font-semibold"
             lineHeight={20}
-            style={{ color: secondary.disabled ? color.textDim : tone === "danger" ? color.textBody : color.brandText }}
+            style={{
+              color: secondary.disabled
+                ? color.textDim
+                : secondary.tone === "danger"
+                  ? color.dangerStrong
+                  : tone === "danger"
+                    ? color.textBody
+                    : color.brandText,
+            }}
           >
             {secondary.label}
           </Text>
         </TouchableOpacity>
       ) : null}
     </View>
+  );
+}
+
+/**
+ * `primary.variant: "outline"`: the kit's neutral Secondary keeps the Primary's 16/24 SemiBold label in the button's
+ * resolved colour (07 2089:29262 "Try again"). A copy of `BottomBar`'s private `OutlineLabel` until bottom-bar.tsx can
+ * export it (ENG-440 A12).
+ */
+function OutlineLabel({ label }: { label: string }) {
+  const color = useButtonLabelColor("outline", "neutral");
+  return (
+    <Text fontSize="text-md" fontWeight="font-semibold" lineHeight={24} style={{ color, textAlign: "center" }}>
+      {label}
+    </Text>
   );
 }

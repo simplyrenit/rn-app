@@ -95,7 +95,7 @@ describe("06 Rentals fixtures through the card helpers", () => {
         pill: { label: "Ready", tone: "success" },
         sub: "SkyHire Rentals · Sat 24 – Mon 26 Oct",
         number: "Booking RN-24831",
-        next: "Collect Sat 24 Oct, 10:00 – 11:00 am",
+        next: "Collect Sat 24 Oct, 10:00\u00A0– 11:00\u00A0am",
         more: null,
       },
       {
@@ -103,7 +103,7 @@ describe("06 Rentals fixtures through the card helpers", () => {
         pill: { label: "Ready", tone: "success" },
         sub: "BrewBox Rentals · Sat 24 – Tue 27 Oct",
         number: "Booking RN-24852",
-        next: "Renit courier partner brings it Sat 24 Oct, 10:00 – 11:00 am",
+        next: "Renit courier partner brings it Sat 24 Oct, 10:00\u00A0– 11:00\u00A0am",
         more: null,
       },
       {

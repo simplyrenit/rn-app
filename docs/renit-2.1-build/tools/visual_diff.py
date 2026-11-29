@@ -8,7 +8,7 @@ Usage:
 What it does (see ../README.md, "Visual diff"):
   1. Crops the system bars: the Figma frame's drawn status bar (54pt) and home indicator (34pt),
      and the device's status bar / home indicator or navigation bar (pixels, per device).
-  2. Scales the app crop to the reference crop's width.
+  2. Scales the app crop to the reference crop's width (a reference wider than 390pt is first cut to 390pt).
   3. Counts mismatched pixels with a YIQ colour distance (pixelmatch's metric, threshold 0.1)
      and a 1px shift tolerance, so sub-pixel antialiasing is not counted.
      Reference rows the app does not cover count as mismatched.
@@ -101,7 +101,10 @@ def main():
         aw, ah = w_, h_
         app_img = app_img.crop((round(ax * k), round(ay * k), round((ax + aw) * k), round((ay + ah) * k)))
     else:
-        ref = ref[int(a.ref_top * s): int(min(ref.shape[0], a.ref_height * s) - a.ref_bottom * s)]
+        # A few frames export 1171/1173 px wide (a status-bar or rail layer runs past the 390pt frame on the right).
+        # Scaling the app to that width would drift its rows by about 1pt, so the overflow columns are dropped.
+        fw = round(390 * s)
+        ref = ref[int(a.ref_top * s): int(min(ref.shape[0], a.ref_height * s) - a.ref_bottom * s), :fw]
         top, bottom = DEVICE_BARS[a.platform]
         top = a.app_top if a.app_top is not None else top
         bottom = a.app_bottom if a.app_bottom is not None else bottom

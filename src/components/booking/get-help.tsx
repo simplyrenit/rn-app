@@ -272,6 +272,10 @@ const GetHelpSheet = forwardRef<SheetHandle, { number: string }>(({ number }, re
  * `layout="list"` (ENG-430, 05 2089:24809 and every 05 booking stage): the kit two-line List row, full bleed and with
  * no card around it. It sits straight in a screen's gutter-padded column and undoes the gutter itself, so when the
  * row is not offered nothing is left behind.
+ *
+ * ENG-440, both for `layout="list"` only: `padded` hugs the row to its text with 12 above and below (09's 390×70 rows,
+ * 2094:23133 "List row · Get help" p12/24); `inset` keeps the row inside the gutter with no side padding (08's 342×72
+ * row, 2093:21769 "List row · Get help" p0).
  */
 export function GetHelp({
   booking,
@@ -279,6 +283,8 @@ export function GetHelp({
   title,
   danger = false,
   layout = "row",
+  padded = false,
+  inset = false,
   seed,
 }: {
   booking: HelpBooking;
@@ -287,6 +293,8 @@ export function GetHelp({
   title?: string;
   danger?: boolean;
   layout?: "row" | "list";
+  padded?: boolean;
+  inset?: boolean;
   /**
    * Dev only (a design fixture's `design.help`, 06 2089:36633 / 36742): open the sheet once after mount, on "Request
    * sent" for `"sent"`. The screen reads its route and passes it, so this row never needs a navigator.
@@ -310,13 +318,15 @@ export function GetHelp({
   return (
     <>
       {layout === "list" ? (
-        <View style={{ marginHorizontal: -SCREEN_GUTTER }}>
+        <View style={{ marginHorizontal: inset ? 0 : -SCREEN_GUTTER }}>
           <ListRow
             label={label}
             subLabel={sub ?? undefined}
             tone={danger ? "danger" : "default"}
             onPress={open}
             accessibilityLabel={sub ? `${label}. ${sub}` : label}
+            padded={padded}
+            flush={inset}
           />
         </View>
       ) : (

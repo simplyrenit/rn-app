@@ -92,6 +92,9 @@ export function time12(hhmm: string): string {
   return minute === 0 ? `${h12} ${suffix}` : `${h12}:${String(minute).padStart(2, "0")} ${suffix}`;
 }
 
+/** "10 am" → "10\u00A0am": a time never wraps away from its am/pm. */
+const nb = (time: string) => time.replace(" ", "\u00A0");
+
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -168,7 +171,9 @@ export function coversWholeDay(hours: DayHours): boolean {
 export function hoursRows(hours: Hours | null | undefined): HoursRow[] {
   const valueOf = (day: DayKey) => {
     const h = hours?.[day];
-    return h ? (coversWholeDay(h) ? ALL_DAY : `${time12(h.open)} – ${time12(h.close)}`) : "Closed";
+    // U+00A0 ties each time to its am/pm and the dash to the opening time, so the range breaks only after the dash
+    // (as `windowTime` in lib/booking.ts).
+    return h ? (coversWholeDay(h) ? ALL_DAY : `${nb(time12(h.open))}\u00A0– ${nb(time12(h.close))}`) : "Closed";
   };
   const rows: HoursRow[] = [];
   for (const day of DAY_KEYS) {

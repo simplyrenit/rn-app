@@ -361,7 +361,7 @@ describe("BK-13, the deposit", () => {
       refund: "Refundable. Back within 48 hours of closing.",
       madeOf: null,
       payBy: "Pay by Sat 24 Oct, 8:00 am",
-      when: "Collecting Sat 24 Oct, 10:00 – 11:00 am",
+      when: "Collecting Sat 24 Oct, 10:00\u00A0– 11:00\u00A0am",
       unlocks: "Paying the deposit shows you the shop's address and unlocks your handover code.",
       warning: "If it isn't paid by then, the booking is cancelled and one day's rent (₹610) goes to the shop.",
       button: "Pay ₹3,000",
@@ -370,7 +370,7 @@ describe("BK-13, the deposit", () => {
 
   it("an owner delivery arrives, and has no shop address to show", () => {
     const copy = depositCopy(booking({ stage: "confirmed", delivery_mode: "owner_delivery" }, { deposit_state: "not_due" }));
-    expect(copy.when).toBe("Arriving Sat 24 Oct, 10:00 – 11:00 am");
+    expect(copy.when).toBe("Arriving Sat 24 Oct, 10:00\u00A0– 11:00\u00A0am");
     expect(copy.unlocks).toBe("Paying the deposit unlocks your handover code.");
     // It may be paid before Renit asks for it.
     expect(copy.state).toBe("to_pay");
@@ -425,7 +425,7 @@ describe("BK-14, the day of the handover", () => {
       title: "Collect your Sony PS5 today",
       idNote: null,
       place: { name: "SoundBox Rentals", address: "Shop 4, Lokhandwala Complex, Andheri West, Mumbai 400053" },
-      window: "10:00 – 11:00 am",
+      window: "10:00\u00A0– 11:00\u00A0am",
       codeNote: "Show this to the shop only after you have checked the item and both of you have recorded its condition.",
     });
   });
@@ -781,7 +781,7 @@ describe("B1, the courier's day of the handover (C3, C4)", () => {
     expect(dayOfCopy(courierBooking(), NOW)).toMatchObject({
       title: "Your Sony PS5 arrives today",
       place: { name: "Renit courier partner brings it to Home" },
-      window: "10:00 – 11:00 am",
+      window: "10:00\u00A0– 11:00\u00A0am",
     });
     expect(dayOfCopy(courierBooking({ state: "delivered", open_by: "2026-10-24T04:42:00Z" }), NOW).title).toBe("Your Sony PS5 is here");
   });
@@ -875,19 +875,19 @@ describe("ENG-442, an early courier return", () => {
     expect(earlyRequestCopy({ ...ask, outcome: null }, "2026-10-26", now)).toEqual({
       tone: "brand",
       title: "Waiting for the shop",
-      body: "You asked for a rider Sun 25 Oct, 10:00 – 11:00 am. The shop has until 1:42 pm today to accept. If it can't, your return stays on Mon 26 Oct.",
+      body: "You asked for a rider Sun 25 Oct, 10:00\u00A0– 11:00\u00A0am. The shop has until 1:42 pm today to accept. If it can't, your return stays on Mon 26 Oct.",
       open: true,
     });
     const soon = { ...ask, now: true, start: "2026-10-24T09:30:00Z", end: "2026-10-24T10:30:00Z", outcome: null };
-    expect(earlyRequestCopy(soon, "2026-10-26", now)?.body).toMatch(/^You asked for a rider about 3:00 – 4:00 pm today\./);
+    expect(earlyRequestCopy(soon, "2026-10-26", now)?.body).toMatch(/^You asked for a rider about 3:00\u00A0– 4:00\u00A0pm today\./);
   });
 
   it("Return now before 4 am is today, or tonight past midnight: never \"Sat night\" next to today", () => {
-    // Asked Sun 29 Nov 1:49 am IST for 3:00 – 4:00 am: the device check found "3:00 – 4:00 am · Sat night today".
+    // Asked Sun 29 Nov 1:49 am IST for 3:00\u00A0– 4:00\u00A0am: the device check found "3:00\u00A0– 4:00\u00A0am · Sat night today".
     const slot = { start: "2026-11-28T21:30:00Z", end: "2026-11-28T22:30:00Z" };
-    expect(nowWhen(slot, "2026-11-29")).toBe("about 3:00 – 4:00 am today");
+    expect(nowWhen(slot, "2026-11-29")).toBe("about 3:00\u00A0– 4:00\u00A0am today");
     // Asked Sat 11:30 pm for the same slot: it is after midnight.
-    expect(nowWhen(slot, "2026-11-28")).toBe("about 3:00 – 4:00 am tonight");
+    expect(nowWhen(slot, "2026-11-28")).toBe("about 3:00\u00A0– 4:00\u00A0am tonight");
   });
 
   it("how it ended, and an open ask past its time reads as no answer", () => {
@@ -900,12 +900,12 @@ describe("ENG-442, an early courier return", () => {
     // Asked after a last-day window was picked: the return stays in it, nothing to pick again.
     const window = { from: "2026-10-26T11:30:00Z", to: "2026-10-26T12:30:00Z" };
     expect(earlyRequestCopy({ ...ask, outcome: "declined" }, "2026-10-26", now, window)?.body).toBe(
-      "Your return stays in your window, Mon 26 Oct, 5:00 – 6:00 pm."
+      "Your return stays in your window, Mon 26 Oct, 5:00\u00A0– 6:00\u00A0pm."
     );
     expect(earlyRequestCopy({ ...ask, outcome: "gone" }, "2026-10-26", now, window)?.body).toBe(
-      "Your return stays in your window, Mon 26 Oct, 5:00 – 6:00 pm."
+      "Your return stays in your window, Mon 26 Oct, 5:00\u00A0– 6:00\u00A0pm."
     );
-    expect(earlyRequestCopy({ ...ask, outcome: null }, "2026-10-26", now, window)?.body).toMatch(/If it can't, your return stays in your window, Mon 26 Oct, 5:00 – 6:00 pm\.$/);
+    expect(earlyRequestCopy({ ...ask, outcome: null }, "2026-10-26", now, window)?.body).toMatch(/If it can't, your return stays in your window, Mon 26 Oct, 5:00\u00A0– 6:00\u00A0pm\.$/);
   });
 
   it("the picker's note and the refusals", () => {

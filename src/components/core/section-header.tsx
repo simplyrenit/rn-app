@@ -25,9 +25,14 @@ interface Props {
    * is how a block asking for 16 under its heading ends up with 24.
    */
   flush?: boolean;
+  /**
+   * How many lines the title may take before it is cut (default 1, the kit's). A long computed title passes 2, so at
+   * 360 dp it wraps instead of truncating (booking outcome, 2089:32732).
+   */
+  titleLines?: number;
 }
 
-/** The kit Section header (figma/00 2073:14341): 18 Bold, one line, an optional "See all". */
+/** The kit Section header (figma/00 2073:14341): 18 Bold, one line unless `titleLines` says more, an optional "See all". */
 export function SectionHeader({
   title,
   subtitle,
@@ -36,6 +41,7 @@ export function SectionHeader({
   seeAllLabel = "See all",
   gutter = true,
   flush = false,
+  titleLines = 1,
 }: Props) {
   return (
     <View
@@ -53,7 +59,7 @@ export function SectionHeader({
         <Text
           accessibilityRole="header"
           role="sectionTitle"
-          numberOfLines={1}
+          numberOfLines={titleLines}
           // iOS sets 18/24 Bold Plus Jakarta Sans 1/3pt lower in its line than Figma does; measured against
           // the kit frame (ENG-426: 2.65% before, 1.16% after). Android is checked separately.
           style={Platform.OS === "ios" ? { transform: [{ translateY: -1 / 3 }] } : undefined}
