@@ -92,7 +92,11 @@ export function Chip({
       <Text
         fontSize="text-sm"
         fontWeight={selected ? "font-semibold" : "font-medium"}
-        style={selected ? { color: color.brandText } : undefined}
+        // A start-aligned fixed-width chip sits in a row of equals: keep the
+        // label on one line so a long window cannot make one chip taller.
+        numberOfLines={align === "start" ? 1 : undefined}
+        adjustsFontSizeToFit={align === "start"}
+        style={[align === "start" && { flexShrink: 1 }, selected && { color: color.brandText }]}
       >
         {label}
       </Text>
