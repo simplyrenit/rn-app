@@ -6,6 +6,7 @@ import {
   dlClasses,
   dlCovers,
   dlFieldErrors,
+  dlRenewable,
   dlResult,
   dlRow,
   dobInput,
@@ -116,6 +117,33 @@ describe("the Profile row", () => {
     // Run out, or revoked: added again.
     expect(dlRow(dl({ valid_until: "2026-11-01T00:00:00+05:30" }), NOW)).toEqual({ text: null, action: "Add driving licence" });
     expect(dlRow(dl({ state: "revoked", classes: [], valid_until: null }), NOW)?.action).toBe("Add driving licence");
+  });
+
+  it("offers Check again in the last 30 days of a licence in force (ENG-470), and nowhere else", () => {
+    const in30 = dl({ classes: ["LMV"], valid_until: "2026-12-29T10:00:00+05:30" });
+    const in31 = dl({ classes: ["LMV"], valid_until: "2026-12-30T10:00:00+05:30" });
+    expect(dlRenewable(in30, NOW)).toBe(true);
+    expect(dlRenewable(in31, NOW)).toBe(false);
+    expect(dlRenewable(dl({ valid_until: "2026-11-01T00:00:00+05:30" }), NOW)).toBe(false); // run out: Add instead
+    expect(dlRow(in30, NOW)).toEqual({ text: "✓ LMV · valid until 29 Dec 2026", action: "Check again" });
+    expect(dlRow(in31, NOW)?.action).toBeNull();
+    // The screen: still verified, with Check again first.
+    expect(dlResult(in30, NOW)).toMatchObject({ ok: true, renew: true, title: "Driving licence verified" });
+    expect(dlResult(in30, NOW).body).toMatch(/^LMV · valid until 29 Dec 2026\. Check it again/);
+    expect(dlResult(in31, NOW)).not.toHaveProperty("renew");
+    // A re-check waiting for a reviewer: no second check, and the screen says it is being reviewed.
+    const reviewing = { ...in30, state: "awaiting_review" as const };
+    expect(dlRenewable(reviewing, NOW)).toBe(false);
+    expect(dlRow(reviewing, NOW)).toEqual({ text: "✓ LMV · valid until 29 Dec 2026", action: null });
+    expect(dlResult(reviewing, NOW)).toMatchObject({ ok: true, title: "Your driving licence is being reviewed" });
+    // A re-check refused while the old licence still counts: not "verified", and Try again.
+    const refused = { ...in30, state: "rejected" as const };
+    expect(dlResult(refused, NOW)).toMatchObject({ ok: false, title: "We couldn't verify your driving licence" });
+    expect(dlResult(refused, NOW).body).toMatch(/stays valid until 29 Dec 2026\.$/);
+    expect(dlRow(refused, NOW)).toEqual({
+      text: "✓ LMV · valid until 29 Dec 2026. We couldn't verify the new check.",
+      action: "Try again",
+    });
   });
 
   it("is absent with an older API, which sends no driving_licence at all", () => {
