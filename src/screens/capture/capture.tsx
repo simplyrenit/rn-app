@@ -498,15 +498,19 @@ export default function CaptureScreen() {
   // success, not a record that stopped being wanted (a retried upload can keep the Done screen up that long).
   const had = useRef(false);
   const hadDone = useRef(false);
+  // Dev only: a design fixture's seeded record goes when the next fixture turns on. That is not a record the booking
+  // stopped taking, so it says nothing (the toast landed on the next frame's diff).
+  const hadSeeded = useRef(false);
   if (draft) {
     had.current = true;
+    hadSeeded.current = seeded;
     // Still waiting for its code, it is not finished: a booking that ended then is worth saying.
     hadDone.current = draft.done && !draft.awaitingCode;
   }
   const dropped = had.current && !draft;
   useEffect(() => {
     if (!dropped) return;
-    if (!hadDone.current) {
+    if (!hadDone.current && !hadSeeded.current) {
       toast.info("This record is no longer needed", { message: "Renit already has it, or the booking has moved on." });
     }
     leave();

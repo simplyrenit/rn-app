@@ -165,11 +165,12 @@ export const fixtures: Record<string, DevFixture> = {
   "2089:33857": claimFixture(9402, replyForm, replyDraft()),
   "2089:33929": claimFixture(9403, replySent),
   "2089:33989": claimFixture(9404, faultDecided),
-  // Scrolled to the end, for the crops of the bodies taller than one screen (body − 628 under a bar, − 700 without one;
-  // the device step re-measures): 33857 952, 33929 872, 33989 1113.
+  // Scrolled near the end, for the crops of the bodies taller than one screen (ENG-430's strips). Measured on the rigs: a
+  // body without a bar shows 707 on iOS and 710 on the phone, so 33929 (872) and 33989 (1113) scroll at most 162 and
+  // 403 there; 160 and 400 stay under both, so `scrollTo` never clamps. 33857 (952, under a bar) shows 622.
   "2089:33857.s324": claimFixture(9402, replyForm, replyDraft({ scrollY: 324 })),
-  "2089:33929.s172": claimFixture(9403, replySent, { scrollY: 172 }),
-  "2089:33989.s413": claimFixture(9404, faultDecided, { scrollY: 413 }),
+  "2089:33929.s160": claimFixture(9403, replySent, { scrollY: 160 }),
+  "2089:33989.s400": claimFixture(9404, faultDecided, { scrollY: 400 }),
   "2089:34117": claimFixture(9402, replyForm, replyDraft({ confirm: true })),
   "2089:34192": shopReport(),
 };

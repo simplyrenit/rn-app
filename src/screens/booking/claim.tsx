@@ -410,7 +410,8 @@ function ClaimBody({ read, receivedAt, design }: { read: ClaimRead; receivedAt: 
           <Section title={claim.status === "decided" ? "What Renit decided" : "From Renit"} owner={owner}>
             {claim.decision_note ? <Text fontSize="text-md">{claim.decision_note}</Text> : null}
             {rows.length > 0 ? (
-              <View>
+              // The rows are the section's own children, 8 apart (07 2089:33989; 09 2097:28775 draws one row).
+              <View style={{ gap: 8 }}>
                 {rows.map((row, index) => (
                   <View
                     key={row.key}

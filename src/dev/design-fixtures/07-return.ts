@@ -101,6 +101,8 @@ const courierBooking = (
       ...over,
     },
     can: ["pick_return_window", "get_help"],
+    // Both handover sets are in (the courier frames draw no handover record card under the return's).
+    captures: { handover: { mine: true, theirs: true }, return: { mine: false, theirs: false } },
     server_time: clock,
     ...more,
   });
