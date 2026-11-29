@@ -96,8 +96,8 @@ describe("ReturnWindowScreen, the last day's slots (2089:22208)", () => {
     expect(slot).toMatchObject({ height: 48, align: "start", accessibilityRole: "radio" });
     // jest's window is 750 wide: (750 − 48 − 12) / 2.
     expect(slot.width).toBe(345);
-    expect(chosen()).toEqual(["4:00 – 5:00 pm"]);
-    expect(primary()).toMatchObject({ label: "Confirm 4:00 – 5:00 pm", disabled: false });
+    expect(chosen()).toEqual(["4:00\u00A0– 5:00\u00A0pm"]);
+    expect(primary()).toMatchObject({ label: "Confirm 4:00\u00A0– 5:00\u00A0pm", disabled: false });
   });
 
   it("unseeded, nothing is picked and the bar says Pick a time", () => {
@@ -132,15 +132,15 @@ describe("ReturnWindowScreen, early days (ENG-442)", () => {
   it("2171:30925: the day row's 44 chips, Sun 8 Nov shown and 2:00 pm picked by the seed: an ask of the shop", () => {
     const texts = render("2171:30925");
     expect(texts).toContain("Return now");
-    expect(texts).toContain("A rider comes about 4:00 – 5:00 pm today, once the shop accepts");
+    expect(texts).toContain("A rider comes about 4:00\u00A0– 5:00\u00A0pm today, once the shop accepts");
     const days = chips().filter((n: any) => n.props.accessibilityRole === "tab");
     expect(days.map((n: any) => n.props.label)).toEqual(["Today", "Sun 8 Nov", "Mon 9 Nov · last day"]);
     expect(days.every((n: any) => n.props.height === 44)).toBe(true);
-    expect(chosen()).toEqual(["Sun 8 Nov", "2:00 – 3:00 pm"]);
+    expect(chosen()).toEqual(["Sun 8 Nov", "2:00\u00A0– 3:00\u00A0pm"]);
     expect(texts).toContain(
       "Earlier than your last day, so the shop has 30 minutes to accept. Nothing is booked until it does. Returning early gives no refund."
     );
-    expect(primary().label).toBe("Ask the shop for 2:00 – 3:00 pm Sun 8 Nov");
+    expect(primary().label).toBe("Ask the shop for 2:00\u00A0– 3:00\u00A0pm Sun 8 Nov");
   });
 
   it("2171:31003: the open ask is the info notice; the last day is shown and nothing is picked", () => {
