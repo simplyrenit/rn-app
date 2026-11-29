@@ -35,7 +35,9 @@ jest.mock("@/components/core/sheet-footer", () => {
   return {
     SheetFooter: ({ primary, secondary }: any) => (
       <View testID="footer">
-        <RNText onPress={primary.onPress}>{primary.label}</RNText>
+        <RNText testID={`primary:${primary.variant ?? "filled"}`} onPress={primary.onPress}>
+          {primary.label}
+        </RNText>
         <RNText>{secondary.label}</RNText>
       </View>
     ),
@@ -177,6 +179,8 @@ describe("EndEarlySheet", () => {
         "Keep renting",
       ])
     );
+    // 29262 draws Try again as the kit neutral Secondary: SheetFooter's outline primary (ENG-440-B B4).
+    expect(renderer.root.findByProps({ testID: "primary:outline" }).props.children).toBe("Try again");
     measure(72);
     expect(mockSnap).toEqual([279 - 21 + 34]);
   });

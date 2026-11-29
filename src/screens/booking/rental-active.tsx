@@ -7,7 +7,8 @@ import { ClaimRows } from "@/components/claims/claim-rows";
 import { Records } from "@/components/capture/record-card";
 import { useServerNow } from "@/components/booking/use-server-now";
 import { Button, Text } from "@/components/core";
-import { LinkRow, RiderContact } from "@/components/handover/parts";
+import { ListRow } from "@/components/core/list-row";
+import { RiderContact } from "@/components/handover/parts";
 import { canPayPeriod, endingEarlyLine, isMonthly, overdueAlert, overduePeriod } from "@/lib/billing";
 import { BookingCustomer, RentPeriod, money, todayIst } from "@/lib/booking";
 import { basketActive, isBasket, liveLines, manyItems, rememberedTicks, theItems } from "@/lib/booking-lines";
@@ -33,10 +34,39 @@ import { useQueryClient } from "react-query";
  * while the customer was still shooting. Once "Owner did not come" is reported,
  * the late-day line gives way to what was reported (review r1 #11).
  *
- * A monthly-billed booking (ENG-282) also shows its months under the return-by card, each due month opening Rent due.
+ * 01 2083:14468 (ENG-440-B): the title block, the return-by and deposit cards 12 apart ("Key facts"), the actions as
+ * full-bleed kit List rows, then the footnote, 16 apart, and a primary Return in the bar.
+ *
+ * A monthly-billed booking (ENG-282) also shows its months under the key facts, each due month opening Rent due.
  * While a month is overdue an alert says when the rental ends, above the card, and the bar pays it; "End the rental
  * early" opens its sheet when the server offers it.
  */
+// 01 2083:14468 "Body (scroll)": padded 8 on top, 16 between blocks; the cards pad 16 and keep 12 between icon and text.
+const BLOCK_GAP = 16;
+const FACTS_GAP = 12;
+const CARD_PADDING = 16;
+const CARD_GAP = 12;
+const TITLE_GAP = 4;
+// The kit two-line row is 72; the frame's rows whose sub wraps grow by 12 above and below it (390×90, p12/24).
+const ROW_MIN = 72;
+
+/** One action row: the kit List row, full bleed, at least 72 high and padded 12 when its sub wraps. */
+function ActionRow({ label, sub, onPress, danger = false }: { label: string; sub?: string | null; onPress: () => void; danger?: boolean }) {
+  return (
+    <View style={{ marginHorizontal: -SCREEN_GUTTER, minHeight: ROW_MIN, justifyContent: "center" }}>
+      <ListRow
+        label={label}
+        subLabel={sub ?? undefined}
+        subLines={3}
+        padded
+        tone={danger ? "danger" : "default"}
+        onPress={onPress}
+        accessibilityLabel={sub ? `${label} ${sub}` : label}
+      />
+    </View>
+  );
+}
+
 export function RentalActive({ booking, receivedAt }: { booking: BookingCustomer; receivedAt: number }) {
   const navigation = useTypedNavigation();
   const { color } = useTheme();
@@ -82,13 +112,13 @@ export function RentalActive({ booking, receivedAt }: { booking: BookingCustomer
     <View style={{ flex: 1 }}>
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingHorizontal: SCREEN_GUTTER, paddingTop: space.sm, paddingBottom: insets.bottom + space.lg, gap: space.md }}
+        contentContainerStyle={{ paddingHorizontal: SCREEN_GUTTER, paddingTop: space.sm, paddingBottom: insets.bottom + space.lg, gap: BLOCK_GAP }}
       >
-        <View style={{ gap: 2 }}>
+        <View style={{ gap: TITLE_GAP }}>
           <Text role="screenTitle" accessibilityRole="header">
             {copy.title}
           </Text>
-          <Text fontSize="text-md" tone="body">
+          <Text fontSize="text-sm" lineHeight={20} tone="dim">
             {copy.sub}
           </Text>
         </View>
@@ -116,39 +146,71 @@ export function RentalActive({ booking, receivedAt }: { booking: BookingCustomer
           </TouchableOpacity>
         ) : null}
 
-        <View
-          accessible
-          accessibilityLabel={`${copy.returnBy ?? "Rental active"}. ${copy.late.text}`}
-          style={{
-            flexDirection: "row",
-            gap: space.md,
-            padding: space.md,
-            borderRadius: radius.card,
-            borderWidth: 1,
-            borderColor: late ? color.warning : color.brandPanelLine,
-            backgroundColor: late ? color.warningWash : color.brandPanel,
-          }}
-        >
+        <View style={{ gap: FACTS_GAP }}>
           <View
+            accessible
+            accessibilityLabel={`${copy.returnBy ?? "Rental active"}. ${copy.late.text}`}
             style={{
-              width: 40,
-              height: 40,
-              borderRadius: radius.full,
-              backgroundColor: color.surface,
-              alignItems: "center",
-              justifyContent: "center",
+              flexDirection: "row",
+              gap: CARD_GAP,
+              padding: CARD_PADDING,
+              borderRadius: 12,
+              borderWidth: 1,
+              borderColor: late ? color.warning : color.brandPanelLine,
+              backgroundColor: late ? color.warningWash : color.brandPanel,
             }}
           >
-            <ClockIcon size={20} color={late ? color.warning : color.brandText} />
+            <View
+              style={{
+                width: 40,
+                height: 40,
+                borderRadius: radius.full,
+                backgroundColor: color.surface,
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <ClockIcon size={20} color={late ? color.warning : color.brandText} />
+            </View>
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text fontSize="text-md" fontWeight="font-bold">
+                {copy.returnBy ?? "Rental active"}
+              </Text>
+              <Text fontSize="text-sm" tone="body">
+                {copy.late.text}
+              </Text>
+            </View>
           </View>
-          <View style={{ flex: 1, gap: 2 }}>
-            <Text fontSize="text-md" fontWeight="font-bold">
-              {copy.returnBy ?? "Rental active"}
-            </Text>
-            <Text fontSize="text-sm" tone="body">
-              {copy.late.text}
-            </Text>
-          </View>
+
+          {copy.deposit ? (
+            <Panel style={{ flexDirection: "row", gap: CARD_GAP, padding: CARD_PADDING }}>
+              <View
+                style={{
+                  width: 40,
+                  height: 40,
+                  borderRadius: radius.full,
+                  backgroundColor: color.surfaceRaised,
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <LockClosedIcon size={20} color={color.textBody} />
+              </View>
+              <View style={{ flex: 1, gap: 2 }}>
+                <View style={{ flexDirection: "row", gap: space.sm }}>
+                  <Text fontSize="text-md" fontWeight="font-semibold" style={{ flex: 1 }}>
+                    Deposit
+                  </Text>
+                  <Text fontSize="text-md" fontWeight="font-bold">
+                    {copy.deposit.amount}
+                  </Text>
+                </View>
+                <Text fontSize="text-sm" tone="body">
+                  {copy.deposit.sub}
+                </Text>
+              </View>
+            </Panel>
+          ) : null}
         </View>
 
         {monthly ? <PaymentSchedule money={booking.money} side="customer" today={today} onPay={payMonth} canPay={canPay} /> : null}
@@ -186,10 +248,11 @@ export function RentalActive({ booking, receivedAt }: { booking: BookingCustomer
         {/* A fault report, a "not as described" report, a damage claim: each opens with where it stands. */}
         <ClaimRows ids={booking.claims} role="customer" />
 
-        <Panel>
+        {/* 2083:14468 "Actions (can-gated: extend, report_fault, get_help)": full-bleed rows, no card. */}
+        <View>
           {can("extend") ? (
-            <LinkRow
-              title={monthly ? "Extend by a month" : "Extend this rental"}
+            <ActionRow
+              label={monthly ? "Extend by a month" : "Extend this rental"}
               sub={
                 monthly
                   ? "Adds a month to the schedule. The shop has to accept."
@@ -202,57 +265,23 @@ export function RentalActive({ booking, receivedAt }: { booking: BookingCustomer
           ) : null}
           {/* BK-20: reported within 24 hours of the handover, by the server's clock. */}
           {can("report_fault") ? (
-            <LinkRow
-              first={!can("extend")}
-              title={basket ? "Problem with an item?" : "Something doesn't work?"}
+            <ActionRow
+              label={basket ? "Problem with an item?" : "Something doesn't work?"}
               sub={faultRowSub(booking, now)}
               onPress={() => navigation.navigate("BookingFault", { number })}
             />
           ) : null}
-          <LinkRow
-            first={!can("extend") && !can("report_fault")}
-            title="Booking details"
+          <ActionRow
+            label="Booking details"
             sub="The timeline and your payments."
             onPress={() => navigation.navigate("BookingDetails", { number })}
           />
-          <GetHelp booking={booking} first={false} />
-          {can("end_early") ? (
-            <LinkRow first={false} danger title="End the rental early" onPress={() => endSheet.current?.present()} />
-          ) : null}
-        </Panel>
-
-        {copy.deposit ? (
-          <Panel style={{ flexDirection: "row", gap: space.md, padding: space.md }}>
-            <View
-              style={{
-                width: 40,
-                height: 40,
-                borderRadius: radius.full,
-                backgroundColor: color.surfaceRaised,
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <LockClosedIcon size={20} color={color.textBody} />
-            </View>
-            <View style={{ flex: 1, gap: 2 }}>
-              <View style={{ flexDirection: "row", gap: space.sm }}>
-                <Text fontSize="text-md" fontWeight="font-bold" style={{ flex: 1 }}>
-                  Deposit
-                </Text>
-                <Text fontSize="text-md" fontWeight="font-bold">
-                  {copy.deposit.amount}
-                </Text>
-              </View>
-              <Text fontSize="text-sm" tone="body">
-                {copy.deposit.sub}
-              </Text>
-            </View>
-          </Panel>
-        ) : null}
+          <GetHelp booking={booking} layout="list" />
+          {can("end_early") ? <ActionRow danger label="End the rental early" onPress={() => endSheet.current?.present()} /> : null}
+        </View>
 
         {ending ? (
-          <Text fontSize="text-sm" tone="body">
+          <Text fontSize="text-xs" lineHeight={16} tone="dim">
             {ending}
           </Text>
         ) : null}
@@ -261,9 +290,7 @@ export function RentalActive({ booking, receivedAt }: { booking: BookingCustomer
         {overdue && payOverdue ? (
           <Button onPress={() => payMonth(overdue)}>{`Pay ${money(overdue.amount)}`}</Button>
         ) : (
-          <Button variant="outline" onPress={() => navigation.navigate("BookingReturn", { number })}>
-            {copy.button}
-          </Button>
+          <Button onPress={() => navigation.navigate("BookingReturn", { number })}>{copy.button}</Button>
         )}
       </BottomBar>
       {monthly ? <EndEarlySheet ref={endSheet} booking={booking} /> : null}

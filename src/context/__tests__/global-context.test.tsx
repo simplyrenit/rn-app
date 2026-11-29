@@ -179,4 +179,26 @@ describe("design session (dev builds)", () => {
       mockScheme = null;
     }
   });
+
+  it("draws light for a session-less fixture and for DevKit too (ENG-440-B), and the system scheme after", async () => {
+    const { holdKitLight, setFixtureLight } = require("@/dev/design-fixtures/session") as typeof import("@/dev/design-fixtures/session");
+    mockScheme = "dark";
+    try {
+      await mount();
+      expect(ctx.theme).toBe("dark");
+      await act(async () => setFixtureLight(true));
+      expect(ctx.theme).toBe("light");
+      await act(async () => setFixtureLight(false));
+      expect(ctx.theme).toBe("dark");
+      let release = () => {};
+      await act(async () => {
+        release = holdKitLight();
+      });
+      expect(ctx.theme).toBe("light");
+      await act(async () => release());
+      expect(ctx.theme).toBe("dark");
+    } finally {
+      mockScheme = null;
+    }
+  });
 });

@@ -38,3 +38,49 @@ export function subscribeDesignSession(listener: (s: DesignSession | null) => vo
     listeners.delete(listener);
   };
 }
+
+// ENG-440-B: any fixture (with or without a session) and DevKit draw light, as every Figma frame does, so a phone in
+// Night mode diffs without its settings being touched. Two sources, so DevKit unmounting under a fixture (or
+// `fixture/off` over DevKit) does not turn the other's light off. DevKit counts mounts: a dev link replaces one DevKit
+// with the next, and the new one mounts before the old one's cleanup runs.
+let fixtureLight = false;
+let kitMounts = 0;
+const lightListeners = new Set<(on: boolean) => void>();
+const lightOn = () => fixtureLight || kitMounts > 0;
+
+function changeLight(change: () => void) {
+  const before = lightOn();
+  change();
+  if (lightOn() !== before) lightListeners.forEach((listener) => listener(lightOn()));
+}
+
+/** Set by the interceptor on activateFixture/deactivateFixture. */
+export function setFixtureLight(on: boolean) {
+  changeLight(() => {
+    fixtureLight = on;
+  });
+}
+
+/** Called by DevKit on mount; returns the release for its unmount. */
+export function holdKitLight() {
+  changeLight(() => {
+    kitMounts += 1;
+  });
+  let held = true;
+  return () => {
+    if (!held) return;
+    held = false;
+    changeLight(() => {
+      kitMounts -= 1;
+    });
+  };
+}
+
+/** Calls `listener` now and on every change; returns the unsubscribe. */
+export function subscribeDesignLight(listener: (on: boolean) => void) {
+  lightListeners.add(listener);
+  listener(lightOn());
+  return () => {
+    lightListeners.delete(listener);
+  };
+}

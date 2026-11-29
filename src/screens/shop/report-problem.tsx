@@ -218,12 +218,14 @@ export default function ShopReportProblemScreen() {
               onChange={setPhotos}
               addLabel={photos.length > 0 ? "Add another photo" : "Take a photo"}
               disabled={sending}
+              layout="r5"
             />
             <Notice icon="info">{damageNotice(first)}</Notice>
           </>
         )}
         {/* "Nothing is left of the deposit… use Get help" has its way on right under the words. */}
-        <GetHelp booking={booking} layout="list" />
+        {/* 2097:28524 / 28598: the 09 row hugs its text, 390x70. */}
+        <GetHelp booking={booking} layout="list" padded />
         {!blocked && until ? (
           <Text fontSize="text-xs" tone="dim" style={{ textAlign: "center" }}>
             {until}

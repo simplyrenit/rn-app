@@ -152,9 +152,12 @@ export default function ArrivalWindowScreen() {
               // The kit Chip is the frame's Window (40 high, r12); the hitSlop makes the 44pt target. Given the column's
               // width the chip drops its 16 side padding, so "11:00 am – 12:00 pm" stays on one line at 360 dp too
               // (2089:34317). A night slot says whose night it is in the one label, which may wrap: it keeps the padding.
+              // A fixed-width chip starts its label at the frame's x17 (ENG-432's align="start", ENG-440-B), which also
+              // keeps it on one line; a night chip stays centred and may wrap.
               <View key={slot.start} style={{ width: column, opacity: waiting ? 0.5 : 1 }}>
                 <Chip
                   width={nightOf(slot.start) ? undefined : column}
+                  align={nightOf(slot.start) ? undefined : "start"}
                   label={windowLabel(slot)}
                   selected={slot.start === picked}
                   accessibilityRole="radio"

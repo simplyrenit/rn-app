@@ -196,7 +196,14 @@ function useReplyForm({
             style={{ minHeight: 110, paddingTop: 12, paddingBottom: 12, lineHeight: 24 }}
           />
         </View>
-        <PhotoRow photos={photos} onChange={setPhotos} addLabel={photos.length > 0 ? "Add another photo" : "Add a photo"} disabled={sending} />
+        <PhotoRow
+          photos={photos}
+          onChange={setPhotos}
+          addLabel={photos.length > 0 ? "Add another photo" : "Add a photo"}
+          disabled={sending}
+          // 09 2097:28706 draws R5; the customer's 07 side keeps the default row.
+          layout={owner ? "r5" : "row"}
+        />
         {/* The bar is the kit's one button, so what holds or refused it is said at the end of the form. */}
         {error ? (
           <Text fontSize="text-sm" tone="danger" accessibilityRole="alert">
@@ -456,7 +463,8 @@ function ClaimBody({ read, receivedAt, design }: { read: ClaimRead; receivedAt: 
 
         {/* The claim has the booking's number; the booking's `can` offers `get_help` to either party, so the row is offered here.
             07 and 09 both draw it as the kit List row. */}
-        <GetHelp booking={{ number: bookingNumber, can: ["get_help"] }} layout="list" />
+        {/* 09 (2097:28652 / 28706 / 28775) hugs the row to its text, 390x70; 07 (2089:33797) keeps the 72. */}
+        <GetHelp booking={{ number: bookingNumber, can: ["get_help"] }} layout="list" padded={owner} />
 
         {role ? (
           // The kit Secondary at 44, as 07 and 09 both draw it.

@@ -6,8 +6,7 @@ import { GetHelp } from "@/components/booking/get-help";
 import { BookingLoadError, BookingLoading, Notice, Thumb } from "@/components/booking/parts";
 import { useServerNow } from "@/components/booking/use-server-now";
 import { Button, SectionHeader, SubpageHeader, Text, TextField } from "@/components/core";
-import { BottomBar } from "@/components/core/bottom-bar";
-import { useButtonLabelColor } from "@/components/core/button";
+import { BottomBar, OutlineLabel } from "@/components/core/bottom-bar";
 import { ConfirmSheet } from "@/components/core/confirm-sheet";
 import { NonScrollableContainer } from "@/components/core/non-scrollable-container";
 import { useGuardedTap } from "@/components/handover/parts";
@@ -371,13 +370,3 @@ export default function FaultReportScreen() {
 
 // The kit's Secondary+Primary halves (core BottomBar's `secondary-primary`), for the bar that also carries an error.
 const HALF = { flexGrow: 1, flexShrink: 1, flexBasis: 0, paddingHorizontal: 0 } as const;
-
-/** 33745: the outlined bar button keeps the Primary's 16/24 SemiBold label, in the button's resolved colour. */
-function OutlineLabel({ label }: { label: string }) {
-  const color = useButtonLabelColor("outline");
-  return (
-    <Text fontSize="text-md" fontWeight="font-semibold" lineHeight={24} style={{ color, textAlign: "center" }}>
-      {label}
-    </Text>
-  );
-}

@@ -15,7 +15,8 @@ import { ScrollView, View } from "react-native";
 // 02b sign-in (2179:31785), in pt under the status bar. One screen for signing up and signing in: the server makes
 // the account on the first confirmed code, so there is nothing to choose between. The art is the "Rent anything"
 // illustration cut to its top 202 (logo and first listing card) with a 48 fade into the canvas; the title block sits
-// 24 above the sign-in block, which ends 30 above the screen's bottom edge as on the 02 Welcome frame.
+// 20 above the sign-in block (body ends at 332, the field label starts at 352), which ends 30 above the screen's bottom
+// edge as on the 02 Welcome frame.
 // The art gives up its height first: on a short screen, a large font or with the keyboard up it shrinks to nothing,
 // then the whole screen scrolls, so the number field and Continue are never under the keyboard.
 const ART_TOP = 8;
@@ -23,12 +24,15 @@ const ART_MAX = 202;
 const ART_IMAGE = 326;
 const FADE = 48;
 const TITLE_GAP = 8;
-const TITLE_TO_BLOCK = 24;
+const TITLE_TO_BLOCK = 20;
+// The frame's Continue is 342x56 (2179:31785 "Continue (phone)"); the kit Button is 52.
+const CONTINUE_HEIGHT = 56;
 const BLOCK_GAP = 16;
 const BOTTOM = 30;
 
-/** Dev-only design seed: only DevFixture passes it. */
-type SignInDesign = { phone?: string; error?: string };
+/** Dev-only design seed: only DevFixture passes it. `country` draws 2190:32196's US number. */
+type SignInDesign = { phone?: string; error?: string; country?: "US" };
+const US: PhoneCountry = { cca2: "US", callingCode: "1" };
 
 export default function SignInScreen(): JSX.Element {
   const { color, isDark } = useTheme();
@@ -37,7 +41,7 @@ export default function SignInScreen(): JSX.Element {
   const design = __DEV__ ? (route.params as { design?: SignInDesign } | undefined)?.design : undefined;
   const { sendPhoneOTP, loading } = useAuth();
 
-  const [country, setCountry] = useState<PhoneCountry>(INDIA);
+  const [country, setCountry] = useState<PhoneCountry>(design?.country === "US" ? US : INDIA);
   const [phone, setPhone] = useState(design?.phone ?? "");
   const [error, setError] = useState(design?.error ?? "");
   const [viewport, setViewport] = useState(0);
@@ -118,7 +122,12 @@ export default function SignInScreen(): JSX.Element {
                 autoFocus={Boolean(route.params?.focusPhone)}
                 onSubmitEditing={handleContinue}
               />
-              <Button onPress={handleContinue} loading={loading} disabled={!phone.trim() || loading}>
+              <Button
+                onPress={handleContinue}
+                loading={loading}
+                disabled={!phone.trim() || loading}
+                style={{ minHeight: CONTINUE_HEIGHT }}
+              >
                 Continue
               </Button>
 

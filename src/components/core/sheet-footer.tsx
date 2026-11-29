@@ -3,8 +3,8 @@ import { useTheme } from "@/lib/theme";
 import React from "react";
 import { TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import type { BarAction } from "./bottom-bar";
-import { Button, useButtonLabelColor } from "./button";
+import { type BarAction, OutlineLabel } from "./bottom-bar";
+import { Button } from "./button";
 import { Text } from "./text";
 
 export interface SheetFooterProps {
@@ -59,7 +59,7 @@ export function SheetFooter({ primary, secondary, tone = "default" }: SheetFoote
         accessibilityLabel={primary.accessibilityLabel ?? (primary.variant ? primary.label : undefined)}
         style={{ alignSelf: "stretch" }}
       >
-        {primary.variant ? <OutlineLabel label={primary.label} /> : primary.label}
+        {primary.variant ? <OutlineLabel label={primary.label} tone="neutral" /> : primary.label}
       </Button>
       {secondary ? (
         <TouchableOpacity
@@ -89,19 +89,5 @@ export function SheetFooter({ primary, secondary, tone = "default" }: SheetFoote
         </TouchableOpacity>
       ) : null}
     </View>
-  );
-}
-
-/**
- * `primary.variant: "outline"`: the kit's neutral Secondary keeps the Primary's 16/24 SemiBold label in the button's
- * resolved colour (07 2089:29262 "Try again"). A copy of `BottomBar`'s private `OutlineLabel` until bottom-bar.tsx can
- * export it (ENG-440 A12).
- */
-function OutlineLabel({ label }: { label: string }) {
-  const color = useButtonLabelColor("outline", "neutral");
-  return (
-    <Text fontSize="text-md" fontWeight="font-semibold" lineHeight={24} style={{ color, textAlign: "center" }}>
-      {label}
-    </Text>
   );
 }

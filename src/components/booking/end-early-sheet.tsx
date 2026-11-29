@@ -232,9 +232,8 @@ export const EndEarlySheet = forwardRef<EndEarlySheetHandle, { booking: BookingC
           copy
             ? { label: copy.button, loading: working, disabled: working, onPress: () => void confirm() }
             : failed
-              ? // The server's own day: a day it refused is not asked about again. 29262 draws it as the kit Secondary;
-                // SheetFooter can draw an outline primary now (ENG-440 K3); switching this to it is A8 (Phase B).
-                { label: "Try again", onPress: () => void load() }
+              ? // The server's own day: a day it refused is not asked about again. 29262 draws it as the kit Secondary.
+                { label: "Try again", variant: "outline", onPress: () => void load() }
               : // Still asking: nothing to confirm yet.
                 { label: "End the rental", loading: true, disabled: true, onPress: () => undefined }
         }

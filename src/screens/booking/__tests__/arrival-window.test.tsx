@@ -89,6 +89,21 @@ describe("BookingWindow", () => {
     expect(typeof chips()[0].props.onPress).toBe("function");
   });
 
+  it("starts a fixed-width window chip's label at x17 (align start, ENG-440-B); a night chip stays centred and unsized", () => {
+    // 2:00 – 3:00 am IST: a night slot, which keeps the kit padding and may wrap.
+    SLOTS.push({ start: "2026-10-24T20:30:00Z", end: "2026-10-24T21:30:00Z" });
+    try {
+      render();
+      const [day, , night] = chips();
+      expect(typeof day.props.width).toBe("number");
+      expect(day.props.align).toBe("start");
+      expect(night.props.width).toBeUndefined();
+      expect(night.props.align).toBeUndefined();
+    } finally {
+      SLOTS.pop();
+    }
+  });
+
   it("picked: starts the pick at the seeded window", () => {
     render({ picked: SLOTS[0].start });
     expect(selected()).toEqual(["10:00\u00A0– 11:00\u00A0am"]);

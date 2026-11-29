@@ -139,6 +139,27 @@ describe("design seeds never send (plan §1)", () => {
     expect(mockNavigate).toHaveBeenCalledWith("Verify", { phone: "+919812345678", verificationType: "phone" });
   });
 
+  it("Sign in, 2190:32196's US seed: Continue and the keyboard's Done never send, and the field shows +1", async () => {
+    const seeded = render(SignInScreen, { design: { phone: "555 01", error: "Enter a valid mobile number.", country: "US" } });
+    await press(seeded, "Continue");
+    const input = seeded.root.findAll((n: any) => n.props.accessibilityLabel === "Mobile number" && n.props.onSubmitEditing)[0];
+    await act(async () => {
+      await input.props.onSubmitEditing();
+    });
+    expect(mockAuth.sendPhoneOTP).not.toHaveBeenCalled();
+    expect(mockNavigate).not.toHaveBeenCalled();
+    const field = seeded.root.findAll((n: any) => n.props.country && n.props.onCountryChange)[0];
+    expect(field.props.country).toEqual({ cca2: "US", callingCode: "1" });
+    expect(seeded.root.findAllByType(Text).some((t: any) => t.props.children === "Enter a valid mobile number.")).toBe(true);
+
+    // Control: unseeded, the field starts on India.
+    const live = render(SignInScreen, undefined);
+    expect(live.root.findAll((n: any) => n.props.country && n.props.onCountryChange)[0].props.country).toEqual({
+      cca2: "IN",
+      callingCode: "91",
+    });
+  });
+
   it("Email: Send code", async () => {
     await press(render(LoginWithEmail, { design: { email: asha } }), "Send code");
     expect(mockAuth.sendOTP).not.toHaveBeenCalled();

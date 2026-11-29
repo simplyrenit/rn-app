@@ -41,24 +41,37 @@ States that can't be reached live, such as error states, are checked with a dev-
 
 Kit components (`figma/00`) are diffed on **DevKit**, a dev-build-only screen that draws **one variant** with the real component and the kit's sample texts, and nothing else. Section 00 rows in `figma/index.tsv` have check `devkit`. The Tab bar (and its two solid icons) is the exception: it is diffed live on the tab roots (check `live`).
 
-1. **Open it** with a deep link (Metro running from this worktree, simulator in light appearance):
+DevKit draws **light** whatever the device's appearance (ENG-440-B: it holds the design light while mounted, see the global context), so the phone's Night mode does not matter.
+
+**All variants in one go:** `tools/kit_diff.py` opens every `devkit` row, waits for its KITBOX line, screenshots and diffs it into `diffs/<ios|android>/<frameId>`, then rebuilds the tracker:
+
+```bash
+cd docs/renit-2.1-build/tools
+.venv/bin/python kit_diff.py --metro-log /tmp/metro.log                      # iOS simulator
+.venv/bin/python kit_diff.py --metro-log /tmp/metro.log --platform android   # the OnePlus
+.venv/bin/python test_kit_diff.py                                             # the tools' own checks, no device
+```
+
+On Android it finds the OnePlus by its hardware serial (as `frame_diff.py` does; `--serial` overrides), sets the 390×844dp override for the run and resets it after, even on a failure, and adds the 33.667dp status bar (`--android-top`, frame_diff's 101px) to the KITBOX `y`. Each KITBOX line carries `platform` (`ios`/`android`), and `kit_diff.py` keeps only its own, so one Metro can serve both devices.
+
+1. **Open it** by hand with a deep link (Metro running from this worktree):
 
    ```bash
    # iOS simulator. Quote the URL: variant names have =, + and spaces, and the query has &.
    xcrun simctl openurl booted 'renit-qa://dev/kit/2073-14380?variant=Tone%3DWarning'
    xcrun simctl openurl booted 'renit-qa://dev/kit/2071-14418?variant=Type%3DBack%2BTitle'
-   # Android (Realme): the inner quotes are for the device shell, which would otherwise cut the URL at &.
-   adb -s LFTSCYFAN7LVLZTS shell "am start -a android.intent.action.VIEW -p com.renit.app.qa -d 'renit-qa://dev/kit/2071-14467?variant=Full%20CTA&x=30'"
+   # Android (the OnePlus dev client): the inner quotes are for the device shell, which would otherwise cut the URL at &.
+   adb -s <serial> shell "am start -a android.intent.action.VIEW -p com.renit.app -d 'renit-qa://dev/kit/2071-14467?variant=Full%20CTA'"
    ```
 
    - `<id>` is the kit node id (`2073:14380` or `2073-14380`); `figma/00/<id>.json` and `src/dev/kit-table.ts` list the variants.
    - `variant` is the variant's name (`Tone=Warning`), its value (`Warning`) or its node id. Without it, the first variant is drawn. Percent-encode it; a raw `+` is kept as a plus.
-   - `x` scrolls the content horizontally, in pt. A 390-wide variant sits at x=0; a narrower one sits at its x in the set (on the 24 gutter for a standalone component) and is scrolled into view if it is past the screen's edge. On Android (360dp) diff a 390-wide variant twice: `x=0` (pt 0–360) and `x=30` (pt 30–390).
+   - `x` scrolls the content horizontally, in pt. A 390-wide variant sits at x=0; a narrower one sits at its x in the set (on the 24 gutter for a standalone component) and is scrolled into view if it is past the screen's edge. Under the 390dp override the OnePlus needs no `x`: one box covers every variant.
    - The canvas is `#F5F5F7` for a set's variants and white for a standalone component, as in the PNGs.
 2. **Read the boxes** from the Metro log. Each variant logs one line:
 
    ```text
-   KITBOX {"item":"2073:14380","variant":"Tone=Warning","ref_box":"216,24,120,24","app_box":"216,71,120,24","ref_bg":"#F5F5F7","args":"--ref ../figma/00/2073-14380.png --ref-box 216,24,120,24 --app-box 216,71,120,24 --ref-bg '#F5F5F7'"}
+   KITBOX {"item":"2073:14380","variant":"Tone=Warning","platform":"ios","ref_box":"216,24,120,24","app_box":"216,71,120,24","ref_bg":"#F5F5F7","args":"--ref ../figma/00/2073-14380.png --ref-box 216,24,120,24 --app-box 216,71,120,24 --ref-bg '#F5F5F7'"}
    ```
 
    - `ref_box` is the variant's box in the set PNG (from the JSON); `app_box` is the component's `measureInWindow` box in pt, snapped to 1/3pt. Both are clipped to the screen, and both leave out the drawn home-indicator strip of bars and sheets (Bottom bar, Sheet footer, Sheet usage example, Confirm destructive): the box covers the content strip only.
@@ -122,7 +135,7 @@ While a fixture with a session is on, the app is in a dev-only **design session*
 
 ### 2. Run frame_diff.py
 
-Start Metro from the worktree, with its log in a file. Then run:
+Start Metro from the worktree, with its log in a file. Then run the tools with `tools/.venv/bin/python` (the system `python3` has no PIL):
 
 ```bash
 npm run start:qa -- --port 8081 > /tmp/metro.log 2>&1 &
@@ -132,21 +145,26 @@ cd docs/renit-2.1-build/tools
 .venv/bin/python frame_diff.py --platform ios --metro-log /tmp/metro.log --story ENG-438
 ```
 
+- **Both platforms at once (ENG-440-B):** one Metro serves the simulator and the phone. Run one `frame_diff.py` per platform in the background with `--no-tracker`, then `python3 tracker.py` once after both finish. Each process waits only for its own platform's line (below).
+- **Manual splits in one call:** a frame argument may carry its own split. `2089:22073@113` passes `--split-bottom 113` with the automatic path's `--ref-bottom` (the bar's strip, else 34); `@0` passes no split; `2168:31080@85:1186` also passes `--ref-height 1186`. A plain id uses the automatic split. So a whole manual-split list runs in one call, and the phone's override is set once.
+- Frames always run in `index.tsv` order, whatever order they are given in.
+
 For each frame, the script:
 
 1. Opens `renit-qa://dev/fixture/<frameId>`.
-2. Waits for `[design-fixture] on: <frameId>` in the Metro log.
+2. Waits for `[design-fixture] on: <frameId> (<ios|android>)` in the Metro log (`no fixture for <frameId> (<os>)` prints `NO FIXTURE`). The platform tag right after the id keeps a parallel run, or a crop such as `<frameId>.s360`, from matching.
 3. Waits until two screenshots 1s apart are identical between the crops and are not a blank view (up to 15s, else `unstable`).
 4. Diffs the screenshot into `diffs/<ios|android>/<frameId>.json` and `.heat.png`.
 5. Prints one line: `pass`/`fail` with the %, the split, and the heat map path. A frame with no fixture prints `NO FIXTURE`.
 
-At the end, it turns fixtures off and rebuilds the tracker. It only navigates by link and never taps.
+At the end, it turns fixtures off and rebuilds the tracker (unless `--no-tracker`). It only navigates by link and never taps.
 
 Before a run, check three things. Each one stops the script, which then prints `timeout`:
 
 - **The app is in front and attached to this worktree's Metro.** Attach it with the `exp+renit://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8081` link while the dev client is open. A link sent to a closed app makes iOS ask "Open in Renit?".
 - **After a full reload, the dev client is back in the app.** A reload can leave the dev launcher showing its "Deep link received" chooser. Attach again with the link above.
 - **The dev client's dev-menu sheet is closed.** Close it with `adb -s <serial> shell input keyevent 4` (Back).
+- **No system overlay sits over the app** (ENG-440-B, the cause of Phase A's `NO KITBOX` rows). After a fresh install or attach, iOS asks "Open in Renit?" for the first dev links and the dev menu shows its first-run sheet ("Continue"); a signed-out fresh install also asks for location. The link may still reach the app behind them (its line is logged), so the run does not stop: every screenshot is of the overlay (Phase A's Sheet footer 100%). Clear them once before a run; a location prompt is a permission, so a person answers it. Two sessions sending links to one simulator at once also fail (`simctl openurl` error 115).
 
 ### Devices and crops
 
@@ -158,7 +176,7 @@ The crops are px at 3x.
 | `android-phone` | OnePlus 10R (hardware serial `DQVOJZDQNNJVW4L7`, found on adb by that serial), display overridden to 1170×2532 @480dpi = 390×844dp for the run and reset after, light mode | 101 (status bar with cutout) / 132 (three-button navigation bar) | `diffs/android/` |
 
 - **Never run the Android emulator** (Yash, 2026-11-29). Android diffs run on the OnePlus. `frame_diff.py` sets `wm size 1170x2532` and `wm density 480` when it starts and resets both when it ends, even after a failure; if a run is killed hard, run `adb -s <serial> shell 'wm size reset; wm density reset'` yourself. Insets were measured under the override on 2026-11-29; re-measure if the phone's navigation mode changes. Take `.device-locks/DQVOJZDQNNJVW4L7` while using the phone.
-- A design session draws **light** whatever the system scheme (ENG-432; the OnePlus is on Night mode auto, so after sunset it rendered every frame dark and failed at 92–97%). A fixture **without** a `session` still follows the system scheme, so on the phone at night it renders dark. The 101 / 132 crops were re-checked on 2026-11-29 (2089:22208, 2089:29085, 2095:24071 line up) and not changed.
+- Every fixture, with or without a `session`, and DevKit draw **light** whatever the system scheme (ENG-432 for sessions, ENG-440-B for the rest: the OnePlus is on Night mode auto, so after sunset it rendered frames dark and failed at 92–97%). Never change the phone's Night mode for a run. The 101 / 132 crops were re-checked on 2026-11-29 (2089:22208, 2089:29085, 2095:24071 line up) and not changed.
 - The Realme phone (360dp) is not used for frame diffs.
 - The Android dev client is `com.renit.app`. Connect it with:
 

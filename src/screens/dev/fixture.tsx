@@ -15,7 +15,7 @@ import { FIXTURES } from "@/dev/design-fixtures/registry";
 import { RouteProps, useTypedNavigation } from "@/lib/types";
 import { useRoute } from "@react-navigation/native";
 import React, { useEffect } from "react";
-import { LogBox, View } from "react-native";
+import { LogBox, Platform, View } from "react-native";
 import { useQueryClient } from "react-query";
 
 // Exported so a release bundle that contained this module would show it (README, release safety).
@@ -34,8 +34,11 @@ export default function DevFixtureScreen() {
     // A fixture's refused requests log errors, and LogBox's toasts would sit over the bottom bar in every screenshot.
     // They still reach the Metro log.
     LogBox.ignoreAllLogs(on);
-    if (frameId !== "off" && !on) console.warn("[design-fixture]", `no fixture for ${frameId}; fixtures are off`);
-    else console.log("[design-fixture]", on ? `on: ${frameId}` : "off");
+    // Tagged with the platform right after the id: one Metro serves both devices in a parallel run, and frame_diff.py
+    // waits for its own platform's exact line (`on: 2095:23972` alone would also match `on: 2095:23972.s360`).
+    const tag = `(${Platform.OS})`;
+    if (frameId !== "off" && !on) console.warn("[design-fixture]", `no fixture for ${frameId} ${tag}; fixtures are off`);
+    else console.log("[design-fixture]", on ? `on: ${frameId} ${tag}` : `off ${tag}`);
     queryClient.clear();
     // Settled, not all: a failed reload must still open the screen, which shows the failure itself.
     void Promise.allSettled([fetchUserDetails(), fetchCategories()]).then(() => {

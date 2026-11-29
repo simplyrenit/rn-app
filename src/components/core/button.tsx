@@ -72,7 +72,8 @@ export function resolveButtonStyle(
     size,
     tone,
     blocked,
-  }: { variant: ButtonVariant; size: ButtonSize; tone?: ButtonTone; blocked: boolean },
+    labelWeight,
+  }: { variant: ButtonVariant; size: ButtonSize; tone?: ButtonTone; blocked: boolean; labelWeight?: "semibold" },
   color: ColorTokens,
   isDark: boolean
 ): { container: ViewStyle; label: ButtonLabelStyle } {
@@ -137,7 +138,7 @@ export function resolveButtonStyle(
         label: {
           ...secondaryLabel,
           color: blocked ? color.textDim : color.dangerStrong,
-          fontWeight: "font-bold",
+          fontWeight: labelWeight === "semibold" ? "font-semibold" : "font-bold",
         },
       };
     case "ghost":
@@ -204,6 +205,11 @@ interface Props extends React.ComponentProps<typeof TouchableOpacity> {
   loading?: boolean;
   /** Suppress the light impact fired on press. */
   haptic?: boolean;
+  /**
+   * `warning` only: the Destructive label in SemiBold instead of Bold (12 2096:29570, the device row's compact
+   * "Sign out"). Ignored by the other variants.
+   */
+  labelWeight?: "semibold";
 }
 
 /**
@@ -228,6 +234,7 @@ export function Button({
   disabled,
   loading = false,
   haptic = true,
+  labelWeight,
   onPress,
   onPressIn,
   onPressOut,
@@ -241,7 +248,7 @@ export function Button({
   // A loading button is blocked too, so it shows the disabled look while the
   // request runs — the same treatment, so a spinner never sits on a live control.
   const { container, label } = resolveButtonStyle(
-    { variant, size, tone, blocked: isBlocked },
+    { variant, size, tone, blocked: isBlocked, labelWeight },
     color,
     isDark
   );

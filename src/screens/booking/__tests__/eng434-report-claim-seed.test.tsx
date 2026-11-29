@@ -49,13 +49,19 @@ jest.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({
 jest.mock("react-native-heroicons/outline", () => ({ CheckCircleIcon: () => null, CheckIcon: () => null, ClockIcon: () => null }));
 jest.mock("@/components/booking/use-app-active", () => ({ useAppActive: () => true }));
 jest.mock("@/components/booking/payments-list", () => ({ PaymentsList: () => null }));
-jest.mock("@/components/booking/get-help", () => ({ GetHelp: () => null }));
+// ENG-440-B: the 09 rows hug their text (`padded`, 390x70) and the 09 photo rows draw R5; the mocks print which.
+jest.mock("@/components/booking/get-help", () => {
+  const { Text: T } = require("react-native");
+  return { GetHelp: ({ padded }: any) => <T testID="help">{padded ? "help:padded" : "help:72"}</T> };
+});
 jest.mock("@/components/claims/evidence", () => ({ EvidenceStrip: () => null }));
 jest.mock("@/components/core/non-scrollable-container", () => ({ NonScrollableContainer: ({ children }: any) => children }));
 jest.mock("@/components/handover/photo-row", () => {
   const { Text: T } = require("react-native");
   return {
-    PhotoRow: ({ photos }: any) => <T testID="photos">{`photos:${photos.length}`}</T>,
+    PhotoRow: ({ photos, layout }: any) => (
+      <T testID="photos" accessibilityHint={layout ?? "row"}>{`photos:${photos.length}`}</T>
+    ),
     discardEvidence: jest.fn(),
     uploadEvidence: jest.fn(),
     uploadPhotos: async (photos: any[]) => ({ photos, failed: 0 }),
@@ -117,6 +123,8 @@ import ShopReportProblemScreen from "../../shop/report-problem";
 import ClaimScreen from "../claim";
 // eslint-disable-next-line import/first
 import { fixtures } from "@/dev/design-fixtures/09-c";
+// eslint-disable-next-line import/first
+import { fixtures as fixtures07 } from "@/dev/design-fixtures/07-claims";
 // eslint-disable-next-line import/first
 import { readClaim } from "@/lib/claims";
 
@@ -265,5 +273,37 @@ describe("claim", () => {
     const r = render(ClaimScreen, fixtures["2097:28706"].params);
     expect(inputs(r)[0]).toBe("");
     expect(texts(r)).toContain("photos:0");
+  });
+});
+
+describe("ENG-440-B: R5 photo row and the 70 Get help on the 09 (owner/shop) side only", () => {
+  const layoutOf = (r: any) => r.root.find((n: any) => n.props.testID === "photos" && n.props.accessibilityHint).props.accessibilityHint;
+  const helpOf = (r: any) => texts(r).filter((t) => t.startsWith("help:"));
+
+  it("no-show report: r5 for the shop (2095:23918), the default row for the customer (07 2089:25743)", () => {
+    expect(layoutOf(render(ReportScreen, fixtures["2095:23918"].params))).toBe("r5");
+    expect(layoutOf(render(ReportScreen, fixtures07["2089:25743"].params))).toBe("row");
+  });
+
+  it("report a problem: r5 and the padded Get help (2097:28524, 28598)", () => {
+    mockShopBooking = body("2097:28524", "/shop/bookings/RN-24766/");
+    const r = render(ShopReportProblemScreen, fixtures["2097:28524"].params);
+    expect(layoutOf(r)).toBe("r5");
+    expect(helpOf(r)).toEqual(["help:padded"]);
+    mockShopBooking = body("2097:28598", "/shop/bookings/RN-24766/");
+    expect(helpOf(render(ShopReportProblemScreen, fixtures["2097:28598"].params))).toEqual(["help:padded"]);
+  });
+
+  it("claim: the owner's reply form draws r5 and the 70 row (2097:28706), the customer's keeps row and 72 (07 2089:33857)", () => {
+    mockClaimRead = claimOf("2097:28706");
+    const owner = render(ClaimScreen, fixtures["2097:28706"].params);
+    expect(layoutOf(owner)).toBe("r5");
+    expect(helpOf(owner)).toEqual(["help:padded"]);
+    const responses = fixtures07["2089:33857"].responses as any;
+    const read = readClaim(responses[Object.keys(responses).find((k) => k.includes("/claims/")) as string].claim)!;
+    mockClaimRead = { claim: read, serverTime: read.server_time };
+    const customer = render(ClaimScreen, fixtures07["2089:33857"].params);
+    expect(layoutOf(customer)).toBe("row");
+    expect(helpOf(customer)).toEqual(["help:72"]);
   });
 });

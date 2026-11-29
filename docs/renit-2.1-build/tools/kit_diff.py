@@ -1,17 +1,22 @@
 #!/usr/bin/env python3
-"""Diff every DevKit variant (index.tsv rows with check 'devkit') on the iOS simulator.
+"""Diff every DevKit variant (index.tsv rows with check 'devkit') on the iOS simulator or the OnePlus.
 
-Usage: python3 kit_diff.py --metro-log <metro log> [--only <frameId> ...] [--platform ios]
-Needs: Metro running from this worktree (its log captures the KITBOX lines), the simulator booted in light
-appearance with the dev client open. For each variant it opens renit-qa://dev/kit/<set>?variant=<name>,
-waits for that variant's KITBOX line, screenshots, runs visual_diff.py into ../diffs/ios/<frameId> and
-finally rebuilds the tracker. Prints one line per variant.
+Usage: .venv/bin/python kit_diff.py --metro-log <metro log> [--only <frameId> ...] [--platform ios|android]
+Needs: Metro running from this worktree (its log captures the KITBOX lines) and the dev client open on the device.
+DevKit draws light whatever the device's appearance (ENG-440-B). For each variant it opens
+renit-qa://dev/kit/<set>?variant=<variant id>, waits for that variant's KITBOX line from this platform (one Metro
+may serve both devices), screenshots, runs visual_diff.py into ../diffs/<platform>/<frameId> and finally rebuilds
+the tracker. Prints one line per variant.
+
+Android: the phone is found by its hardware serial (frame_diff.adb_serial, so a relay or wireless name works;
+--serial overrides) and its display is overridden to 390x844dp for the run and reset afterwards, as frame_diff does.
 """
-import argparse, csv, json, os, subprocess, sys, time, urllib.parse
+import argparse, csv, json, os, shutil, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 SIM = os.environ.get('SIM', 'booted')
+sys.path.insert(0, HERE)
 
 
 def kit_rows():
@@ -35,7 +40,8 @@ def set_of():
     return m
 
 
-def wait_kitbox(log, start, frame, timeout=25):
+def wait_kitbox(log, start, frame, platform, timeout=25):
+    """The KITBOX line DevKit logged after `start` for set `frame` on `platform` ('ios'/'android'), else None."""
     t0 = time.time()
     while time.time() - t0 < timeout:
         with open(log, errors='ignore') as f:
@@ -48,7 +54,7 @@ def wait_kitbox(log, start, frame, timeout=25):
                     d = json.loads(line[i + 7:].strip().rstrip("'\""))
                 except Exception:
                     continue
-                if d.get('item') == frame:
+                if d.get('item') == frame and d.get('platform') == platform:
                     return d
         time.sleep(0.5)
     return None
@@ -59,11 +65,25 @@ def main():
     ap.add_argument('--metro-log', required=True)
     ap.add_argument('--only', nargs='*')
     ap.add_argument('--platform', choices=['ios', 'android'], default='ios')
-    ap.add_argument('--serial', default='LFTSCYFAN7LVLZTS')
-    ap.add_argument('--android-top', type=float, default=39.667,
-                    help='dp between the screen top and the app window (the 119px status bar; measureInWindow excludes it); '
-                         'measured on the Realme RMX3151')
+    ap.add_argument('--serial', help='adb name of the phone (default: looked up by the OnePlus hardware serial)')
+    ap.add_argument('--android-top', type=float, default=33.667,
+                    help='dp between the screen top and the app window (measureInWindow excludes it): the OnePlus '
+                         "status bar under the 390dp override, frame_diff's 101px")
     a = ap.parse_args()
+    serial = None
+    if a.platform == 'android':
+        from frame_diff import adb_serial, android_override
+        serial = a.serial or adb_serial('DQVOJZDQNNJVW4L7')
+        android_override(serial, on=True)
+    try:
+        run(a, serial)
+    finally:
+        if a.platform == 'android':
+            android_override(serial, on=False)
+    subprocess.run([sys.executable, os.path.join(HERE, 'tracker.py')], capture_output=True)
+
+
+def run(a, serial):
     rows, _ = kit_rows()
     sets = set_of()
     for r in rows:
@@ -73,8 +93,8 @@ def main():
         name = r['frameName']
         set_name, _, variant = name.partition(' · ')
         sid = sets.get(fid, fid)
-        # Android (360dp) shows a 390-wide variant in two scrolled boxes: pt 0-360 and pt 30-390.
-        scrolls = [0, 30] if a.platform == 'android' else [None]
+        # Both devices are 390 wide for the run (the phone under the override), so one box covers every variant.
+        scrolls = [None]
         results = []
         for sx in scrolls:
             start = os.path.getsize(a.metro_log)
@@ -82,9 +102,9 @@ def main():
             if a.platform == 'ios':
                 subprocess.run(['xcrun', 'simctl', 'openurl', SIM, url], check=False)
             else:
-                subprocess.run(['adb', '-s', a.serial, 'shell', f"am start -a android.intent.action.VIEW -p com.renit.app -d '{url}'"],
+                subprocess.run(['adb', '-s', serial, 'shell', f"am start -a android.intent.action.VIEW -p com.renit.app -d '{url}'"],
                                check=False, capture_output=True)
-            box = wait_kitbox(a.metro_log, start, sid)
+            box = wait_kitbox(a.metro_log, start, sid, a.platform)
             if not box:
                 results.append((None, 'NO KITBOX')); break
             time.sleep(1.2)  # let animations (sheets, focus) settle
@@ -94,7 +114,7 @@ def main():
                 subprocess.run(['xcrun', 'simctl', 'io', SIM, 'screenshot', shot], check=True, capture_output=True)
             else:
                 with open(shot, 'wb') as fh:
-                    subprocess.run(['adb', '-s', a.serial, 'exec-out', 'screencap', '-p'], stdout=fh, check=True)
+                    subprocess.run(['adb', '-s', serial, 'exec-out', 'screencap', '-p'], stdout=fh, check=True)
             ax, ay, aw, ah = (float(v) for v in box['app_box'].split(','))
             if a.platform == 'android':
                 ay += a.android_top
@@ -108,19 +128,15 @@ def main():
                 results.append((json.loads(line), out))
             except Exception:
                 results.append((None, 'ERROR ' + line[:160])); break
-            if box['ref_box'].split(',')[2] != '390' and sx == 0:
-                break  # narrower than the screen: one box covers it
         if any(r[0] is None for r in results):
             print(f'{fid}\t{name}\t' + [r[1] for r in results if r[0] is None][0]); continue
         worst = max(results, key=lambda r: r[0]['mismatch_pct'])
         # The tracker reads <frameId>.json: keep the worse box there.
         main = os.path.join(ROOT, 'diffs', a.platform, fid.replace(':', '-'))
         if worst[1] != main:
-            import shutil
             shutil.copy(worst[1] + '.json', main + '.json'); shutil.copy(worst[1] + '.heat.png', main + '.heat.png')
         d = worst[0]
         print(f"{fid}\t{name}\t{d['mismatch_pct']:.2f}%\t{'pass' if d['pass'] else 'FAIL'}" + (f"\t({len(results)} boxes)" if len(results) > 1 else ''))
-    subprocess.run([sys.executable, os.path.join(HERE, 'tracker.py')], capture_output=True)
 
 
 if __name__ == '__main__':

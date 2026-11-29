@@ -137,6 +137,12 @@ export const GlobalProvider: React.FC<{ children: React.ReactNode }> = ({
     () => (__DEV__ ? require("@/dev/design-fixtures/session").subscribeDesignSession(setDesignSession) : undefined),
     []
   );
+  // Any fixture or DevKit on (ENG-440-B): drawn light, see appliedTheme.
+  const [designLight, setDesignLight] = useState(false);
+  useEffect(
+    () => (__DEV__ ? require("@/dev/design-fixtures/session").subscribeDesignLight(setDesignLight) : undefined),
+    []
+  );
 
   const [userData, setUserData] = useState<UserData | null>(null);
   const queryClient = useQueryClient();
@@ -269,9 +275,9 @@ export const GlobalProvider: React.FC<{ children: React.ReactNode }> = ({
     getStoredTheme();
   }, []);
 
-  // A design session (dev only) draws light, as every Figma frame does, so a phone whose system is dark (Night mode
-  // auto after sunset) diffs without its settings being touched. Always null in release.
-  const appliedTheme = designSession ? "light" : theme === "device" ? systemColorScheme : theme;
+  // A design session, any other fixture and DevKit (dev only) draw light, as every Figma frame does, so a phone whose
+  // system is dark (Night mode auto after sunset) diffs without its settings being touched. Both null/false in release.
+  const appliedTheme = designSession || designLight ? "light" : theme === "device" ? systemColorScheme : theme;
   const updateTheme = async (newTheme: string) => {
     setTheme(newTheme);
     await AsyncStorage.setItem("themePreference", newTheme);
