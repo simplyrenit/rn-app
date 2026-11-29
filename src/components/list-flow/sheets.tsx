@@ -4,7 +4,7 @@ import { SCREEN_GUTTER, radius } from "@/lib/design-tokens";
 import { PhotoSource } from "@/lib/list-flow/types";
 import { useTheme } from "@/lib/theme";
 import { BottomSheetModal } from "@gorhom/bottom-sheet";
-import React, { forwardRef } from "react";
+import React, { forwardRef, useState } from "react";
 import { TouchableOpacity, View } from "react-native";
 import { CameraIcon, PhotoIcon } from "react-native-heroicons/outline";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -13,7 +13,10 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 // Add a photo (2094:25168): 73 header + 8 + 2 × 60 rows 8 apart + 24 = 233.
 const ADD_PHOTO_HEIGHT = 233;
 // Finish your last listing? (2094:25236): 73 header + 8 spacer + 113 footer (hairline, 16, 52, 8, 20, 16) = 194.
-const RESUME_HEIGHT = 194;
+// ENG-474: the header grows with a long title (3 lines on a 1080-wide Android), so the sheet is the measured header
+// plus the 121 under it; a fixed 194 pushed Discard under the navigation bar.
+const RESUME_HEADER = 73;
+const RESUME_BELOW_HEADER = 8 + 113;
 
 function SheetRow({
   icon,
@@ -95,16 +98,19 @@ export const ResumeDraftSheet = forwardRef<
 >(({ title, onContinue, onDiscard, onDismiss }, ref) => {
   const { isDark } = useTheme();
   const insets = useSafeAreaInsets();
+  const [header, setHeader] = useState(RESUME_HEADER);
   return (
     <CustomBottomSheetModal
       ref={ref}
       isDark={isDark}
-      snapPoints={[RESUME_HEIGHT + insets.bottom]}
+      snapPoints={[Math.max(header, RESUME_HEADER) + RESUME_BELOW_HEADER + insets.bottom]}
       frame
       scrollView={false}
       onDismiss={onDismiss}
     >
-      <SheetHeader title={`Finish your ${title} listing?`} grabber={false} />
+      <View onLayout={(e) => setHeader(Math.ceil(e.nativeEvent.layout.height))}>
+        <SheetHeader title={`Finish your ${title} listing?`} grabber={false} />
+      </View>
       <View style={{ height: 8 }} />
       {/* The frame draws Discard red; the kit footer's link has no danger tone yet (ENG-440). */}
       <SheetFooter
