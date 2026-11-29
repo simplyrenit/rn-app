@@ -199,14 +199,19 @@ export default function NotAsDescribedScreen() {
         />
         {/* The warning glyph, as the frames' Notice card draws it. */}
         <Notice tone="warning">{copy.notice}</Notice>
-        {/* Why Send is off, or what went wrong. No frame draws it (both are ready to send); the kit bar has no slot for
-            it, so it closes the form, under the notice. */}
-        {error ?? hold ? (
-          <Text fontSize="text-sm" tone={error ? "danger" : "body"} accessibilityRole={error ? "alert" : undefined}>
-            {error ?? hold}
-          </Text>
-        ) : null}
       </ScrollView>
+      {/* Why Send is off, or what went wrong, kept in sight next to Send as the old bar had it. No frame draws it (both
+          are ready to send) and the kit bar has no slot for it, so it sits just above the bar. */}
+      {error ?? hold ? (
+        <Text
+          fontSize="text-sm"
+          tone={error ? "danger" : "body"}
+          accessibilityRole={error ? "alert" : undefined}
+          style={{ paddingHorizontal: SCREEN_GUTTER, paddingVertical: space.sm }}
+        >
+          {error ?? hold}
+        </Text>
+      ) : null}
       {/* 2090:21162: the kit's Secondary + Primary, "Go back" on the left. */}
       <BottomBar
         layout="secondary-primary"

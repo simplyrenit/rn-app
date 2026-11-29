@@ -16,7 +16,8 @@ const SLOP = { top: 2, bottom: 2, left: 2, right: 2 };
 /**
  * The rider on the leg, in one row (REVIEW "beyond the current app": rider contact collapsed into one row on the
  * delivery screens). `call` is what the phone disc dials, so the caller decides whose phone that is (plan Decision 2);
- * `caption` is the line under the row. Drawn only while the server names a rider and offers a call or a tracking page.
+ * `caption` is the line under the row. Drawn while the server offers a call or a tracking page, as RiderContact was;
+ * with no rider name the row is titled "Your rider".
  */
 export function RiderRow({
   rider,
@@ -29,9 +30,9 @@ export function RiderRow({
 }) {
   const { color } = useTheme();
   const contact = riderContact(rider);
-  if (!rider?.name || !contact) return null;
+  if (!contact) return null;
   const { trackUrl } = contact;
-  const vehicle = [rider.vehicle, rider.plate].filter(Boolean).join(" ");
+  const vehicle = [rider?.vehicle, rider?.plate].filter(Boolean).join(" ");
 
   const dial = () => {
     if (!call?.number) return;
@@ -50,7 +51,7 @@ export function RiderRow({
       <View style={{ flexDirection: "row", alignItems: "center", gap: 12, minHeight: DISC }}>
         <View style={{ flex: 1, gap: 2 }}>
           <Text fontSize="text-md" lineHeight={20} fontWeight="font-semibold">
-            {rider.name}
+            {rider?.name || "Your rider"}
           </Text>
           {vehicle ? (
             <Text fontSize="text-xs" lineHeight={15} tone="dim">

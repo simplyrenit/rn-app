@@ -116,6 +116,18 @@ describe("CourierDayOf, rider on the way (2089:37117)", () => {
     expect(open).toHaveBeenCalledWith("https://track.example.com/RN-24852");
     open.mockRestore();
   });
+
+  it("keeps the row, Track rider and the call when the server sends no rider name", () => {
+    const booking = body("2089:37117");
+    const nameless = { ...booking, courier: { ...booking.courier, rider: { ...booking.courier.rider, name: null } } };
+    mockNow = new Date(booking.server_time);
+    act(() => {
+      renderer = TestRenderer.create(<CourierDayOf booking={nameless} receivedAt={0} />);
+    });
+    expect(renderer.root.findAllByType(Text).map((n: any) => n.props.children)).toContain("Your rider");
+    expect(labelled("Call the rider")).not.toHaveLength(0);
+    expect(labelled("Track rider")).not.toHaveLength(0);
+  });
 });
 
 describe("CourierDayOf, delivered (2089:37174)", () => {
