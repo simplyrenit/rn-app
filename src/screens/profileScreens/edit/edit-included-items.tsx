@@ -1,13 +1,13 @@
 import { useCategoryChecklist } from "@/backend/list-flow/checklist";
 import { useProfile } from "@/backend/profile";
-import { BottomBar, Button } from "@/components/core";
+import { BottomBar, SubpageHeader } from "@/components/core";
 import { NonScrollableContainer } from "@/components/core/non-scrollable-container";
 import { IncludedItemsSection } from "@/components/list-flow/included-items";
-import { EditStepHeader } from "@/components/post/edit-step-header";
 import { HeldFormNotice } from "@/components/product/listing-status";
 import { SCREEN_GUTTER, space } from "@/lib/design-tokens";
+import { View } from "react-native";
 import { ListingItems, itemsPayload } from "@/lib/included-items";
-import { ListingAnswer, ownerView, readPendingEdit, saveOutcome, waitingCategoryId } from "@/lib/listing-edit";
+import { ListingAnswer, ownerView, pendingLine, readPendingEdit, saveOutcome, waitingCategoryId } from "@/lib/listing-edit";
 import { toastSave } from "@/lib/save-toast";
 import { toast } from "@/lib/toast";
 import { RouteProps, useTypedNavigation } from "@/lib/types";
@@ -55,23 +55,29 @@ export default function EditIncludedItems() {
 
   return (
     <NonScrollableContainer>
-      <EditStepHeader title="What comes with it" />
-      {/* Which values are waiting: shown here, and customers still see the earlier ones. */}
-      <HeldFormNotice pending={pending} />
+      <SubpageHeader title="What comes with it" />
+      {/* Which values are waiting: shown here, and customers still see the earlier ones. The notice carries no
+          spacing of its own; it gets the Body's 8 / 24 here, and only when it draws. */}
+      {pendingLine(pending) ? (
+        <View style={{ paddingTop: 8, paddingHorizontal: SCREEN_GUTTER }}>
+          <HeldFormNotice pending={pending} />
+        </View>
+      ) : null}
       <KeyboardAwareScrollView
         keyboardShouldPersistTaps="handled"
         enableOnAndroid
-        extraScrollHeight={space.md}
+        // The bar is pinned under the scroll, so a focused field clears it too.
+        extraScrollHeight={space.md + BAR_STRIP}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingHorizontal: SCREEN_GUTTER, paddingTop: space.sm, paddingBottom: space.xl }}
+        // 2168:31577 Body: the section at (24, 8), 32 under it.
+        contentContainerStyle={{ paddingHorizontal: SCREEN_GUTTER, paddingTop: 8, paddingBottom: 32 }}
       >
         <IncludedItemsSection categoryId={categoryId} items={items} onChange={setItems} hideTitle />
       </KeyboardAwareScrollView>
-      <BottomBar>
-        <Button onPress={save} loading={loading} disabled={!options}>
-          Save
-        </Button>
-      </BottomBar>
+      <BottomBar primary={{ label: "Save", onPress: save, loading, disabled: !options }} />
     </NonScrollableContainer>
   );
 }
+
+/** The kit Bottom bar's strip (figma/00 2071:14467): 1 hairline + 16 + 52 + 16. */
+const BAR_STRIP = 85;

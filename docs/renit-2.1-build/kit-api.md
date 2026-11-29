@@ -246,3 +246,15 @@ The `StatusPill`, `Chip`, `StepProgress` and `MapPlaceholder` rows were read. Th
 ENG-439 Adoption corrections:
 - **ListRow not adopted, per frame:** the `faqs.tsx`, `contactUs.tsx`, `who-we-are.tsx` and `report-a-problem.tsx` rows came from a chevron grep. The frames draw flat accordion rows (FAQ), kit Secondary buttons (`Button variant="outline"`, Contact Us and Who we are) and a text-link email footer, not List rows.
 - **Does not apply:** `unavailability_form.tsx` (the old location-first step) has no frame and no route reaches it, so its `BottomBar` and `SheetHeader` rows were removed.
+
+## ENG-436 additions
+
+Props added; nothing renamed or removed.
+
+- **`ConfirmSheet`** gains `blocked?: string` (proven by 11 2094:23925, archive refused for an open booking):
+  - It draws a kit `Notice tone="danger"` (no title) 16 under the body, and the confirm `disabled` (kit disabled look: box unchanged, `textDim` label; the frame's instance opacity 0.4 is recorded as a heat-map note, not drawn).
+  - Unlike `error` (a failure to retry, said in the body slot), it means there is nothing to retry until the reason goes away. `error` and every existing caller are unchanged.
+  - Height: the Notice's text is measured in the hidden copy at the sheet's text width less 64 (16 + 20 icon + 12 + 16: 278 on a 390 phone), and adds 16 + 32 + 20 × lines. `confirmSheetHeight(titleLines, bodyLines, blockedLines = 0)` takes it as an optional third argument: 2094:23806 is `(1, 3)` = 265 and 2094:23925 `(1, 3, 2)` = 353 (the frames' 286 / 374 less the 21 home strip). Two-argument calls are unchanged. Tested in `components/__tests__/confirm-sheet.test.tsx`.
+- **`MyProductCard`** (`core/my-product-card.tsx`, not in the barrel; My products only) gains `children?: ReactNode` (drawn under the card, inside its touchable, 8 apart) and `a11yExtra?: string` (appended to its label before "Opens the product editor."): the whole cell is the tap target (REVIEW "beyond the current app", 2026-11-23). Its location line is hidden, as 2093:22122 hides it; the prop is still accepted. A draft with no photo fills its slot with `surfaceMuted`, and the Flagged overlay is the frame's `#FFFFFFD9` wash with `dangerStrong` glyph and words.
+- **`listing-status.tsx`** (not kit; recorded because 04 and 10 render it): `listingStatusReason(status, reasons, waits)` is exported (the pill uses it; My products and Edit product place the line themselves). `ListingStatusPill` loses `fullReason` (Edit product was its only user); its default output is unchanged. `ListingPrompts` is SemiBold (was Bold). `HeldChange` (non-compact) and `HeldFormNotice` draw as the kit warning `Notice` with their titles, and `HeldFormNotice` has no outer margins: each caller places it.
+- **Adoption:** `edit-product.tsx` moved its legacy `IconButton` rows to `ListRow` and its hand-rolled archive sheet to `ConfirmSheet tone="danger"` (the `SheetHeader`/`SheetFooter` row of the table above).

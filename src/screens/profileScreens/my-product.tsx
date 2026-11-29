@@ -2,20 +2,16 @@ import { useProfile } from "@/backend/profile";
 import { StaticContainer, SubpageHeader, Text } from "@/components/core";
 import { MyProductCard } from "@/components/core/my-product-card";
 import { NonScrollableContainer } from "@/components/core/non-scrollable-container";
-import { HeldChange, ListingPrompts, ListingStatusPill } from "@/components/product/listing-status";
-import { readPendingEdit } from "@/lib/listing-edit";
+import { HeldChange, ListingPrompts, ListingStatusPill, listingStatusReason } from "@/components/product/listing-status";
+import { pendingLine, readPendingEdit } from "@/lib/listing-edit";
 import { useGlobalContext } from "@/context/global-context";
-import { resolveListingStatus } from "@/lib/listing-status";
+import { listingPrompts, resolveListingStatus } from "@/lib/listing-status";
 import { BackendProduct, useTypedNavigation } from "@/lib/types";
 import { useFocusEffect } from "@react-navigation/native";
 import React, { useCallback, useState } from "react";
 import { RefreshControl, Share } from "react-native";
 import { EmptyState } from "@/components/core";
-import {
-  PencilSquareIcon,
-  ShareIcon,
-  Squares2X2Icon,
-} from "react-native-heroicons/outline";
+import { ShareIcon, Squares2X2Icon } from "react-native-heroicons/outline";
 import {
   ActivityIndicator,
   FlatList,
@@ -24,22 +20,25 @@ import {
   View,
 } from "react-native";
 import ProfilePreAuth from "@/components/profile/pre-auth/profile-pre-auth";
-import { SCREEN_GUTTER, colors, density, radius } from "@/lib/design-tokens";
+import { SCREEN_GUTTER, colors } from "@/lib/design-tokens";
 import { useTheme } from "@/lib/theme";
 import { toast } from "@/lib/toast";
 import useOwner from "@/backend/owner";
 import { withSource } from "@/lib/attribution";
 
 
-const GRID_GAP = 14;
-/** The frame's share row: 51pt with its hairline. */
-const SHARE_ROW_HEIGHT = 51;
-/** The frame's Edit button under each card. */
-const EDIT_BUTTON_HEIGHT = 44;
+// 2093:22122 `Grid (2 columns, gap 18)`: 24 above each row and between rows, 18 between the columns, 32 at the end.
+const GRID_GAP = 18;
+const ROW_GAP = 24;
+const GRID_BOTTOM = 32;
+/** The frame's share row: 52pt, its hairline inside. */
+const SHARE_ROW_HEIGHT = 52;
+/** 2093:22478 `Empty`: the empty state starts 140 under the share row. */
+const EMPTY_TOP = 140;
 
 const MyProductScreen: React.FC = () => {
   /**
-   * An exact column width. Two cards at "48.5%" plus a 14pt gap comes to more
+   * An exact column width. Two cards at "48.5%" plus an 18pt gap comes to more
    * than the row, so the right-hand card was clipped against the screen edge.
    * Read from the live window, not once at import: a display-size or
    * split-screen change after launch left the columns sized for the old width.
@@ -112,10 +111,10 @@ const MyProductScreen: React.FC = () => {
     }
   };
 
-  // "My Products", as the Profile row and the frame name it; this screen said
+  // "My products", sentence case as the 2.1 frame names it; this screen said
   // "My listings" at 28pt.
   const header = <SubpageHeader
-      title="My Products"
+      title="My products"
       onBack={goToProfile}
       backLabel="Back to profile"
     />;
@@ -141,8 +140,8 @@ const MyProductScreen: React.FC = () => {
         borderBottomColor: color.line,
       }}
     >
-      <Text fontSize="text-md">Share entire catalogue</Text>
-      <ShareIcon size={24} color={color.text} strokeWidth={1.5} />
+      <Text fontSize="text-md" fontWeight="font-medium">Share entire catalogue</Text>
+      <ShareIcon size={24} color={color.textBody} strokeWidth={1.5} />
     </TouchableOpacity>
   );
 
@@ -172,13 +171,17 @@ const MyProductScreen: React.FC = () => {
         }
         data={myProducts}
         ListEmptyComponent={
-          <EmptyState
-            icon={<Squares2X2Icon size={26} color={color.brandText} />}
-            title="You haven't listed anything yet"
-            body="List something you already own and it will show up here."
-            actionLabel="List an item"
-            onAction={() => router.navigate("MainTabs")}
-          />
+          <View style={{ paddingTop: EMPTY_TOP }}>
+            <EmptyState
+              icon={<Squares2X2Icon size={26} color={color.brandText} />}
+              title="You haven't listed anything yet"
+              body="List something you already own and it will show up here."
+              actionLabel="List an item"
+              // The only fill on the screen, as 2093:22478 draws its Action.
+              actionTone="primary"
+              onAction={() => router.navigate("MainTabs")}
+            />
+          </View>
         }
         ListFooterComponent={nextProductLink ? () => isLoading ? (
           <View>
@@ -193,16 +196,25 @@ const MyProductScreen: React.FC = () => {
         columnWrapperStyle={{
           justifyContent: "flex-start",
           paddingHorizontal: SCREEN_GUTTER,
-          marginTop: 24,
+          marginTop: ROW_GAP,
           gap: GRID_GAP,
         }}
-        contentContainerStyle={{ paddingBottom: density.listFooter }}
+        contentContainerStyle={{ paddingBottom: GRID_BOTTOM }}
         showsVerticalScrollIndicator={false}
         renderItem={({ item }) => {
           // Only the failing states were ever labelled, so a published listing
           // was told apart from a broken one by the absence of a badge. Every
           // row now says what state it is in, in one place and one language.
           const status = resolveListingStatus(item.status);
+          const pending = readPendingEdit(item.pending_edit);
+          // Placed by this screen rather than the pill: 4 under it and uncapped,
+          // as the flagged tile draws it (2093:22122 `Reason`).
+          const reason = status ? listingStatusReason(status, item.flag_reasons, item.waits_for_text) : null;
+          // The whole cell is one touchable now, which reads only its own label:
+          // the lines drawn under the card are said through it.
+          const a11yExtra = [reason, pendingLine(pending), ...listingPrompts(item).map((prompt) => `${prompt}.`)]
+            .filter(Boolean)
+            .join(" ");
           return (
             <View style={{ width: columnWidth }}>
               <MyProductCard
@@ -215,43 +227,24 @@ const MyProductScreen: React.FC = () => {
                 isDarkMode={isDark}
                 status={status}
                 width="100%"
-              />
-              {status ? (
-                <View style={{ marginTop: 6 }}>
-                  <ListingStatusPill status={status} reasons={item.flag_reasons} waitsText={item.waits_for_text} />
-                </View>
-              ) : null}
-              {/* A change that waits over the version customers see: which fields, and why. */}
-              <HeldChange pending={readPendingEdit(item.pending_edit)} compact />
-              {/* "Confirm your price" and "Needs worth": the two things an old
-                  listing still wants from its owner. */}
-              <View style={{ marginTop: 4 }}>
-                <ListingPrompts product={item} />
-              </View>
-              {/* The frame's Edit button. The card already opens the editor on
-                  tap; this says so in words, at the size of a button. */}
-              <TouchableOpacity
-                onPress={() => router.navigate("editProduct", { id: item.name })}
-                accessibilityRole="button"
-                accessibilityLabel={`Edit ${item.title}`}
-                style={{
-                  marginTop: 8,
-                  // A floor, so "Edit" at a large font size grows the button rather than clipping.
-                  minHeight: EDIT_BUTTON_HEIGHT,
-                  flexDirection: "row",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: 8,
-                  borderRadius: radius.button,
-                  borderWidth: 1,
-                  borderColor: color.inputLine,
-                }}
+                a11yExtra={a11yExtra || undefined}
               >
-                <PencilSquareIcon size={20} color={color.text} />
-                <Text fontSize="text-md" fontWeight="font-bold">
-                  Edit
-                </Text>
-              </TouchableOpacity>
+                {status ? (
+                  <View style={{ gap: 4 }}>
+                    <ListingStatusPill status={status} />
+                    {reason ? (
+                      <Text fontSize="text-xs" tone="body">
+                        {reason}
+                      </Text>
+                    ) : null}
+                  </View>
+                ) : null}
+                {/* A change that waits over the version customers see: which fields, and why. */}
+                <HeldChange pending={pending} compact />
+                {/* "Confirm your price" and "Add its worth": the two things an old
+                    listing still wants from its owner. */}
+                <ListingPrompts product={item} />
+              </MyProductCard>
             </View>
           );
         }}

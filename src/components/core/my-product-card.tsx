@@ -3,7 +3,7 @@ import { plansOf, smallestPlan } from "@/lib/plans";
 import { useTheme } from "@/lib/theme";
 import { ItemCard, useTypedNavigation } from "@/lib/types";
 import { Image } from "expo-image";
-import React from "react";
+import React, { ReactNode } from "react";
 import { TouchableOpacity, View } from "react-native";
 import { InformationCircleIcon } from "react-native-heroicons/outline";
 import { listingStatusLabel } from "@/components/product/listing-status";
@@ -11,6 +11,8 @@ import { hasPrice } from "@/lib/listing-status";
 import { LISTING_IMAGE } from "./card";
 import { Text } from "./text";
 import { usePressFeedback } from "./use-press-feedback";
+
+const FLAGGED_WASH = "#FFFFFFD9";
 
 /**
  * A listing on the owner's own shelf.
@@ -25,28 +27,39 @@ import { usePressFeedback } from "./use-press-feedback";
  *
  * It now fills the column it is given, matches Card's proportions exactly, and
  * opens its owner-management editor on tap.
+ *
+ * 2.1 (2093:22122, REVIEW "beyond the current app"): the whole cell is the tap
+ * target, so the per-card Edit button is gone and the screen's status lines come
+ * in as `children`, 8 under the card. The location line is hidden in the frame;
+ * the prop is still accepted.
  */
 export function MyProductCard({
   image,
   title,
-  location,
   price,
   plans,
   id,
   status,
   width,
   alignItems,
-}: ItemCard) {
+  children,
+  a11yExtra,
+}: ItemCard & {
+  /** The status pill, reason, held change and prompts, drawn under the card inside its touchable. */
+  children?: ReactNode;
+  /** What `children` say, for screen readers: a labelled touchable's children are not read out. */
+  a11yExtra?: string;
+}) {
   const router = useTypedNavigation();
   const { color } = useTheme();
   const { pressStyle, onPressIn, onPressOut } = usePressFeedback();
 
   const isFlagged = status === "flagged";
-  // The same states the screen's status pill shows, so the row is announced with
-  // the label that is drawn under it. The card draws only the "Flagged" overlay
+  // The status pill is drawn inside this touchable now, so the cell is announced
+  // with its label, Live included. The card draws only the "Flagged" overlay
   // itself: the pill carries the rest, and used to be repeated by a corner chip
   // here.
-  const statusLabel = status && status !== "live" ? listingStatusLabel(status) : null;
+  const statusLabel = status ? listingStatusLabel(status) : null;
   // A draft made on the dashboard may have no price yet.
   const priced = hasPrice(price);
   // ENG-281: the smallest plan, per its unit.
@@ -64,12 +77,13 @@ export function MyProductCard({
       accessibilityRole="button"
       accessibilityLabel={`${title}${statusLabel ? `, ${statusLabel}` : ""}, ${
         priced ? `${formatCurrency(shownPlan?.price ?? price)} per ${shownPlan?.unit ?? "day"}` : "no price yet"
-      }. Opens the product editor.`}
+      }.${a11yExtra ? ` ${a11yExtra}` : ""} Opens the product editor.`}
       onPressIn={onPressIn}
       onPressOut={onPressOut}
       activeOpacity={1}
       onPress={() => router.navigate("editProduct", { id })}
-      style={[{ width: width ?? "100%", alignItems }, pressStyle]}
+      // The `Listing ·` cell column: card, then 8, then each status line 8 apart.
+      style={[{ width: width ?? "100%", alignItems, gap: 8 }, pressStyle]}
     >
       <View style={{ width: "100%" }}>
         <View style={{ position: "relative" }}>
@@ -81,7 +95,8 @@ export function MyProductCard({
               transition={150}
             />
           ) : (
-            <View style={[imageStyle, { backgroundColor: color.skeleton }]} />
+            // A draft with no photo yet: the kit's surface/muted slot (2093:22300 Studio light kit).
+            <View style={[imageStyle, { backgroundColor: color.surfaceMuted }]} />
           )}
 
           <View
@@ -99,18 +114,20 @@ export function MyProductCard({
               style={{
                 ...imageStyle,
                 position: "absolute",
-                backgroundColor: color.photoScrim,
+                // The frame's white wash over the photo (`Flagged overlay`
+                // #FFFFFFD9), the same in both themes, as the heart disc is.
+                backgroundColor: FLAGGED_WASH,
                 justifyContent: "center",
                 alignItems: "center",
                 gap: 6,
                 paddingHorizontal: 8,
               }}
             >
-              <InformationCircleIcon size={22} color={color.danger} />
+              <InformationCircleIcon size={22} color={color.dangerStrong} />
               <Text
                 fontSize="text-xs"
                 fontWeight="font-semibold"
-                style={{ color: color.danger, textAlign: "center" }}
+                style={{ color: color.dangerStrong, textAlign: "center" }}
               >
                 Flagged for review
               </Text>
@@ -120,9 +137,9 @@ export function MyProductCard({
         </View>
 
         {/* Kept identical to Card's text block (the kit Listing card: title,
-            price, location) on purpose: My Listings sits a tap away from Saved,
-            and the two grids read as one system only if the tile below the
-            photo is the same tile. */}
+            price) on purpose: My Listings sits a tap away from Saved, and the
+            two grids read as one system only if the tile below the photo is the
+            same tile. The frame hides the location line here (2093:22122). */}
         <View style={{ paddingTop: 8, gap: 2 }}>
           <Text
             numberOfLines={1}
@@ -147,11 +164,9 @@ export function MyProductCard({
               No price yet
             </Text>
           )}
-          <Text numberOfLines={1} ellipsizeMode="tail" fontSize="text-xs" tone="dim">
-            {location}
-          </Text>
         </View>
       </View>
+      {children}
     </TouchableOpacity>
   );
 }

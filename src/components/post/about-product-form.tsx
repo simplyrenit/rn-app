@@ -5,8 +5,9 @@ import {
   AddressPickerSheetHandle,
 } from "@/components/addresses/address-picker-sheet";
 import { PickupField } from "@/components/addresses/pickup-field";
+import { Notice } from "@/components/booking/parts";
 import {
-  Button,
+  BottomBar,
   FieldFrame,
   FieldLabel,
   FieldShell,
@@ -14,8 +15,8 @@ import {
   TextField,
   useFieldSurfaceStyle,
 } from "@/components/core";
-import { SegmentedChoice } from "@/components/core/segmented-choice";
 import { PickedAddress, pickupAfterPick } from "@/lib/addresses";
+import { selectionFeedback } from "@/lib/haptics";
 import { parseQuantity, parseWorth, MAX_QUANTITY_DIGITS, WORTH_HINT } from "@/lib/list-flow/stock";
 import type { LocationValue } from "@/lib/list-flow/types";
 import { createLocationRequest } from "@/lib/location-request";
@@ -30,17 +31,15 @@ import {
 } from "@/lib/design-tokens";
 import { useTheme } from "@/lib/theme";
 import { useTypedNavigation } from "@/lib/types";
-import { MaterialIcons } from "@expo/vector-icons";
 import React, { useEffect, useRef, useState } from "react";
-import { Pressable, TextInput, TouchableOpacity, View } from "react-native";
+import { KeyboardTypeOptions, Pressable, TextInput, TouchableOpacity, View } from "react-native";
 import { AppSwitch } from "@/components/core/switch";
 import { PlanPricing } from "@/components/post/plan-pricing";
 import { DraftPlan, toPlans } from "@/lib/plans";
 import CountryPicker, { DARK_THEME, Flag } from "react-native-country-picker-modal";
 import { Dropdown as RNEDropdown } from "react-native-element-dropdown";
 import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ChevronDownIcon } from "react-native-heroicons/outline";
+import { ChevronDownIcon } from "react-native-heroicons/mini";
 
 export type ContactPerson = "Owner" | "Other";
 
@@ -95,10 +94,10 @@ interface Props {
   prompts?: { confirmPrice?: boolean; needsWorth?: boolean };
   submitLabel: string;
   /**
-   * Rendered to the right of the submit label. Receives the colour the label
-   * resolved to, so an icon beside it cannot drift out of step with it.
+   * First in the scrolled column, above the prompts: the edit screen's held-change notice, which 2096:25867 draws
+   * inside the Body at (24, 8) rather than pinned above it.
    */
-  submitAccessory?: (color: string) => React.ReactNode;
+  header?: React.ReactNode;
   /**
    * May return a promise. The form awaits it and holds the button in its
    * loading state for the duration, so a caller cannot forget to say it is
@@ -135,12 +134,11 @@ export function AboutProductForm({
   initialValues,
   prompts,
   submitLabel,
-  submitAccessory,
+  header,
   onSubmit,
 }: Props) {
   const navigation = useTypedNavigation();
   const { color, isDark } = useTheme();
-  const insets = useSafeAreaInsets();
 
   const [productName, setProductName] = useState(
     initialValues?.productName ?? ""
@@ -165,12 +163,9 @@ export function AboutProductForm({
   const [notDelivered, setNotDelivered] = useState(initialValues?.notDelivered ?? false);
 
   // Condition is a select, not a TextInput, so it tracks its own focus rather
-  // than getting one for free from TextField. Same for the two currency fields
-  // and the phone number, which wrap a bare TextInput to fit an adornment in.
+  // than getting one for free from TextField. Same for the phone number, which
+  // sits beside the country box.
   const [conditionFocus, setConditionFocus] = useState(false);
-  const [depositFocus, setDepositFocus] = useState(false);
-  const [worthFocus, setWorthFocus] = useState(false);
-  const [quantityFocus, setQuantityFocus] = useState(false);
   const [phoneFocus, setPhoneFocus] = useState(false);
 
   const [contactPerson, setContactPerson] = useState<ContactPerson | null>(
@@ -281,11 +276,6 @@ export function AboutProductForm({
         }`
       : `Still needed: ${missingFields.length} fields, starting with ${missingFields[0]}`;
 
-  // Mirrors the disabled treatment inside Button, so an accessory rendered
-  // beside the label is tinted with the label and not against it.
-  const submitLabelColor =
-    allFieldsFilled && !submitting ? color.onBrand : color.textDim;
-
   const handleSubmit = async () => {
     if (!allFieldsFilled || submitting) return;
 
@@ -324,11 +314,18 @@ export function AboutProductForm({
     }
   };
 
-  // Listings are priced in rupees (the listing flow sends INR). The glyph used
-  // to follow the country the map named, which only the old picker reported.
-  const currencyAdornment = (
-    <MaterialIcons name="currency-rupee" color={color.brandText} size={20} />
-  );
+  // TextField and PickupField keep the old form gap under themselves; the 2.1 column (2096:26057 Body, gap 24 and
+  // the contact group's 12) spaces them instead.
+  const flush = { marginBottom: -density.fieldGap };
+
+  const pickContact = (next: ContactPerson) => {
+    selectionFeedback();
+    setContactPerson(next);
+    if (next === "Owner") {
+      setOtherName("");
+      setOtherPhoneNumber("");
+    }
+  };
 
   return (
     <FieldFrame>
@@ -338,73 +335,78 @@ export function AboutProductForm({
       // The keyboard covered whichever field a customer tapped, and the
       // primary CTA below it, on the two longest forms in the app — a
       // plain ScrollView does not scroll a focused input into view for you.
+      // The pinned strip and bar sit over the bottom of the scroll, so a focused field clears them too.
       enableOnAndroid
-      extraScrollHeight={space.md}
+      extraScrollHeight={space.md + BAR_STRIP + STILL_NEEDED_STRIP}
       contentContainerStyle={{
+        // 2096:26057 Body: 8 / 24 / 32, a column 24 apart. The bar below owns the bottom inset.
         paddingHorizontal: SCREEN_GUTTER,
-        paddingTop: space.md,
-        paddingBottom: insets.bottom + space.xl,
+        paddingTop: 8,
+        paddingBottom: 32,
+        gap: 24,
       }}
     >
+      {header}
+
       {prompts?.confirmPrice || prompts?.needsWorth ? (
-        <View
-          accessibilityLiveRegion="polite"
-          style={{
-            marginBottom: density.fieldGap,
-            padding: space.md,
-            borderRadius: radius.group,
-            backgroundColor: color.warningWash,
-            gap: 2,
-          }}
-        >
-          {prompts?.confirmPrice ? (
-            <Text fontSize="text-sm" tone="warning">
-              <Text fontSize="text-sm" fontWeight="font-bold" tone="warning">
-                Confirm your prices.{" "}
-              </Text>
-              Check each is what a renter pays, then update the product.
-            </Text>
-          ) : null}
-          {prompts?.needsWorth ? (
-            <Text fontSize="text-sm" tone="warning">
-              <Text fontSize="text-sm" fontWeight="font-bold" tone="warning">
-                Worth is missing.{" "}
-              </Text>
-              Add what it would cost to replace. It is needed to publish.
-            </Text>
-          ) : null}
+        <View accessibilityLiveRegion="polite">
+          {/* The kit warning Notice with the lead-ins as SemiBold runs (2096:26057 "Prompts"). */}
+          <Notice tone="warning">
+            {prompts?.confirmPrice ? (
+              <>
+                <Text fontSize="text-sm" fontWeight="font-semibold" tone="body">
+                  Confirm your prices.
+                </Text>
+                {" Check each is what a renter pays, then update the product."}
+              </>
+            ) : null}
+            {prompts?.confirmPrice && prompts?.needsWorth ? "\n" : null}
+            {prompts?.needsWorth ? (
+              <>
+                <Text fontSize="text-sm" fontWeight="font-semibold" tone="body">
+                  Worth is missing.
+                </Text>
+                {" Add what it would cost to replace. It is needed to publish."}
+              </>
+            ) : null}
+          </Notice>
         </View>
       ) : null}
 
-      <TextField
-        label="Product name"
-        required
-        hint="Short and recognisable — “MacBook Air”, not a spec sheet"
-        placeholder="e.g. MacBook Air"
-        value={productName}
-        onChangeText={setProductName}
-      />
+      <View style={flush}>
+        <TextField
+          label="Product name"
+          accessibilityLabel="Product name, required"
+          hint="Short and recognisable — “MacBook Air”, not a spec sheet"
+          placeholder="e.g. MacBook Air"
+          value={productName}
+          onChangeText={setProductName}
+        />
+      </View>
 
-      <TextField
-        label="Brand name"
-        placeholder="e.g. Apple"
-        value={brandName}
-        onChangeText={setBrandName}
-      />
+      <View style={flush}>
+        <TextField
+          label="Brand name"
+          placeholder="e.g. Apple"
+          value={brandName}
+          onChangeText={setBrandName}
+        />
+      </View>
 
-      <TextField
-        label="Model name/number"
-        placeholder="e.g. MacBook Air 2024"
-        value={modelName}
-        onChangeText={setModelName}
-      />
+      <View style={flush}>
+        <TextField
+          label="Model name/number"
+          placeholder="e.g. MacBook Air 2024"
+          value={modelName}
+          onChangeText={setModelName}
+        />
+      </View>
 
-      <View style={{ marginBottom: density.fieldGap }}>
-        <FieldLabel label="Condition" required />
-        {/* Same surface tokens as every TextField beside it, with the
-            border answering focus the way the rest of this screen's
-            fields do — a select is not exempt from the one field look. */}
+      <View>
+        <FieldLabel label="Condition" />
+        {/* The kit select (2096:26057 "Condition"): the field box with a mini chevron 20 at 60%. */}
         <RNEDropdown
+          accessibilityLabel="Condition, required"
           onFocus={() => setConditionFocus(true)}
           onBlur={() => setConditionFocus(false)}
           style={{ ...conditionSurface, height: conditionSurface.minHeight }}
@@ -445,8 +447,7 @@ export function AboutProductForm({
             borderRadius: radius.input,
             color: color.text,
           }}
-          iconStyle={{ marginRight: space.sm }}
-          iconColor={color.textBody}
+          renderRightIcon={() => <ChevronDownIcon size={20} color={color.textDim} style={{ marginLeft: 8 }} />}
           data={CONDITION_OPTIONS}
           labelField="label"
           valueField="value"
@@ -468,135 +469,91 @@ export function AboutProductForm({
         />
       </View>
 
-      <TextField
-        label="Product description"
-        required
-        hint="What it is, what’s included, anything to watch for"
-        placeholder="What it is, what condition it’s in, what’s included"
-        value={productDescription}
-        onChangeText={setProductDescription}
-        multiline
-      />
+      <View style={flush}>
+        <TextField
+          label="Product description"
+          accessibilityLabel="Product description, required"
+          hint="What it is, what’s included, anything to watch for"
+          placeholder="What it is, what condition it’s in, what’s included"
+          value={productDescription}
+          onChangeText={setProductDescription}
+          multiline
+        />
+      </View>
 
-      <TextField
-        label="Usage description"
-        hint="Show a renter how to use it"
-        placeholder="Setup, handling, anything easy to get wrong"
-        value={usageDescription}
-        onChangeText={setUsageDescription}
-        multiline
-      />
+      <View style={flush}>
+        <TextField
+          label="Usage description"
+          hint="Show a renter how to use it"
+          placeholder="Setup, handling, anything easy to get wrong"
+          value={usageDescription}
+          onChangeText={setUsageDescription}
+          multiline
+        />
+      </View>
 
       {/* ENG-419: the listing flow's pickup, so editing offers the saved
           addresses that listing did. The save-this-spot offer is left out
           (addressesKnown false): it saves on publish, and an edit has none;
           the sheet's "Add new address" saves one. */}
-      <PickupField
-        location={pickup}
-        addresses={addresses}
-        addressesKnown={false}
-        addressesSettled={addressesSettled}
-        saveAs={null}
-        onChange={openLocationPicker}
-        onChangeFlat={(text) => setPickup((current) => current && { ...current, fullAddress: text })}
-        onSaveAs={() => {}}
+      <View style={flush}>
+        <PickupField
+          location={pickup}
+          addresses={addresses}
+          addressesKnown={false}
+          addressesSettled={addressesSettled}
+          saveAs={null}
+          onChange={openLocationPicker}
+          onChangeFlat={(text) => setPickup((current) => current && { ...current, fullAddress: text })}
+          onSaveAs={() => {}}
+        />
+      </View>
+
+      {/* Its own ₹ (2096:26057 "Price": the glyph as text, 8 before the figure). */}
+      <PlanPricing value={plans} onChange={setPlans} showErrors />
+
+      <AmountField
+        label="Security deposit"
+        accessibilityLabel="Security deposit, required"
+        hint="Refunded when the item comes back"
+        placeholder="e.g. 2500"
+        prefix="₹"
+        keyboardType="numeric"
+        value={securityDeposit}
+        onChangeText={(value) => setSecurityDeposit(digitsOnly(value))}
       />
 
-      <View style={{ marginBottom: density.fieldGap }}>
-        <PlanPricing value={plans} onChange={setPlans} showErrors currency={currencyAdornment ?? undefined} />
-      </View>
+      <AmountField
+        label="Worth"
+        accessibilityLabel="Worth, required"
+        hint={WORTH_HINT}
+        placeholder="e.g. 45000"
+        prefix="₹"
+        keyboardType="numeric"
+        value={worth}
+        onChangeText={(value) => setWorth(digitsOnly(value))}
+      />
 
-      <View style={{ marginBottom: density.fieldGap }}>
-        <FieldLabel
-          label="Security deposit"
-          required
-          hint="Refunded when the item comes back"
-        />
-        <FieldShell focused={depositFocus}>
-          {currencyAdornment}
-          <TextInput
-            accessibilityLabel="Security deposit"
-            placeholder="e.g. 2500"
-            placeholderTextColor={color.placeholder}
-            keyboardType="numeric"
-            value={securityDeposit}
-            onChangeText={(value) => setSecurityDeposit(digitsOnly(value))}
-            onFocus={() => setDepositFocus(true)}
-            onBlur={() => setDepositFocus(false)}
-            style={{
-              flex: 1,
-              color: color.text,
-              fontFamily: fontFamily.regular,
-              fontSize: fontSize.md,
-            }}
-          />
-        </FieldShell>
-      </View>
-
-      <View style={{ marginBottom: density.fieldGap }}>
-        <FieldLabel
-          label="Worth"
-          required
-          hint={WORTH_HINT}
-        />
-        <FieldShell focused={worthFocus}>
-          {currencyAdornment}
-          <TextInput
-            accessibilityLabel="Worth"
-            placeholder="e.g. 45000"
-            placeholderTextColor={color.placeholder}
-            keyboardType="numeric"
-            value={worth}
-            onChangeText={(value) => setWorth(digitsOnly(value))}
-            onFocus={() => setWorthFocus(true)}
-            onBlur={() => setWorthFocus(false)}
-            style={{
-              flex: 1,
-              color: color.text,
-              fontFamily: fontFamily.regular,
-              fontSize: fontSize.md,
-            }}
-          />
-        </FieldShell>
-      </View>
-
-      <View style={{ marginBottom: density.fieldGap }}>
-        <FieldLabel
-          label="In stock"
-          required
-          hint="How many of this item you have to rent out"
-        />
-        <FieldShell focused={quantityFocus}>
-          <TextInput
-            accessibilityLabel="In stock"
-            placeholder="1"
-            placeholderTextColor={color.placeholder}
-            keyboardType="number-pad"
-            maxLength={MAX_QUANTITY_DIGITS}
-            value={quantity}
-            onChangeText={(value) => setQuantity(value.replace(/\D/g, ""))}
-            onFocus={() => setQuantityFocus(true)}
-            onBlur={() => setQuantityFocus(false)}
-            style={{
-              flex: 1,
-              color: color.text,
-              fontFamily: fontFamily.regular,
-              fontSize: fontSize.md,
-            }}
-          />
-        </FieldShell>
-      </View>
+      <AmountField
+        label="In stock"
+        accessibilityLabel="In stock, required"
+        hint="How many of this item you have to rent out"
+        placeholder="1"
+        keyboardType="number-pad"
+        maxLength={MAX_QUANTITY_DIGITS}
+        value={quantity}
+        onChangeText={(value) => setQuantity(value.replace(/\D/g, ""))}
+      />
 
       <View
         style={{
           flexDirection: "row",
           alignItems: "center",
           justifyContent: "space-between",
-          gap: space.md,
-          marginBottom: density.fieldGap,
+          gap: 16,
         }}
       >
-        <View style={{ flex: 1 }}>
+        <View style={{ flex: 1, gap: 2 }}>
           <Text fontSize="text-md" fontWeight="font-bold">
             This product is not delivered
           </Text>
@@ -613,39 +570,38 @@ export function AboutProductForm({
         />
       </View>
 
-      <View style={{ marginBottom: density.fieldGap }}>
-        <FieldLabel
-          label="Who should renters contact?"
-          required
-          hint="Who answers questions and hands the item over"
-        />
+      <View style={{ gap: 12 }}>
+        <View style={{ gap: 2 }}>
+          <Text role="fieldLabel">Who should renters contact?</Text>
+          <Text role="fieldHint">Who answers questions and hands the item over</Text>
+        </View>
 
-        <SegmentedChoice
-          accessibilityLabel="Who should renters contact?"
-          value={contactPerson}
-          onChange={(next) => {
-            setContactPerson(next);
-            if (next === "Owner") {
-              setOtherName("");
-              setOtherPhoneNumber("");
-            }
-          }}
-          options={[
-            { value: "Owner", label: "Me", hint: "Use my details" },
-            {
-              value: "Other",
-              label: "Someone else",
-              hint: "Add their details",
-            },
-          ]}
-        />
+        {/* Two stacked option cards (2096:26057 "Option · Me" / "Option · Someone else"). */}
+        <View
+          accessibilityRole="radiogroup"
+          accessibilityLabel="Who should renters contact?, required"
+          style={{ gap: 12 }}
+        >
+          <ContactCard
+            title="Me"
+            sub="Use my details"
+            selected={contactPerson === "Owner"}
+            onPress={() => pickContact("Owner")}
+          />
+          <ContactCard
+            title="Someone else"
+            sub="Add their details"
+            selected={contactPerson === "Other"}
+            onPress={() => pickContact("Other")}
+          />
+        </View>
 
         {contactPerson === "Other" ? (
-          <View>
-            <View style={{ marginTop: density.fieldGap }}>
+          <>
+            <View style={flush}>
               <TextField
                 label="Name"
-                required
+                accessibilityLabel="Name, required"
                 placeholder="Enter name"
                 value={otherName}
                 onChangeText={setOtherName}
@@ -653,11 +609,11 @@ export function AboutProductForm({
             </View>
 
             <View>
-              <FieldLabel label="Phone number" required />
-              <View style={{ flexDirection: "row", gap: space.sm }}>
-                <FieldShell
-                  style={{ flex: 0.5, justifyContent: "center" }}
-                >
+              <FieldLabel label="Phone number" />
+              <View style={{ flexDirection: "row", gap: 8 }}>
+                {/* The code sits in this box (2096:26057 "Country code"). It hugs rather than taking the frame's 96:
+                    the picker's Flag is a 30-wide box with a 10 margin, not the frame's emoji, and "+91" would wrap. */}
+                <FieldShell>
                   {/* The library's own filter sheet, which honours DARK_THEME.
                       The create twin replaced it with a hand-rolled TextInput
                       that carried a hardcoded black border and no placeholder
@@ -672,7 +628,7 @@ export function AboutProductForm({
                       <Pressable
                         onPress={onOpen}
                         accessibilityRole="button"
-                        accessibilityLabel="Change country dialling code"
+                        accessibilityLabel={`Change country dialling code, +${country.callingCode}`}
                         // The chevron is the affordance people aim at, so it
                         // belongs inside the target rather than beside it: it
                         // used to sit outside this Pressable as a sibling, so
@@ -681,13 +637,16 @@ export function AboutProductForm({
                         style={{
                           flexDirection: "row",
                           alignItems: "center",
-                          gap: space.xs,
+                          gap: 8,
                           minHeight: MIN_TOUCH_TARGET,
                           minWidth: MIN_TOUCH_TARGET,
                         }}
                       >
-                        <Flag countryCode={country.cca2} flagSize={16} />
-                        <ChevronDownIcon size={16} color={color.text} />
+                        <View style={{ flexDirection: "row", alignItems: "center" }}>
+                          <Flag countryCode={country.cca2} flagSize={16} />
+                          <Text fontSize="text-md" lineHeight={24}>{`+${country.callingCode}`}</Text>
+                        </View>
+                        <ChevronDownIcon size={16} color={color.textDim} />
                       </Pressable>
                     )}
                     countryCode={country.cca2}
@@ -701,9 +660,8 @@ export function AboutProductForm({
                 </FieldShell>
 
                 <FieldShell focused={phoneFocus} style={{ flex: 1 }}>
-                  <Text>+{country.callingCode}</Text>
                   <TextInput
-                    accessibilityLabel="Phone number"
+                    accessibilityLabel="Phone number, required"
                     maxLength={10}
                     placeholder="Enter phone number"
                     value={otherPhoneNumber}
@@ -722,39 +680,159 @@ export function AboutProductForm({
                 </FieldShell>
               </View>
             </View>
-          </View>
+          </>
         ) : null}
       </View>
+    </KeyboardAwareScrollView>
 
-      {/* One disabled treatment, and it says why it is disabled rather
-          than leaving the customer to guess which field is missing. */}
-      {!allFieldsFilled ? (
-        <Text
-          fontSize="text-sm"
-          tone="dim"
-          style={{ textAlign: "center", marginBottom: space.sm }}
-        >
+    {/* Pinned over the bar (2096:25867 "Still needed (sticky, above the CTA)"): one disabled treatment, and it
+        says why it is disabled rather than leaving the customer to guess which field is missing. */}
+    {!allFieldsFilled ? (
+      <View
+        style={{
+          borderTopWidth: 1,
+          borderTopColor: color.line,
+          backgroundColor: color.canvas,
+          paddingVertical: 6,
+          paddingHorizontal: SCREEN_GUTTER,
+        }}
+      >
+        <Text fontSize="text-sm" lineHeight={20} tone="dim" style={{ textAlign: "center" }}>
           {missingLabel}
         </Text>
-      ) : null}
-
-      <Button
-        disabled={!allFieldsFilled}
-        loading={submitting}
-        onPress={handleSubmit}
-      >
-        <Text
-          fontWeight="font-bold"
-          fontSize="text-md"
-          style={{ color: submitLabelColor }}
-        >
-          {submitLabel}
-        </Text>
-        {submitAccessory?.(submitLabelColor)}
-      </Button>
-    </KeyboardAwareScrollView>
+      </View>
+    ) : null}
+    <BottomBar
+      primary={{ label: submitLabel, onPress: handleSubmit, disabled: !allFieldsFilled, loading: submitting }}
+      // The strip above draws the hairline; the frame's bar has none under it.
+      style={!allFieldsFilled ? { borderTopWidth: 0 } : undefined}
+    />
     {/* Outside the scroll view, as on Review: the sheet is a portal. */}
     <AddressPickerSheet ref={addressSheet} selected={pickup ?? undefined} onPick={onPickAddress} />
     </FieldFrame>
+  );
+}
+
+/** The kit Bottom bar's strip (figma/00 2071:14467): 1 hairline + 16 + 52 + 16. */
+const BAR_STRIP = 85;
+/** "Still needed" over the bar: 1 hairline + 6 + 20 + 6 (2096:25867). */
+const STILL_NEEDED_STRIP = 33;
+
+/**
+ * A kit Form field around a digits input: label, the box with the ₹ set against the figure, and the helper under
+ * the box (2096:26057 "Security deposit" / "Worth" / "In stock"). An empty box reads "₹ e.g. 45000", all at 60%.
+ */
+function AmountField({
+  label,
+  accessibilityLabel,
+  hint,
+  placeholder,
+  prefix,
+  keyboardType,
+  maxLength,
+  value,
+  onChangeText,
+}: {
+  label: string;
+  accessibilityLabel: string;
+  hint: string;
+  placeholder: string;
+  prefix?: string;
+  keyboardType: KeyboardTypeOptions;
+  maxLength?: number;
+  value: string;
+  onChangeText: (value: string) => void;
+}) {
+  const { color } = useTheme();
+  const [focused, setFocused] = useState(false);
+  return (
+    <View>
+      <FieldLabel label={label} />
+      {/* "₹ 5,000" and "₹ e.g. 45000": the glyph a space before the figure. */}
+      <FieldShell focused={focused} style={{ gap: 4 }}>
+        {prefix ? (
+          <Text fontSize="text-md" lineHeight={24} tone={value ? "default" : "dim"}>
+            {prefix}
+          </Text>
+        ) : null}
+        <TextInput
+          accessibilityLabel={accessibilityLabel}
+          placeholder={placeholder}
+          placeholderTextColor={color.placeholder}
+          keyboardType={keyboardType}
+          maxLength={maxLength}
+          value={value}
+          onChangeText={onChangeText}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          style={{
+            flex: 1,
+            color: color.text,
+            fontFamily: fontFamily.regular,
+            fontSize: fontSize.md,
+          }}
+        />
+      </FieldShell>
+      <Text role="fieldHint" style={{ marginTop: 8 }}>
+        {hint}
+      </Text>
+    </View>
+  );
+}
+
+/**
+ * One contact option (2096:26057): 68 high, a 20 radio, the title over its sub-line. Built here, not in the shared
+ * `SegmentedChoice`, which `kyc/details` and the listing Review still draw side by side.
+ */
+function ContactCard({
+  title,
+  sub,
+  selected,
+  onPress,
+}: {
+  title: string;
+  sub: string;
+  selected: boolean;
+  onPress: () => void;
+}) {
+  const { color } = useTheme();
+  return (
+    <TouchableOpacity
+      accessibilityRole="radio"
+      accessibilityState={{ selected, checked: selected }}
+      accessibilityLabel={title}
+      accessibilityHint={sub}
+      activeOpacity={0.8}
+      onPress={onPress}
+      style={{
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 12,
+        paddingVertical: 12,
+        paddingHorizontal: 16,
+        borderRadius: radius.input,
+        borderWidth: 1,
+        borderColor: selected ? color.brand : color.line,
+        backgroundColor: selected ? color.brandPanel : color.surface,
+      }}
+    >
+      {/* Unselected: a 1.5 ring at 60%. Selected: a white disc inside a 6 brand ring. */}
+      <View
+        style={{
+          width: 20,
+          height: 20,
+          borderRadius: 10,
+          borderWidth: selected ? 6 : 1.5,
+          borderColor: selected ? color.brand : color.textDim,
+          backgroundColor: selected ? color.surface : "transparent",
+        }}
+      />
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text fontSize="text-md" lineHeight={24} fontWeight="font-semibold" tone={selected ? "brand" : "default"}>
+          {title}
+        </Text>
+        <Text role="fieldHint">{sub}</Text>
+      </View>
+    </TouchableOpacity>
   );
 }

@@ -1,6 +1,6 @@
 import { Text } from "@/components/core";
+import { Notice } from "@/components/booking/parts";
 import { StatusPill, StatusTone } from "@/components/core/status-pill";
-import { radius, space } from "@/lib/design-tokens";
 import { PIN_WAITS, PendingEdit, changedSinceSentBack, flagLine, pendingLine, waitsForStaff } from "@/lib/listing-edit";
 import {
   FlagReason,
@@ -10,7 +10,6 @@ import {
   listingPrompts,
   statusDetail,
 } from "@/lib/listing-status";
-import { useTheme } from "@/lib/theme";
 import React from "react";
 import { View } from "react-native";
 
@@ -26,8 +25,6 @@ interface PillProps {
   withDetail?: boolean;
   /** What the listing waits for, in the server's sentence (T-45): said under the pill, and in the detail line, instead of "usually takes seconds". */
   waitsText?: string | null;
-  /** The reason in full, not cut to two lines: for the screen where the owner fixes the listing. */
-  fullReason?: boolean;
 }
 
 /**
@@ -44,6 +41,21 @@ const LISTING_STATUS_TONE: Record<ListingStatus, StatusTone> = {
 };
 
 /**
+ * The line said under a status pill: why a listing is flagged (or will be looked at again), or what a checking or draft
+ * one waits for. Null when there is nothing to say. Exported for the screens that place it themselves: My products
+ * (2093:22122, 4 under the pill, no line cap) and Edit product (2094:23693, full width under the summary).
+ */
+export function listingStatusReason(
+  status: ListingStatus,
+  reasons?: FlagReason[] | null,
+  waits?: string | null
+): string | null {
+  const flagged = status === "flagged" || (status === "checking" && changedSinceSentBack(reasons)) ? flagLine(reasons) : null;
+  // A listing waiting for Renit's first look or fill says what for (T-45); a reason, when there is one, comes first.
+  return flagged ?? (status === "checking" || status === "draft" ? waitsText(waits) : null);
+}
+
+/**
  * One status treatment for all six, on the shelf and on the listing's own page.
  * Draft and Archived are neutral, Checking is informational, Live is good news,
  * Paused asks for attention and Flagged is the one that needs action.
@@ -51,10 +63,8 @@ const LISTING_STATUS_TONE: Record<ListingStatus, StatusTone> = {
  * Flagged says why, as the frame does ("Flagged · price"): under the pill on
  * the narrow shelf tile, in the detail line where there is room for one.
  */
-export function ListingStatusPill({ status, reasons, withDetail = false, fullReason = false, waitsText: waits }: PillProps) {
-  const flagged = status === "flagged" || (status === "checking" && changedSinceSentBack(reasons)) ? flagLine(reasons) : null;
-  // A listing waiting for Renit's first look or fill says what for (T-45); a reason, when there is one, comes first.
-  const reason = flagged ?? (status === "checking" || status === "draft" ? waitsText(waits) : null);
+export function ListingStatusPill({ status, reasons, withDetail = false, waitsText: waits }: PillProps) {
+  const reason = listingStatusReason(status, reasons, waits);
 
   // `flex-start`, as this pill always sat: in the column below it would
   // otherwise stretch to the tile's width instead of hugging its label.
@@ -77,7 +87,7 @@ export function ListingStatusPill({ status, reasons, withDetail = false, fullRea
     <View style={{ gap: 2 }}>
       {pill}
       {reason ? (
-        <Text fontSize={fullReason ? "text-sm" : "text-xs"} tone="body" numberOfLines={fullReason ? undefined : 2}>
+        <Text fontSize="text-xs" tone="body" numberOfLines={2}>
           {reason}
         </Text>
       ) : null}
@@ -87,7 +97,8 @@ export function ListingStatusPill({ status, reasons, withDetail = false, fullRea
 
 /**
  * What the owner still has to do on a listing: "Confirm your price" on a moved
- * one, "Needs worth" on one with none (ENG-155). Draws nothing when there is none.
+ * one, "Add its worth" on one with none (ENG-155), "Needs photos" on a draft without one. Draws nothing when there is none.
+ * SemiBold 12/16 warning, 2 apart (2093:22300 `Prompts`).
  */
 export function ListingPrompts({ product }: { product: Parameters<typeof listingPrompts>[0] }) {
   const prompts = listingPrompts(product);
@@ -95,7 +106,7 @@ export function ListingPrompts({ product }: { product: Parameters<typeof listing
   return (
     <View style={{ gap: 2 }}>
       {prompts.map((prompt) => (
-        <Text key={prompt} fontSize="text-xs" fontWeight="font-bold" tone="warning">
+        <Text key={prompt} fontSize="text-xs" fontWeight="font-semibold" tone="warning">
           {prompt}
         </Text>
       ))}
@@ -105,10 +116,10 @@ export function ListingPrompts({ product }: { product: Parameters<typeof listing
 
 /**
  * A change that waits over the version customers still see (decision T-34): which fields, and why. Draws nothing when
- * no change waits. `compact` is one small line, for a tile on the shelf.
+ * no change waits. `compact` is the shelf tile's 12/16 warning text (2093:22122 `Held change`); otherwise the kit
+ * warning Notice with a title (2094:23609 `Held change`).
  */
 export function HeldChange({ pending, compact = false }: { pending: PendingEdit | null | undefined; compact?: boolean }) {
-  const { color } = useTheme();
   const line = pendingLine(pending);
   if (!pending || !line) return null;
   if (compact) {
@@ -119,28 +130,19 @@ export function HeldChange({ pending, compact = false }: { pending: PendingEdit 
     );
   }
   return (
-    <View
-      accessible
-      accessibilityLabel={`A change is waiting. ${line}`}
-      style={{
-        gap: space.xs,
-        padding: space.md,
-        borderRadius: radius.card,
-        borderWidth: 1,
-        borderColor: color.warning,
-        backgroundColor: color.warningWash,
-      }}
-    >
-      <Text fontSize="text-md" fontWeight="font-bold">
-        {pending.state === "checking"
-          ? "Your change is being checked"
-          : waitsForStaff(pending)
-            ? "Renit's staff will look at your change"
-            : "A change of yours is on hold"}
-      </Text>
-      <Text fontSize="text-sm" tone="body">
+    <View accessible accessibilityLabel={`A change is waiting. ${line}`}>
+      <Notice
+        tone="warning"
+        title={
+          pending.state === "checking"
+            ? "Your change is being checked"
+            : waitsForStaff(pending)
+              ? "Renit's staff will look at your change"
+              : "A change of yours is on hold"
+        }
+      >
         {line}
-      </Text>
+      </Notice>
     </View>
   );
 }
@@ -148,32 +150,16 @@ export function HeldChange({ pending, compact = false }: { pending: PendingEdit 
 /**
  * Over a form that is filled with a listing: the values of a waiting change are the ones in the boxes (the server compares a
  * save with them), so the owner is told which, and that customers still see the earlier ones. Nothing when none waits.
+ * The kit warning Notice (2096:25867); it carries no outer spacing, so each form places it.
  */
 export function HeldFormNotice({ pending }: { pending: PendingEdit | null | undefined }) {
-  const { color } = useTheme();
   const line = pendingLine(pending);
   if (!pending || !line) return null;
   return (
-    <View
-      accessible
-      accessibilityLabel={`Some of these values are waiting. ${line}`}
-      style={{
-        marginHorizontal: space.md,
-        marginTop: space.sm,
-        gap: space.xs,
-        padding: space.md,
-        borderRadius: radius.card,
-        borderWidth: 1,
-        borderColor: color.warning,
-        backgroundColor: color.warningWash,
-      }}
-    >
-      <Text fontSize="text-md" fontWeight="font-bold">
-        Some of these values are waiting
-      </Text>
-      <Text fontSize="text-sm" tone="body">
+    <View accessible accessibilityLabel={`Some of these values are waiting. ${line}`}>
+      <Notice tone="warning" title="Some of these values are waiting">
         {`${line}${pending.fields.includes("coordinates") ? ` ${PIN_WAITS}` : ""} The boxes show the waiting values. Leave them as they are to keep the change waiting, or change them to try again.`}
-      </Text>
+      </Notice>
     </View>
   );
 }

@@ -1,11 +1,11 @@
 import { useProfile } from "@/backend/profile";
+import { SubpageHeader } from "@/components/core";
 import { NonScrollableContainer } from "@/components/core/non-scrollable-container";
 import {
   AboutProductForm,
   AboutProductValues,
   ContactPerson,
 } from "@/components/post/about-product-form";
-import { EditStepHeader } from "@/components/post/edit-step-header";
 import { useGlobalContext } from "@/context/global-context";
 import { apiError } from "@/lib/api-error";
 import { pickupFields, pickupOfListing } from "@/lib/addresses";
@@ -121,18 +121,12 @@ export default function EditAboutProduct() {
 
   return (
     <NonScrollableContainer>
-      {/* The shared edit-screen row. This screen hand-rolled it inside a 40pt
-          centred box, which clipped the back button below the 44pt target and
-          shrink-wrapped the row so the button sat inboard of the screen edge
-          instead of at it. */}
-      <EditStepHeader title="Edit Product Details" />
+      <SubpageHeader title="Edit product details" />
 
       {/* Same defect as the create flow: the iOS branch dropped flex-1 and
           reserved a percentage of screen width, so the scroll container never
           made room for the home indicator and the CTA was clipped. */}
-      <View className="flex-1 justify-between">
-        {/* Which of these values are waiting: they are shown here, and customers still see the earlier ones. */}
-        <HeldFormNotice pending={waiting} />
+      <View style={{ flex: 1 }}>
         <AboutProductForm
           initialValues={{
             productName: data.title || "",
@@ -159,6 +153,9 @@ export default function EditAboutProduct() {
             confirmPrice: Boolean(data.rate_needs_confirming),
             needsWorth: listingPrompts(data).includes(WORTH_PROMPT),
           }}
+          // Which of these values are waiting: they are shown here, and customers still see the earlier ones. In the
+          // scrolled column, first (2096:25867 draws it at 24, 8 in the Body).
+          header={<HeldFormNotice pending={waiting} />}
           submitLabel="Update product"
           onSubmit={handleSubmit}
         />

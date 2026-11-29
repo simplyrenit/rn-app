@@ -1,5 +1,4 @@
-import { Button, Text, useButtonLabelColor } from "@/components/core";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { BottomBar, Text } from "@/components/core";
 import { SCREEN_GUTTER, radius } from "@/lib/design-tokens";
 import { useTheme } from "@/lib/theme";
 import { ProductImage } from "@/lib/types";
@@ -7,45 +6,21 @@ import { ImageEditor } from "@tahsinz21366/expo-crop-image";
 import { Image } from "expo-image";
 import React, { useEffect, useRef, useState } from "react";
 import { ScrollView, TouchableOpacity, View, useWindowDimensions } from "react-native";
-import { ChevronRightIcon, InformationCircleIcon } from "react-native-heroicons/outline";
-import { CheckIcon } from "react-native-heroicons/mini";
+import { CheckIcon, InformationCircleIcon } from "react-native-heroicons/outline";
 
-// Measured off the Figma Cover Image frame: content padded 24, two 159pt tiles 24
-// apart at radius 16, a 2pt brand edge and a 40% brand wash on the chosen one, a
-// 200pt crop preview at radius 16 on the hairline.
+// Figma 2095:24280 / 2095:24328: content padded 8/24 with 24 between blocks; 159pt tiles 24 apart at radius 8, the
+// chosen one with a 2pt brand edge, a 40% brand wash and a 32 white check disc; "Crop image", then a 342×200 crop box
+// at radius 8 on the hairline, then the hint. 16 under the hint so the last of it clears the bar when scrolled.
 const TILE_GAP = 24;
+const TILE_RADIUS = 8;
 const CROP_HEIGHT = 200;
+const CHECK_DISC = 32;
 
 /**
  * The crop tool's fixed aspect ratio. This is expo-crop-image configuration,
  * not a layout value, so it does not belong on the design-token layer.
  */
 const COVER_CROP_ASPECT_RATIO = 1 / 1.09;
-
-/**
- * The submit label + optional chevron rendered *inside* the `Button`. Same
- * reason `product-image-grid.tsx`'s `SubmitLabel` is its own component:
- * `useButtonLabelColor` only resolves the disabled-aware colour `Button`
- * already computed when it's called from an actual descendant of that
- * `Button`, not from the parent that merely wrote the JSX.
- */
-function SubmitLabel({
-  label,
-  showChevron,
-}: {
-  label: string;
-  showChevron: boolean;
-}) {
-  const color = useButtonLabelColor();
-  return (
-    <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-      <Text fontWeight="font-bold" style={{ color }}>
-        {label}
-      </Text>
-      {showChevron && <ChevronRightIcon size={16} color={color} />}
-    </View>
-  );
-}
 
 interface CoverImagePickerProps {
   /** The candidate images to choose a cover from — the set from the previous screen. */
@@ -55,11 +30,6 @@ interface CoverImagePickerProps {
   onSubmit: (coverImage: ProductImage) => void;
   submitLabel?: string;
   /**
-   * Terminal actions ("Update Product") don't show a chevron — there is no
-   * next step. Flow steps ("Next") do.
-   */
-  showSubmitChevron?: boolean;
-  /**
    * Shows the Button's built-in spinner and — just as importantly — blocks a
    * second press while the network call it represents is in flight. The edit
    * screen used to swap its own label for a bare `ActivityIndicator` without
@@ -67,18 +37,8 @@ interface CoverImagePickerProps {
    * second `updateProductImages` call.
    */
   loading?: boolean;
-  /**
-   * Reserve the home-indicator inset under the pinned submit control.
-   *
-   * Opt-in rather than automatic because the two callers sit in different
-   * containers: the post flow's `StaticContainer` wraps a bare `SafeAreaView`
-   * that has already reserved the bottom edge, while the edit flow's
-   * `NonScrollableContainer` sets `edges={["top","left","right"]}` and so
-   * reserves nothing there. Adding the inset unconditionally would double it
-   * on the post flow. `ProductImageGrid` needs no such prop because it owns
-   * its own container.
-   */
-  reserveBottomInset?: boolean;
+  /** Dev only (design fixtures): scroll the content this far once it has laid out (2095:24328). */
+  initialScrollY?: number;
 }
 
 /**
@@ -88,22 +48,18 @@ interface CoverImagePickerProps {
  * removed in ENG-10 (the new flow sets the cover on the photo grid); the
  * notes below still describe why it takes the shape it does.
  *
- * The outer container and header stay with each screen — the post flow uses
- * `StaticContainer` + `PostProductHeader` (a wizard step), the edit flow uses
- * `NonScrollableContainer` + `EditStepHeader` (a single-field edit) — and
- * `onSubmit` stays with the caller, since one saves to `ProductContext` and
- * navigates while the other makes a network call.
+ * The outer container and header stay with the screen
+ * (`NonScrollableContainer` + `SubpageHeader`), and so does `onSubmit`, which
+ * makes the network call. The kit `BottomBar` carries the home-indicator inset.
  */
 export function CoverImagePicker({
   images,
   initialCoverImage,
   onSubmit,
   submitLabel = "Next",
-  showSubmitChevron = true,
   loading = false,
-  reserveBottomInset = false,
+  initialScrollY,
 }: CoverImagePickerProps) {
-  const insets = useSafeAreaInsets();
   const { color } = useTheme();
   const { width: windowWidth } = useWindowDimensions();
   const tileSize = Math.floor((windowWidth - 2 * SCREEN_GUTTER - TILE_GAP) / 2);
@@ -125,6 +81,7 @@ export function CoverImagePicker({
       : null
   );
   const scrollViewRef = useRef<ScrollView>(null);
+  const seedScrolled = useRef(false);
   const [isEditing, setIsEditing] = useState(false);
   const editTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -171,7 +128,17 @@ export function CoverImagePicker({
       <ScrollView
         ref={scrollViewRef}
         style={{ flex: 1 }}
-        contentContainerStyle={{ padding: SCREEN_GUTTER, gap: TILE_GAP }}
+        contentContainerStyle={{
+          paddingHorizontal: SCREEN_GUTTER,
+          paddingTop: 8,
+          paddingBottom: 16,
+          gap: TILE_GAP,
+        }}
+        onContentSizeChange={() => {
+          if (!initialScrollY || seedScrolled.current) return;
+          seedScrolled.current = true;
+          scrollViewRef.current?.scrollTo({ y: initialScrollY, animated: false });
+        }}
       >
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: TILE_GAP }}>
           {images.map((image, index) => {
@@ -189,12 +156,13 @@ export function CoverImagePicker({
                 style={{
                   width: tileSize,
                   height: tileSize,
-                  borderRadius: radius.card,
+                  borderRadius: TILE_RADIUS,
                   overflow: "hidden",
                 }}
               >
                 <Image
                   source={{ uri: image }}
+                  contentFit="cover"
                   style={{ width: tileSize, height: tileSize }}
                 />
                 {selected ? (
@@ -210,7 +178,7 @@ export function CoverImagePicker({
                       backgroundColor: color.brandVeil,
                       borderWidth: 2,
                       borderColor: color.brand,
-                      borderRadius: radius.card,
+                      borderRadius: TILE_RADIUS,
                     }}
                   >
                     {/* A solid disc with the tick in brand, not the knockout
@@ -218,8 +186,8 @@ export function CoverImagePicker({
                         tick invisible. */}
                     <View
                       style={{
-                        width: 32,
-                        height: 32,
+                        width: CHECK_DISC,
+                        height: CHECK_DISC,
                         borderRadius: radius.full,
                         alignItems: "center",
                         justifyContent: "center",
@@ -251,40 +219,34 @@ export function CoverImagePicker({
 
         <View style={{ gap: 16 }}>
           <Text fontSize="text-md" fontWeight="font-bold">
-            Crop Image
+            Crop image
           </Text>
-          {croppedImage ? (
-            <Image
-              source={{ uri: croppedImage.image }}
-              // The whole crop, not a slice of it: the crop is portrait and this
-              // box is not, so `cover` hid the part the customer is approving.
-              contentFit="contain"
-              style={{
-                width: "100%",
-                height: CROP_HEIGHT,
-                borderRadius: radius.card,
-                borderWidth: 1,
-                borderColor: color.line,
-              }}
-            />
-          ) : (
-            <View
-              style={{
-                height: CROP_HEIGHT,
-                borderRadius: radius.card,
-                borderWidth: 1,
-                // The empty state's whole affordance: the control edge, since
-                // the hairline is 1.3:1 on the dark canvas.
-                borderColor: color.inputLine,
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
+          <View
+            style={{
+              height: CROP_HEIGHT,
+              borderRadius: TILE_RADIUS,
+              borderWidth: 1,
+              borderColor: color.line,
+              backgroundColor: color.canvas,
+              overflow: "hidden",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            {croppedImage ? (
+              <Image
+                source={{ uri: croppedImage.image }}
+                // The whole crop, not a slice of it: the crop is portrait and this
+                // box is not, so `cover` hid the part the customer is approving.
+                contentFit="contain"
+                style={{ alignSelf: "stretch", flex: 1 }}
+              />
+            ) : (
               <Text fontSize="text-sm" tone="dim">
                 Select an image to crop
               </Text>
-            </View>
-          )}
+            )}
+          </View>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
             <InformationCircleIcon size={20} color={color.textDim} />
             <Text fontSize="text-sm" tone="dim" style={{ flexShrink: 1 }}>
@@ -293,21 +255,14 @@ export function CoverImagePicker({
           </View>
         </View>
       </ScrollView>
-      <View
-        style={{
-          paddingHorizontal: SCREEN_GUTTER,
-          paddingBottom: 16 + (reserveBottomInset ? insets.bottom : 0),
+      <BottomBar
+        primary={{
+          label: submitLabel,
+          onPress: handleSubmit,
+          disabled: !croppedImage,
+          loading,
         }}
-      >
-        <Button
-          onPress={handleSubmit}
-          disabled={!croppedImage}
-          loading={loading}
-          className="w-full items-center"
-        >
-          <SubmitLabel label={submitLabel} showChevron={showSubmitChevron} />
-        </Button>
-      </View>
+      />
     </>
   );
 }

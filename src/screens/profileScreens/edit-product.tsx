@@ -1,7 +1,7 @@
-import { Button, EmptyState, SubpageHeader, Text } from "@/components/core";
+import { Button, EmptyState, ListRow, SubpageHeader, Text, useButtonLabelColor } from "@/components/core";
 import { NonScrollableContainer } from "@/components/core/non-scrollable-container";
-import IconButton from "@/components/profile/post-auth/profile-icon-button";
-import { HeldChange, ListingPrompts, ListingStatusPill } from "@/components/product/listing-status";
+import { ConfirmSheet } from "@/components/core/confirm-sheet";
+import { HeldChange, ListingPrompts, ListingStatusPill, listingStatusReason } from "@/components/product/listing-status";
 import { ownerView, readPendingEdit } from "@/lib/listing-edit";
 import { apiError } from "@/lib/api-error";
 import { formatCurrency, softBreaks } from "@/lib/format";
@@ -11,44 +11,81 @@ import { BackendProduct, RouteProps, useTypedNavigation } from "@/lib/types";
 import { BottomSheetModal } from "@gorhom/bottom-sheet";
 import { useRoute } from "@react-navigation/native";
 import { Image } from "expo-image";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { ActivityIndicator, ScrollView, View } from "react-native";
 import {
-  ActivityIndicator,
-  ScrollView,
-  TouchableOpacity,
-  useWindowDimensions,
-  View,
-} from "react-native";
-import { ArchiveBoxIcon } from "react-native-heroicons/outline";
+  AdjustmentsHorizontalIcon,
+  ArchiveBoxIcon,
+  CalendarIcon,
+  ClipboardDocumentIcon,
+  CubeIcon,
+  DocumentTextIcon,
+  ExclamationTriangleIcon,
+} from "react-native-heroicons/outline";
 import * as React from "react";
-import CustomBottomSheetModal from "@/components/core/custom-bottom-sheet-modal";
 import { useGlobalContext } from "@/context/global-context";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { useProfile } from "@/backend/profile";
 import { useFocusEffect } from "@react-navigation/native";
 
 import { useGetMyDetails } from "@/services/userQueries";
-import { ink } from "@/lib/design-tokens";
+import { SCREEN_GUTTER, ink } from "@/lib/design-tokens";
+import { useTheme } from "@/lib/theme";
 import { toast } from "@/lib/toast";
 
+/**
+ * Dev builds only (design fixtures, section 11): the archive sheet open (2094:23806), and refused for an open booking
+ * (2094:23925). Only initial local state; nothing here archives anything.
+ */
+type EditProductDesign = { sheet?: "archive"; archiveBlocked?: string };
+
+// 2094:23609 `Header card` / `Summary` / `Edit rows`.
+const COVER = 128;
+const COVER_RADIUS = 12;
+/** 2094:23771: the not-found state 200 under the top bar. */
+const NOT_FOUND_TOP = 200;
+
+const ARCHIVE_BODY =
+  "Archiving takes this product out of search and out of My products. We keep it on record. You can’t archive a product while a booking on it is still open.";
+
+/**
+ * The header card's Archive (2094:23609 `Button`): the kit Destructive box with the outline archive-box before its
+ * label, both in the Button's own (disabled-aware) label colour.
+ */
+function ArchiveLabel() {
+  const labelColor = useButtonLabelColor();
+  return (
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
+      <ArchiveBoxIcon size={24} color={labelColor} strokeWidth={1.5} />
+      <Text fontSize="text-sm" fontWeight="font-semibold" lineHeight={21} style={{ color: labelColor }}>
+        Archive
+      </Text>
+    </View>
+  );
+}
 
 const EditProductScreen: React.FC = () => {
   const route = useRoute<RouteProps<"editProduct">>();
+  const design = __DEV__ ? (route.params as { design?: EditProductDesign } | undefined)?.design : undefined;
   const { theme } = useGlobalContext();
+  const { color } = useTheme();
   const navigation = useTypedNavigation();
 
   const isDarkMode = theme === "dark";
   const router = useTypedNavigation();
   const { id } = route.params;
-  const { width: winW } = useWindowDimensions();
   const bottomSheetRef = useRef<BottomSheetModal>(null);
   const openBottomSheet = () => {
     setArchiveError(null);
+    setArchiveBlocked(null);
     bottomSheetRef.current?.present();
   };
   const [product, setProduct] = useState<BackendProduct | null>(null);
   // Why the last archive attempt failed, shown in the sheet it was made from.
   const [archiveError, setArchiveError] = useState<string | null>(null);
+  // An open booking on it: nothing to retry until that booking is over, so the sheet says why and dims its confirm.
+  const [archiveBlocked, setArchiveBlocked] = useState<string | null>(design?.archiveBlocked ?? null);
+  const [sheetReady, setSheetReady] = useState(false);
   const { getMyProductDetails, archiveMyProduct, loading } = useProfile();
   const { data: userData } = useGetMyDetails()
   const getProductDetails = async () => {
@@ -62,6 +99,28 @@ const EditProductScreen: React.FC = () => {
     }, [])
   );
 
+  // A seeded sheet opens once, over the loaded product: `loading` is shared with the product fetch (the confirm would
+  // spin), and gorhom needs the sheet's measured height first. It presents directly, as `openBottomSheet` would clear
+  // the seeded blocked line.
+  const seeded = useRef(false);
+  useEffect(() => {
+    if (design?.sheet !== "archive" || !product || loading || !sheetReady || seeded.current) return;
+    const timer = setTimeout(() => {
+      if (!navigation.isFocused()) return;
+      seeded.current = true;
+      bottomSheetRef.current?.present();
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [design?.sheet, product, loading, sheetReady]);
+
+  // The next fixture is pushed over this screen, so what a seed opened closes when it loses focus.
+  useFocusEffect(
+    React.useCallback(() => {
+      if (!design) return undefined;
+      return () => bottomSheetRef.current?.dismiss();
+    }, [design])
+  );
+
   // Archiving keeps the product on record but takes it off search and off My
   // products. The server refuses while a booking on it is still open, and says
   // which ones.
@@ -71,12 +130,13 @@ const EditProductScreen: React.FC = () => {
       await archiveMyProduct(id);
     } catch (error) {
       const failure = apiError(error);
-      setArchiveError(
-        failure?.code === "open_booking"
-          ? openBookingMessage(failure.details?.bookings as string[] | undefined)
-          : failure?.message ??
-              "We couldn't archive this product. Check your connection and try again."
-      );
+      if (failure?.code === "open_booking") {
+        setArchiveBlocked(openBookingMessage(failure.details?.bookings as string[] | undefined));
+      } else {
+        setArchiveError(
+          failure?.message ?? "We couldn't archive this product. Check your connection and try again."
+        );
+      }
       return;
     }
     bottomSheetRef.current?.dismiss();
@@ -85,6 +145,7 @@ const EditProductScreen: React.FC = () => {
   };
 
   const status = resolveListingStatus(product?.status);
+  const reason = product && status ? listingStatusReason(status, product.flag_reasons, product.waits_for_text) : null;
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
@@ -105,81 +166,63 @@ const EditProductScreen: React.FC = () => {
           ) : product ? (
             <>
               <View
-                className={`flex-row px-gutter space-x-5 py-4 border-b-[0.2px]  ${isDarkMode ? "border-b-line-dark" : "border-b-line-light"
-                  }`}
+                style={{
+                  paddingTop: 16,
+                  paddingHorizontal: SCREEN_GUTTER,
+                  paddingBottom: 24,
+                  gap: 16,
+                  borderBottomWidth: 1,
+                  borderBottomColor: color.line,
+                }}
               >
-                <View className="py-0 flex-1 ">
+                <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 16 }}>
                   <Image
-                    className="rounded-group"
                     source={{ uri: product.cover_image }}
-                    style={{ width: winW * 0.4, height: winW * 0.4 }}
+                    style={{ width: COVER, height: COVER, borderRadius: COVER_RADIUS }}
+                    contentFit="cover"
                   />
-                </View>
-
-                <View className="py-0 justify-between flex-1">
-                  <View style={{ gap: 2 }}>
-                    <Text
-                      fontSize="text-lg"
-                      fontWeight="font-bold"
-                    >
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <Text fontSize="text-base" fontWeight="font-bold">
                       {softBreaks(product.title)}
                     </Text>
-                    <Text tone="body"
-                      fontSize="text-sm"
-                    >
+                    <Text tone="dim" fontSize="text-sm">
                       {product.location}
                     </Text>
                     {hasPrice(product.rate) ? (
-                      <View className="flex-row space-x-1">
-                        <Text
-                          fontSize="text-sm"
-                          fontWeight="font-bold"
-                        >
+                      <View style={{ flexDirection: "row", alignItems: "baseline", gap: 2 }}>
+                        <Text fontSize="text-md" fontWeight="font-bold">
                           {formatCurrency(smallestPlan(plansOf(product))?.price ?? product.rate)}
                         </Text>
-                        <Text tone="body">{`per ${smallestPlan(plansOf(product))?.unit ?? "day"}`}</Text>
+                        <Text fontSize="text-xs" tone="dim">{`/${smallestPlan(plansOf(product))?.unit ?? "day"}`}</Text>
                       </View>
                     ) : (
-                      <Text tone="body" fontSize="text-sm">No price yet</Text>
+                      <Text fontSize="text-md" tone="dim">No price yet</Text>
                     )}
-                    {/* A flagged owner opens this screen to fix the listing, so
-                        the reason is shown where they will fix it. */}
                     {status ? (
-                      <View style={{ marginTop: 4 }}>
-                        <ListingStatusPill status={status} reasons={product.flag_reasons} waitsText={product.waits_for_text} fullReason />
+                      <View style={{ paddingTop: 8 }}>
+                        <ListingStatusPill status={status} />
                       </View>
                     ) : null}
-                    {/* A change of theirs that waits: which fields, and what to change. */}
-                    {product.pending_edit ? (
-                      <View style={{ marginTop: 6 }}>
-                        <HeldChange pending={readPendingEdit(product.pending_edit)} />
-                      </View>
-                    ) : null}
-                    <View style={{ marginTop: 4 }}>
-                      <ListingPrompts product={product} />
-                    </View>
-                  </View>
-                  <View>
-                    <TouchableOpacity
-                      onPress={openBottomSheet}
-                      className={`flex-row justify-center space-x-1 items-center border rounded-group h-11 mt-2 ${isDarkMode
-                        ? "border-line-dark bg-surface-dark"
-                        : "border-line-light bg-surface-light"
-                        }`}
-                    >
-                      <ArchiveBoxIcon
-                        size={20}
-                        color={ink.danger(isDarkMode)}
-                      />
-                      <Text fontSize="text-sm" fontWeight="font-bold">
-                        Archive
-                      </Text>
-                    </TouchableOpacity>
                   </View>
                 </View>
+                {/* A flagged owner opens this screen to fix the listing, so the
+                    reason is shown in full where they will fix it. */}
+                {reason ? (
+                  <Text fontSize="text-sm" tone="body">
+                    {reason}
+                  </Text>
+                ) : null}
+                {/* A change of theirs that waits: which fields, and what to change. */}
+                <HeldChange pending={readPendingEdit(product.pending_edit)} />
+                <ListingPrompts product={product} />
+                <Button variant="warning" size="compact" onPress={openBottomSheet} accessibilityLabel="Archive">
+                  <ArchiveLabel />
+                </Button>
               </View>
-              <View className="px-gutter py-0">
-                <IconButton
+              <View style={{ paddingTop: 8 }}>
+                <ListRow
+                  leadingIcon={ClipboardDocumentIcon}
+                  label="Category"
                   onPress={() =>
                     navigation.navigate("EditCategory", {
                       name: product.name,
@@ -191,11 +234,10 @@ const EditProductScreen: React.FC = () => {
                       },
                     })
                   }
-                  leftIcon="ClipboardDocumentIcon"
-                  text="Category"
-                  isDarkMode={isDarkMode}
                 />
-                <IconButton
+                <ListRow
+                  leadingIcon={DocumentTextIcon}
+                  label="Product details"
                   onPress={() =>
                     navigation.navigate("EditAboutProduct", {
                       // The listing as the server has it (the screen lays a waiting change over it, `ownerView`); the owner is
@@ -206,20 +248,18 @@ const EditProductScreen: React.FC = () => {
                       })(),
                     })
                   }
-                  leftIcon="DocumentTextIcon"
-                  text="Product Details"
-                  isDarkMode={isDarkMode}
                 />
                 {/* ENG-454: what comes with it is offered by the sub-category, so a listing without one has nothing to shape. */}
                 {product.category?.id != null ? (
-                  <IconButton
+                  <ListRow
+                    leadingIcon={CubeIcon}
+                    label="What comes with it"
                     onPress={() => navigation.navigate("EditIncludedItems", { data: product })}
-                    leftIcon="CubeIcon"
-                    text="What comes with it"
-                    isDarkMode={isDarkMode}
                   />
                 ) : null}
-                <IconButton
+                <ListRow
+                  leadingIcon={AdjustmentsHorizontalIcon}
+                  label="Product images"
                   onPress={() => {
                     // The photos as their owner sees them: waiting ones, if a change of photos waits.
                     const view = ownerView(product);
@@ -228,13 +268,11 @@ const EditProductScreen: React.FC = () => {
                       name: product.name,
                       coverImage: view.cover_image,
                     })
-                  }
-                  }
-                  leftIcon="AdjustmentsHorizontalIcon"
-                  text="Product Images"
-                  isDarkMode={isDarkMode}
+                  }}
                 />
-                <IconButton
+                <ListRow
+                  leadingIcon={CalendarIcon}
+                  label="Unavailability"
                   onPress={() => {
                     // `blocked_dates`, never `booked`: the contract keeps `booked`
                     // for the old meaning and the editor writes `blocked_dates`.
@@ -253,105 +291,35 @@ const EditProductScreen: React.FC = () => {
                       name: product.name,
                     });
                   }}
-                  leftIcon="CalendarIcon"
-                  text="Unavailability"
-                  isDarkMode={isDarkMode}
                 />
               </View>
             </>
           ) : (
-            <EmptyState variant="error" title="Product not found" />
+            // 2094:23771 draws the kit's brand disc with a danger glyph, not the error variant's red disc.
+            <View style={{ paddingTop: NOT_FOUND_TOP }}>
+              <EmptyState
+                icon={<ExclamationTriangleIcon size={32} color={color.dangerStrong} />}
+                title="Product not found"
+              />
+            </View>
           )}
         </ScrollView>
       </NonScrollableContainer>
 
-      <CustomBottomSheetModal
+      {/* The kit's Confirm destructive (REVIEW fix pass: red on neutral); the product summary row is gone (REVIEW
+          "beyond the current app", 2026-11-23). */}
+      <ConfirmSheet
         ref={bottomSheetRef}
-        snapPoints={["55%"]}
-        isDark={isDarkMode}
-      >
-        <View className="flex items-center mb-4">
-          <Text
-            fontSize="text-xl"
-            fontWeight="font-bold"
-          >
-            Archive product
-          </Text>
-        </View>
-        {product && (
-          <>
-            <View className="flex-row px-gutter space-x-5 ">
-              <View className="py-4 ">
-                <Image
-                  className="rounded-group"
-                  source={{ uri: product.cover_image }}
-                  style={{ width: winW * 0.2, height: winW * 0.2 }}
-                />
-              </View>
-
-              {/* Shrinks: content-sized, a long title pushed this column past the sheet's right edge. */}
-              <View className="py-4 justify-between items-center" style={{ flexShrink: 1 }}>
-                <View>
-                  <Text
-                    fontSize="text-lg"
-                    fontWeight="font-bold"
-                  >
-                    {product.title}
-                  </Text>
-                  <Text tone="body"
-                    fontSize="text-sm"
-                  >
-                    {product.location}
-                  </Text>
-                  {hasPrice(product.rate) ? (
-                    <View className="flex-row items-center mt-1 space-x-1">
-                      <Text
-                        fontSize="text-base"
-                        fontWeight="font-bold"
-                      >
-                        {formatCurrency(smallestPlan(plansOf(product))?.price ?? product.rate)}
-                      </Text>
-                      <Text tone="body">{`per ${smallestPlan(plansOf(product))?.unit ?? "day"}`}</Text>
-                    </View>
-                  ) : null}
-                </View>
-              </View>
-            </View>
-          </>
-        )}
-        <View className="px-gutter" style={{ gap: 8, marginTop: 8 }}>
-          <Text tone="body" fontSize="text-md">
-            Archiving takes this product out of search and out of My products.
-            We keep it on record. You can’t archive a product while a booking
-            on it is still open.
-          </Text>
-          {archiveError ? (
-            <Text
-              tone="danger"
-              fontSize="text-sm"
-              accessibilityLiveRegion="polite"
-            >
-              {archiveError}
-            </Text>
-          ) : null}
-        </View>
-        <View className="flex-row justify-between mt-6 space-x-2 px-2">
-          <View style={{ flex: 1 }}>
-            <Button
-              variant="outline"
-              disabled={loading}
-              onPress={() => bottomSheetRef.current?.close()}
-            >
-              Cancel
-            </Button>
-          </View>
-          <View style={{ flex: 1 }}>
-            <Button variant="warning" loading={loading} onPress={handleArchive}>
-              Archive
-            </Button>
-          </View>
-        </View>
-      </CustomBottomSheetModal>
+        title="Archive product"
+        body={ARCHIVE_BODY}
+        confirmLabel="Archive product"
+        tone="danger"
+        loading={loading}
+        onConfirm={handleArchive}
+        error={archiveError ?? undefined}
+        blocked={archiveBlocked ?? undefined}
+        onReady={() => setSheetReady(true)}
+      />
     </GestureHandlerRootView>
   );
 };
