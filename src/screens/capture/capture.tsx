@@ -386,7 +386,7 @@ export default function CaptureScreen() {
   const forOther = Boolean(params.forOther);
   const side = forOther ? otherSide(role) : role;
   const otherName = params.other || (role === "customer" ? "the shop" : "the customer");
-  // The shop's phone draws the 09 look (2095:23972, 2095:24071); the customer's keeps today's until ENG-432 (07).
+  // The shop's phone draws the 09 look (2095:23972, 2095:24071); the customer's draws 07 (2089:25925, 26022, 26132).
   const shop = role === "owner";
   // Dev only (ENG-434, the route-param seed): a design fixture's scroll offset, for the crops of the full-scroll frames.
   // ENG-432 adds the code step's seeds (07 2089:26263): `code`, the digits typed, and `sentTo`, where the code went (the

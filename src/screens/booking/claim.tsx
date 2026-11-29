@@ -282,8 +282,8 @@ function ClaimBody({ read, receivedAt, design }: { read: ClaimRead; receivedAt: 
   const returnLine =
     role === "customer" && claim.lines.length === 0 ? faultReturnLine(claim, faultReturnTarget(claim, first, chain.data), now) : null;
   const raised = claim.created_at ? momentLabel(claim.created_at, now) : "";
-  // The shop's side is 09's look (2097:28652 / 28706 / 28775); where 07 draws the customer's side differently it is kept
-  // for ENG-432.
+  // The shop's side is 09's look (2097:28652 / 28706 / 28775); the customer's side is 07's (`headWeight`, `Section bare`,
+  // `EvidenceStrip size`).
   const owner = role === "owner";
   // Called on every render, before anything returns, so the form's state and its one-send guard stay put.
   const form = useReplyForm({

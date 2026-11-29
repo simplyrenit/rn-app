@@ -57,7 +57,8 @@ export function Panel({ children, style }: { children: React.ReactNode; style?: 
  * `variant="shop"` (ENG-434, 09 2095:24071 / 2168:30910, the shop's checklist): no Panel and no side padding, rows 48
  * (p12/0, gap 12, a 1pt `line` above all but the first), a 24 r6 box (brand with a white outline tick 16 when ticked, a
  * 1.5 `textDim` stroke when not), the box and the text top-aligned, label Medium 16/24, sub 14/20 at 70%. The default
- * is the 07 walk's round tick until ENG-432 restyles it.
+ * is 07's (2089:26132): rows p14/16, gap 12, a round 24 box (brand with a white outline tick 14 at stroke 2.5 when
+ * ticked, a 1.5 `inputLine` stroke when not), centred with the text.
  */
 export function TickRow({
   label,
