@@ -13,9 +13,11 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 // Add a photo (2094:25168): 73 header + 8 + 2 × 60 rows 8 apart + 24 = 233.
 const ADD_PHOTO_HEIGHT = 233;
 // Finish your last listing? (2094:25236): 73 header + 8 spacer + 113 footer (hairline, 16, 52, 8, 20, 16) = 194.
-// ENG-474: the header grows with a long title (3 lines on a 1080-wide Android), so the sheet is the measured header
-// plus the 121 under it; a fixed 194 pushed Discard under the navigation bar.
-const RESUME_HEADER = 73;
+// ENG-474: the title grows with its text (3 lines on a 1080-wide Android), so the sheet is gorhom's 21 handle row, the
+// measured header (52 for one line: the kit header without its grabber) and the 121 under it. A fixed 194 pushed
+// Discard under the navigation bar.
+const RESUME_HANDLE = 21;
+const RESUME_HEADER = 52;
 const RESUME_BELOW_HEADER = 8 + 113;
 
 function SheetRow({
@@ -103,7 +105,7 @@ export const ResumeDraftSheet = forwardRef<
     <CustomBottomSheetModal
       ref={ref}
       isDark={isDark}
-      snapPoints={[Math.max(header, RESUME_HEADER) + RESUME_BELOW_HEADER + insets.bottom]}
+      snapPoints={[RESUME_HANDLE + Math.max(header, RESUME_HEADER) + RESUME_BELOW_HEADER + insets.bottom]}
       frame
       scrollView={false}
       onDismiss={onDismiss}

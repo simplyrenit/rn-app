@@ -44,21 +44,23 @@ import { ResumeDraftSheet } from "../sheets";
 import { SpecsCard } from "../specs-card";
 
 describe("ResumeDraftSheet (ENG-474)", () => {
-  it("is the measured header plus the 121 under it, never less than the frame's 194", () => {
+  it("is the handle, the measured header and the 121 under it: the frame's 194 for one line", () => {
     let r: any;
     act(() => {
       r = TestRenderer.create(
         <ResumeDraftSheet title="Marble Bust" onContinue={jest.fn()} onDiscard={jest.fn()} onDismiss={jest.fn()} />
       );
     });
-    expect(mockSnapPoints.mock.calls.pop()).toEqual([[73 + 121 + 24]]);
+    // Before layout: the one-line header (52), so the frame's 194 plus the inset.
+    expect(mockSnapPoints.mock.calls.pop()).toEqual([[194 + 24]]);
 
     const header = r.root.find((n: any) => typeof n.props.onLayout === "function");
-    act(() => header.props.onLayout({ nativeEvent: { layout: { height: 129.4 } } }));
-    expect(mockSnapPoints.mock.calls.pop()).toEqual([[130 + 121 + 24]]);
+    // Three lines of the 18/24 section title: 80.
+    act(() => header.props.onLayout({ nativeEvent: { layout: { height: 80 } } }));
+    expect(mockSnapPoints.mock.calls.pop()).toEqual([[21 + 80 + 121 + 24]]);
 
-    act(() => header.props.onLayout({ nativeEvent: { layout: { height: 60 } } }));
-    expect(mockSnapPoints.mock.calls.pop()).toEqual([[73 + 121 + 24]]);
+    act(() => header.props.onLayout({ nativeEvent: { layout: { height: 40 } } }));
+    expect(mockSnapPoints.mock.calls.pop()).toEqual([[194 + 24]]);
   });
 });
 
