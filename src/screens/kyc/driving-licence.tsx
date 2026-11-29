@@ -284,10 +284,11 @@ export default function KycDrivingLicenceScreen() {
 
         {/* The kit bar in children mode: the button keeps its holder (a `BarAction` can't, see below), as kyc/details. */}
         <BottomBar>
+          {/* Notice sets no live region, so the wrapper keeps every submit failure announced as the old Text did. */}
           {banner ? (
-            <Notice tone="warning">
-              {banner}
-            </Notice>
+            <View accessibilityLiveRegion="polite">
+              <Notice tone="warning">{banner}</Notice>
+            </View>
           ) : null}
           {/* A tap on the greyed button lands here and says what is missing instead of doing nothing (ENG-280). */}
           <Pressable onPress={submit} disabled={ready || busy} accessible={false} focusable={false}>
