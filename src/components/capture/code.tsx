@@ -79,6 +79,7 @@ export function CodeInput({
   disabled = false,
   fill = false,
   initialValue,
+  error = false,
 }: {
   onChange: (code: string) => void;
   round?: number;
@@ -86,6 +87,8 @@ export function CodeInput({
   disabled?: boolean;
   fill?: boolean;
   initialValue?: string;
+  /** The last try was refused: every box takes the `dangerStrong` edge until the next digit (07 2089:31397). */
+  error?: boolean;
 }) {
   const { color } = useTheme();
   const [value, setValue] = React.useState(() => codeDigits(initialValue ?? ""));
@@ -122,7 +125,7 @@ export function CodeInput({
               height: 56,
               borderRadius: radius.button,
               borderWidth: 1,
-              borderColor: focused && index === active ? color.brand : color.line,
+              borderColor: error ? color.dangerStrong : focused && index === active ? color.brand : color.line,
               backgroundColor: color.surface,
               alignItems: "center",
               justifyContent: "center",

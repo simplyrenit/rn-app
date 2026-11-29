@@ -303,6 +303,7 @@ Props added; defaults unchanged unless a line says so.
 - **`capture/record-card.tsx` `RecordCardBody look?: "inset" | "flat"`**: the customer's return (07): the title SemiBold with its text 2 below, then 12 to the rest; `inset` keeps the card (2089:31299), `flat` drops its edge and padding and draws the button as the compact tonal `outline` (31511, 2171:31090, 2171:31194). A warning card keeps its wash. Without it the 09 card (gap 8, Bold) is unchanged. `booking/return.tsx` passes `flat` for a courier return, else `inset`.
 - **`booking/parts.tsx` `TickRow` default (changed default; `variant="shop"` unchanged):** p14/16, gap 12, the ticked disc's check is the outline one at 14 / stroke 2.5 (07 2089:26132, 2168:30842, the only frames that draw this look). Rows with a divider are 53, as drawn.
 - **`CameraOffNotice style?`**: `PhotoRow` passes `marginBottom: 4`, so its add row is 12 under the notice (07 2089:25858) and still 8 under the photos (25743).
+- **`capture/code.tsx` `CodeInput error?: boolean`**: every box takes the `dangerStrong` edge while the last try's refusal shows (07 2089:31397); `booking/return.tsx` passes it, the capture and shop handover code inputs do not (no frame draws theirs refused).
 - **Not changed:** the disabled Primary. 07 2171:31003 draws `Button/Type=Disabled` #E6E6E6 with a 50% label, but SPEC asks for #CAC8F7, REVIEW's Fix pass leaves the disabled look as the user's call, and 07 2089:31397, 05 (30670, 27180, 31960, 31869) and 10 (31313, 31080) draw #CAC8F7.
 
 ## Adoption

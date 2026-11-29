@@ -208,7 +208,12 @@ function Return({ booking, receivedAt, watching }: { booking: BookingCustomer; r
           </View>
           {typing ? (
             <>
-              <CodeInput round={round} disabled={sending} onChange={(value) => (setCode(value), setError(null))} />
+              <CodeInput
+                round={round}
+                disabled={sending}
+                error={Boolean(error)}
+                onChange={(value) => (setCode(value), setError(null))}
+              />
               {error ? (
                 <Text
                   fontSize="text-sm"
