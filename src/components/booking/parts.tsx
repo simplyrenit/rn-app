@@ -5,11 +5,13 @@ import { BottomBar as KitBottomBar } from "@/components/core/bottom-bar";
 import { StatusPill } from "@/components/core/status-pill";
 import { apiError } from "@/lib/api-error";
 import { tapFeedback } from "@/lib/haptics";
+import { useKeyboardInset } from "@/lib/use-keyboard-inset";
 import { MIN_TOUCH_TARGET, SCREEN_GUTTER, radius, space } from "@/lib/design-tokens";
 import { useTheme } from "@/lib/theme";
 import { Image } from "expo-image";
 import React from "react";
 import { StyleProp, TouchableOpacity, View, ViewStyle } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   CameraIcon,
   CheckCircleIcon,
@@ -128,36 +130,51 @@ export function Thumb({
   uri,
   more,
   size = THUMB,
+  inset = 0,
 }: {
   uri?: string | null;
   more?: string | null;
   /** The cart's lines (2089:26744, 28848) and the Summary card (2089:26998, 2093:21585) draw it at 64; the other booking screens keep 56. */
   size?: number;
+  /** ENG-431: the Rental card's thumb (06 2089:30076) is a `surfaceMuted` r8 tile with the photo `inset` in from each side (64 → 52). */
+  inset?: number;
 }) {
   const { color } = useTheme();
   const box = { width: size, height: size, borderRadius: 8 } as const;
+  const inner = { width: size - 2 * inset, height: size - 2 * inset } as const;
   const photo = uri ? (
-    <Image source={{ uri }} style={box} contentFit="cover" transition={150} accessible={false} />
+    inset ? (
+      <View style={[box, { backgroundColor: color.surfaceMuted, alignItems: "center", justifyContent: "center" }]}>
+        <Image source={{ uri }} style={inner} contentFit="cover" transition={150} accessible={false} />
+      </View>
+    ) : (
+      <Image source={{ uri }} style={box} contentFit="cover" transition={150} accessible={false} />
+    )
   ) : (
     <View style={[box, { backgroundColor: color.skeleton, alignItems: "center", justifyContent: "center" }]}>
       <CameraIcon size={24} color={color.textDim} />
     </View>
   );
   if (!more) return photo;
+  // 06 2089:30076 "More badge (+N items)": solid black r999, 2/6 padding, SemiBold 12/16 white, 4 from the right and 2
+  // from the bottom. Only the Rentals card and the booking screen's summary pass `more` (both ENG-431's).
+  // Sized to the thumb: in a stretching row (the Summary card) a bare wrapper grows to the row's height and the badge
+  // would sit under the photo.
   return (
-    <View>
+    <View style={{ width: size, height: size }}>
       {photo}
       <View
         style={{
           position: "absolute",
           right: 4,
-          bottom: 4,
-          paddingHorizontal: 5,
+          bottom: 2,
+          paddingHorizontal: 6,
+          paddingVertical: 2,
           borderRadius: radius.full,
-          backgroundColor: "rgba(0,0,0,0.65)",
+          backgroundColor: "#000000",
         }}
       >
-        <Text fontSize="text-xs" fontWeight="font-bold" tone="onPhoto">
+        <Text fontSize="text-xs" lineHeight={16} fontWeight="font-semibold" tone="onPhoto">
           {more}
         </Text>
       </View>
@@ -169,6 +186,12 @@ export function Thumb({
  * What is being booked: the photo, the name, and up to two quiet lines (the
  * dates, how it changes hands). `footer` sits under a hairline: the ₹99 on the
  * confirming screen, the shop's place on the booking screen.
+ *
+ * ENG-431 opt-ins (defaults unchanged; they draw 05 confirming, pay-booking-amount, review-and-book and 08):
+ * - `lineTone="default"`: the lines at 100% (06 Rental card, 2089:30076).
+ * - `footerTone="brand"`: the Rental card's "Next step" strip, `brandPanel` with no hairline, padded 10/16.
+ * - `footerPadding`: the booking screen's "Where" footer pads 16 (06 2089:33282); the default stays `space.md`.
+ * - `thumbInset`: passed to `Thumb inset`.
  */
 export function SummaryCard({
   title,
@@ -177,6 +200,10 @@ export function SummaryCard({
   lines,
   right,
   footer,
+  lineTone = "body",
+  footerTone = "plain",
+  footerPadding = space.md,
+  thumbInset,
 }: {
   title: string;
   image?: string | null;
@@ -186,29 +213,38 @@ export function SummaryCard({
   /** Beside the title: the stage pill on the Rentals tab. */
   right?: React.ReactNode;
   footer?: React.ReactNode;
+  lineTone?: "body" | "default";
+  footerTone?: "plain" | "brand";
+  footerPadding?: number;
+  thumbInset?: number;
 }) {
   const { color } = useTheme();
   return (
     <Panel>
       {/* Every 2.1 Summary card (05, 06, 08): padding 16, a 64 thumb, 12 to the text, SemiBold 16/24 title. */}
       <View style={{ flexDirection: "row", gap: 12, padding: 16 }}>
-        <Thumb uri={image} more={more} size={64} />
+        <Thumb uri={image} more={more} size={64} inset={thumbInset} />
         <View style={{ flex: 1, gap: 2 }}>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: space.sm }}>
+          {/* Top-aligned: a two-line title keeps the pill on its first line (06 2089:30076, PS5 with FIFA + 1 more). */}
+          <View style={{ flexDirection: "row", alignItems: "flex-start", gap: space.sm }}>
             <Text fontSize="text-md" fontWeight="font-semibold" numberOfLines={2} style={{ flex: 1 }}>
               {title}
             </Text>
             {right}
           </View>
           {lines.filter(Boolean).map((line) => (
-            <Text key={line} fontSize="text-sm" tone="body">
+            <Text key={line} fontSize="text-sm" tone={lineTone}>
               {line}
             </Text>
           ))}
         </View>
       </View>
       {footer ? (
-        <View style={{ borderTopWidth: 1, borderTopColor: color.line, padding: space.md }}>{footer}</View>
+        footerTone === "brand" ? (
+          <View style={{ backgroundColor: color.brandPanel, paddingVertical: 10, paddingHorizontal: 16 }}>{footer}</View>
+        ) : (
+          <View style={{ borderTopWidth: 1, borderTopColor: color.line, padding: footerPadding }}>{footer}</View>
+        )
       ) : null}
     </Panel>
   );
@@ -375,6 +411,7 @@ export function TextButton({
   align = "center",
   loading = false,
   accessibilityHint,
+  size = "inline",
 }: {
   label: string;
   onPress: () => void;
@@ -383,9 +420,15 @@ export function TextButton({
   align?: "center" | "start";
   loading?: boolean;
   accessibilityHint?: string;
+  /**
+   * `bar` (ENG-431): the kit Bottom bar's Tertiary link, Bold 14/21 in its own 44 box with no hitSlop ("Cancel booking",
+   * "Cancel · ₹99 back", 06 2089:33096 and 33177). The default `inline` is the 05 link above.
+   */
+  size?: "inline" | "bar";
 }) {
   const { color } = useTheme();
   const held = disabled || loading;
+  const bar = size === "bar";
   const ink = held ? color.textDim : tone === "danger" ? color.dangerStrong : color.brandText;
   return (
     <TouchableOpacity
@@ -395,19 +438,20 @@ export function TextButton({
       activeOpacity={0.6}
       disabled={held}
       onPress={onPress}
-      hitSlop={{ top: 12, bottom: 12 }}
+      hitSlop={bar ? undefined : { top: 12, bottom: 12 }}
       // Centred on both axes: in a row parent (basket-record's Retry and Take) "stretch" grows the button to the row's
       // height, and the label would otherwise sit at its top.
       style={{
         alignSelf: align === "start" ? "flex-start" : "stretch",
         alignItems: align === "start" ? "flex-start" : "center",
         justifyContent: "center",
+        minHeight: bar ? MIN_TOUCH_TARGET : undefined,
       }}
     >
       <Text
         fontSize="text-sm"
-        lineHeight={20}
-        fontWeight="font-semibold"
+        lineHeight={bar ? 21 : 20}
+        fontWeight={bar ? "font-bold" : "font-semibold"}
         style={{ color: ink, textAlign: align === "start" ? "left" : "center" }}
       >
         {label}
@@ -420,12 +464,59 @@ export function TextButton({
  * The bar pinned under a booking screen's scroll. The kit `BottomBar` draws it — hairline, padding, home-indicator and
  * keyboard insets — with these children in its content strip. The inner column keeps the 8pt between stacked children
  * (a button over a text link) that this bar always had, whatever the kit bar does with its own strip.
+ *
+ * ENG-431 opt-ins (the default is unchanged):
+ * - `smallPrint`: the frames' "Bottom bar · small print" strip, drawn **above** the bar and carrying the bar's hairline:
+ *   12 under the hairline (the words start 13 from the strip's top), 24 at the sides, 12/16 at 60%, centred (06 2089:33096,
+ *   33177, 36971, 37117, 37174, 2090:20802).
+ * - `layout="cta-text"`: the kit CTA+Text geometry for a primary over a 44 link (`TextButton size="bar"`): 16 above, 4
+ *   between, 4 below the link, as 33096/33177 draw it.
  */
-export function BottomBar({ children }: { children: React.ReactNode }) {
-  return (
-    <KitBottomBar>
-      <View style={{ gap: space.sm }}>{children}</View>
+export function BottomBar({
+  children,
+  smallPrint,
+  layout,
+}: {
+  children: React.ReactNode;
+  smallPrint?: React.ReactNode;
+  layout?: "cta-text";
+}) {
+  const { color } = useTheme();
+  const insets = useSafeAreaInsets();
+  const keyboard = useKeyboardInset();
+  const link = layout === "cta-text";
+  const bar = (
+    <KitBottomBar
+      style={[
+        smallPrint ? { borderTopWidth: 0 } : null,
+        link ? { paddingBottom: 4 + (keyboard ? 0 : insets.bottom) } : null,
+      ]}
+    >
+      <View style={{ gap: link ? 4 : space.sm }}>{children}</View>
     </KitBottomBar>
+  );
+  if (!smallPrint) return bar;
+  return (
+    <View>
+      <View
+        style={{
+          borderTopWidth: 1,
+          borderTopColor: color.line,
+          backgroundColor: color.canvas,
+          paddingTop: 12,
+          paddingHorizontal: SCREEN_GUTTER,
+        }}
+      >
+        {typeof smallPrint === "string" ? (
+          <Text fontSize="text-xs" lineHeight={16} tone="dim" style={{ textAlign: "center" }}>
+            {smallPrint}
+          </Text>
+        ) : (
+          smallPrint
+        )}
+      </View>
+      {bar}
+    </View>
   );
 }
 

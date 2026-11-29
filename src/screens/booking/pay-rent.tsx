@@ -23,11 +23,12 @@ import {
 } from "@/lib/booking";
 import { basketPayRent, isBasket, partlyAccepted } from "@/lib/booking-lines";
 import { byRenit } from "@/lib/delivery";
-import { SCREEN_GUTTER, radius, space } from "@/lib/design-tokens";
+import { SCREEN_GUTTER, radius } from "@/lib/design-tokens";
 import { clockSkewMs } from "@/lib/server-clock";
 import { useTheme } from "@/lib/theme";
 import { toast } from "@/lib/toast";
 import { useTypedNavigation } from "@/lib/types";
+import { useRoute } from "@react-navigation/native";
 import React, { useEffect, useRef, useState } from "react";
 import { ScrollView, View } from "react-native";
 import { CheckCircleIcon, ClockIcon, ExclamationTriangleIcon } from "react-native-heroicons/outline";
@@ -49,6 +50,13 @@ import { useQueryClient } from "react-query";
  * When the deadline passes, or the bank is slow, the booking is read again on a
  * slow timer until the server says what happened.
  */
+/**
+ * Dev-only seeds (ENG-431 design fixtures, 06 2089:33096 and 33177): `still` holds "now" at the booking's
+ * `server_time` with no 1 s beat, so the countdown reads the frame's "28:46 left" in two screenshots a second apart;
+ * `scrollY` scrolls the page for the frame's lower crops. The slow poll and the deadline read are untouched.
+ */
+type PayRentDesign = { still?: boolean; scrollY?: number };
+
 export function PayRent({
   booking,
   receivedAt,
@@ -67,7 +75,12 @@ export function PayRent({
   const { color } = useTheme();
   const queryClient = useQueryClient();
   const cancelSheet = useRef<CancelSheetHandle>(null);
-  const now = useServerNow(booking.server_time, receivedAt, 1000);
+  const scroll = useRef<ScrollView>(null);
+  const route = useRoute();
+  const design = __DEV__ ? (route.params as { design?: PayRentDesign } | undefined)?.design : undefined;
+  const still = Boolean(design?.still && booking.server_time);
+  const ticking = useServerNow(booking.server_time, receivedAt, still ? undefined : 1000);
+  const now = still ? new Date(booking.server_time as string) : ticking;
   // A payment rn-api answered a tap with that was not the one on the button. It
   // is what the screen shows from then on, whatever the booking's copy says.
   const [offered, setOffered] = useState<Charge | null>(null);
@@ -137,13 +150,23 @@ export function PayRent({
   const note = payPhaseText(phase);
   const working = phase === "working";
 
+  const canCancel = booking.can.includes("cancel");
+  const seedScroll = design?.scrollY
+    ? () => requestAnimationFrame(() => scroll.current?.scrollTo({ y: design.scrollY, animated: false }))
+    : undefined;
+
   return (
     <View style={{ flex: 1 }}>
+      {/* 06 2089:33096 Body: 16 above, 24 below and between, 24 at the sides (the Get help List row bleeds to the edge). */}
       <ScrollView
+        ref={scroll}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingHorizontal: SCREEN_GUTTER, paddingVertical: space.md, gap: space.lg }}
+        onContentSizeChange={seedScroll}
+        onLayout={seedScroll}
+        contentContainerStyle={{ paddingHorizontal: SCREEN_GUTTER, paddingTop: 16, paddingBottom: 24, gap: 24 }}
       >
-        <View style={{ alignItems: "center", gap: space.sm }}>
+        {/* Hero: the 88 disc, 24 to the title (the frame's 8 spacer between two 8 gaps), the sub, the countdown. */}
+        <View style={{ alignItems: "center", gap: 8 }}>
           <View
             style={{
               width: 88,
@@ -152,11 +175,11 @@ export function PayRent({
               backgroundColor: partial ? color.warningWash : color.successWash,
               alignItems: "center",
               justifyContent: "center",
-              marginBottom: space.sm,
+              marginBottom: 16,
             }}
           >
             {partial ? (
-              <ExclamationTriangleIcon size={36} color={color.warning} />
+              <ExclamationTriangleIcon size={40} color={color.warning} />
             ) : (
               <CheckCircleIcon size={40} color={color.success} />
             )}
@@ -164,7 +187,7 @@ export function PayRent({
           <Text role="screenTitle" accessibilityRole="header" style={{ textAlign: "center" }}>
             {copy.title}
           </Text>
-          <Text fontSize="text-md" tone="body" style={{ textAlign: "center" }}>
+          <Text fontSize="text-md" lineHeight={24} tone="body" style={{ textAlign: "center" }}>
             {copy.sub}
           </Text>
           {left ? (
@@ -176,14 +199,20 @@ export function PayRent({
                 flexDirection: "row",
                 alignItems: "center",
                 gap: 6,
-                paddingHorizontal: space.md,
+                paddingHorizontal: 16,
                 paddingVertical: 4,
                 borderRadius: radius.full,
                 backgroundColor: color.brandPanel,
               }}
             >
               <ClockIcon size={16} color={color.brandText} />
-              <Text fontSize="text-sm" fontWeight="font-bold" tone="brand" style={{ fontVariant: ["tabular-nums"] }}>
+              <Text
+                fontSize="text-sm"
+                lineHeight={20}
+                fontWeight="font-bold"
+                tone="brand"
+                style={{ fontVariant: ["tabular-nums"] }}
+              >
                 {`${left} left`}
               </Text>
             </View>
@@ -198,24 +227,23 @@ export function PayRent({
 
         {isBasket(booking) ? <ShopAnswer booking={booking} /> : null}
 
-        <Panel style={{ padding: space.md, gap: space.sm }}>
+        {/* Price panel: 16 inside the hairline, rows 12 apart; the kit Total row draws its own hairline. */}
+        <Panel style={{ padding: 16, gap: 12 }}>
           {copy.lines.map((line) => (
-            <MoneyLine key={line.label} {...line} />
+            // A basket's struck rent ("₹4,800 ₹3,450") is the smaller sum to pay, not a saving: black (33177).
+            <MoneyLine key={line.label} {...line} amountTone={line.amountTone ?? (line.struck ? "default" : undefined)} />
           ))}
-          <View style={{ height: 1, backgroundColor: color.line }} />
-          <MoneyLine {...copy.total} bold />
+          <MoneyLine {...copy.total} total />
         </Panel>
 
         {copy.note ? <Notice>{copy.note}</Notice> : null}
 
         <PushNotice deadline />
 
-        <Panel>
-          <GetHelp booking={booking} />
-        </Panel>
+        <GetHelp booking={booking} layout="list" />
       </ScrollView>
 
-      <BottomBar>
+      <BottomBar smallPrint={copy.small} layout={canCancel ? "cta-text" : undefined}>
         {note ? (
           <Text fontSize="text-sm" tone={phase === "failed" ? "danger" : "body"} accessibilityRole="alert">
             {note}
@@ -224,11 +252,14 @@ export function PayRent({
         <Button onPress={tapPay} loading={working} disabled={working}>
           {payButtonLabel(phase === "ended" ? "idle" : phase, copy.button)}
         </Button>
-        <Text fontSize="text-xs" tone="body" style={{ textAlign: "center" }}>
-          {copy.small}
-        </Text>
-        {booking.can.includes("cancel") ? (
-          <TextButton label={copy.cancel} tone="danger" disabled={working} onPress={() => cancelSheet.current?.present()} />
+        {canCancel ? (
+          <TextButton
+            label={copy.cancel}
+            tone="danger"
+            size="bar"
+            disabled={working}
+            onPress={() => cancelSheet.current?.present()}
+          />
         ) : null}
       </BottomBar>
 

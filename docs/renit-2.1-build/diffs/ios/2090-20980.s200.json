@@ -1,0 +1,14 @@
+{
+ "ref": "../figma/06/2090-20980.png",
+ "app": "ios-2090-20980.s200.png",
+ "platform": "ios",
+ "mismatch_pct": 7.519,
+ "threshold_pct": 2.0,
+ "pass": false,
+ "compared_px": [
+  1170,
+  156
+ ],
+ "app_scaled_height": 156,
+ "uncovered_rows": 0
+}
