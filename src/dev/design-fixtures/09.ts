@@ -136,7 +136,8 @@ const beforeWindow = booking({
 
 // ---- Meera, the Meta VR glasses, Renit's courier (2095:23664, 23805; 2096:27377, 27556; 2171:31305) ----------------
 
-const VR_INCLUDED = ["Two controllers", "Charging cable"];
+// No VR frame (23664, 23805, 27377, 27556, 31305) draws a "What's included" list: the listing names no items.
+const VR_INCLUDED: string[] = [];
 const vrList = shotList(VR_INCLUDED);
 const step = (key: string, label: string, sub: string | null, state: CourierStep["state"]): CourierStep => ({ key, label, sub, at: null, state });
 

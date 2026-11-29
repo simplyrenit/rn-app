@@ -7,7 +7,7 @@ import { toast } from "@/lib/toast";
 import { Image } from "expo-image";
 import React, { useState } from "react";
 import { Linking, Modal, TouchableOpacity, View } from "react-native";
-import { CameraIcon, CheckIcon, VideoCameraIcon, XMarkIcon } from "react-native-heroicons/outline";
+import { CameraIcon, CheckCircleIcon, VideoCameraIcon, XMarkIcon } from "react-native-heroicons/outline";
 import { CheckIcon as SolidCheckIcon } from "react-native-heroicons/solid";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -234,7 +234,7 @@ const rowLabel = (row: IncludedRow) => `${row.item}: ${row.ticked ? "ticked" : "
 
 /**
  * The shop's rows (09 2094:23133, 2096:26964): no card, 48 high (p12/0, gap 12) with a 1pt `line` between, a `success`
- * outline tick 20 for a ticked item, the item Medium 16/24 and the other person's note Medium 12/16 in `warning`, 2 under.
+ * outline check-circle 20 for a ticked item (the layer is named "check", but its vector is the 15x15 circle at stroke 1.25), the item Medium 16/24 and the other person's note Medium 12/16 in `warning`, 2 under.
  * No frame draws an item this phone left unticked: it gets an empty 20 ring.
  */
 function ShopIncluded({ rows }: { rows: IncludedRow[] }) {
@@ -257,7 +257,7 @@ function ShopIncluded({ rows }: { rows: IncludedRow[] }) {
           }}
         >
           {row.ticked ? (
-            <CheckIcon size={20} color={color.success} />
+            <CheckCircleIcon size={20} color={color.success} />
           ) : (
             <View style={{ width: 20, height: 20, borderRadius: radius.full, borderWidth: 1.5, borderColor: color.inputLine }} />
           )}
