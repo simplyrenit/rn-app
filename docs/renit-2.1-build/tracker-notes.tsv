@@ -408,17 +408,17 @@
 2097:32832	android	fail-heatmap	Hand diff aligned on the card (--app-top 141 px --app-bottom 0) 7.28%: as iOS (clock + kit DateRangePicker vs this frame's picker).
 2097:33083	ios	pass	F 0.91%.
 2097:33083	android	pass	F 1.65%.
-2089:26998	ios	fail-heatmap	Clean apart from the terms tick: kit CheckBox (ENG-428 D5, owned by ENG-426): 22 r12 box in a 44 target where the frame draws a 24 r6 box. crop .s560 1.24%.
+2089:26998	ios	fail-heatmap	Clean apart from the terms tick: kit CheckBox (ENG-428 D5, owned by ENG-426): 22 r12 box in a 44 target where the frame draws a 24 r6 box. crop .s560 1.41%.
 2089:27091	ios	pass	Clean; the one-screen frame ends above the terms tick (D5 is recorded on 26998/27180).
-2089:27180	ios	fail-heatmap	Clean apart from the terms tick: kit CheckBox (ENG-428 D5, owned by ENG-426): 22 r12 box in a 44 target where the frame draws a 24 r6 box. crops .s500 0.62%, .s851 0.92%.
-2089:27349	ios	fail-heatmap	Terms tick: kit CheckBox (ENG-428 D5, owned by ENG-426): 22 r12 box in a 44 target where the frame draws a 24 r6 box. Computed copy: initials() "SR" vs "S", aUnitLabel "₹550 a day" vs "/day". Crops .s500 0.45%, .s980 1.01%.
+2089:27180	ios	fail-heatmap	Clean apart from the terms tick: kit CheckBox (ENG-428 D5, owned by ENG-426): 22 r12 box in a 44 target where the frame draws a 24 r6 box. crops .s500 0.62%, .s851 1.06%.
+2089:27349	ios	fail-heatmap	Terms tick: kit CheckBox (ENG-428 D5, owned by ENG-426): 22 r12 box in a 44 target where the frame draws a 24 r6 box. Computed copy: initials() "SR" vs "S", aUnitLabel "₹550 a day" vs "/day". Crops .s500 0.45%, .s980 1.17%.
 2089:27469	ios	fail-heatmap	Computed copy only: initials() "SR" vs "S", aUnitLabel "₹550 a day" vs "/day" (pill and photo-less tile fixed in ENG-430).
 2186:31869	ios	fail-heatmap	ID card clean; terms tick: kit CheckBox (ENG-428 D5, owned by ENG-426): 22 r12 box in a 44 target where the frame draws a 24 r6 box. Crop .s851 1.05%.
 2186:31960	ios	fail-heatmap	ID card clean; terms tick: kit CheckBox (ENG-428 D5, owned by ENG-426): 22 r12 box in a 44 target where the frame draws a 24 r6 box. Crop .s851 1.04%.
-2089:30670	ios	fail-heatmap	Consent tick: kit CheckBox (ENG-428 D5, owned by ENG-426): 22 r12 box in a 44 target where the frame draws a 24 r6 box. Crops .s734 0.84%, .s1092 0.81% (iOS stops at 1045).
+2089:30670	ios	fail-heatmap	Consent tick: kit CheckBox (ENG-428 D5, owned by ENG-426): 22 r12 box in a 44 target where the frame draws a 24 r6 box. Crops .s734 0.84%, .s1092 0.78% at the seeded offsets.
 2089:30920	ios	fail-heatmap	Computed copy: retryLimitBody prints the retry date in the device locale ("Dec 12" on the en-US simulator) where the frame has "12 Dec".
 2172:31760	ios	fail-heatmap	Computed dates: the fixture counts from today so "Expires in 12 days" shows, so the dates read about 11 Dec 2025/2026 instead of 9 Nov (both can't be true on 29 Nov 2026).
-2089:32732	ios	fail-heatmap	Computed copy: formatDistance "2.4 km away" vs "2.4 km", "₹600 a day" one Bold run vs Bold ₹600 + 12 dim "/day". Crop .s350 0.23%.
+2089:32732	ios	fail-heatmap	Computed copy: formatDistance "2.4 km away" vs "2.4 km", "₹600 a day" one Bold run vs Bold ₹600 + 12 dim "/day". Crop .s350 0.24%.
 2089:24858	ios	pass	Hand split (--split-bottom 54 --ref-bottom 21): 0.37%; crop .s140 0.30% after the scroll seed re-applies on layout.
 2089:32490	ios	pass	Hand split (--split-bottom 54 --ref-bottom 21): 0.37%.
 2089:32561	ios	pass	Hand split (--split-bottom 190 --ref-bottom 21): 0.46%; the auto split (177/34) misreads the notice-in-bar.
@@ -432,14 +432,14 @@
 2089:34317	android	pending	Chip centring, ENG-437: core/chip.tsx always centres, the frame draws the window label left at x17, and "11:00 am – 12:00 pm" (135 wide) wraps inside the 165 chip's 16 padding. Rest clean.
 2089:34379	android	pending	Chip centring, ENG-437 (as 34317), and the early tick is the kit CheckBox (ENG-428 D5, owned by ENG-426): 22 r12 box in a 44 target where the frame draws a 24 r6 box.
 2089:34660	android	pass	Spec card, no screen: covered by 24858 (ask) and 34494 (deadline) Android 1.42% / 1.69%. The system notification prompt is never raised under a design session.
-2089:26998	android	fail-heatmap	As iOS: kit CheckBox (ENG-428 D5, owned by ENG-426): 22 r12 box in a 44 target where the frame draws a 24 r6 box. Crops fail on Android multi-line Text runs about 2/3pt shorter per paragraph (platform text measurement, as ENG-427/429), so the page drifts down the screen.
+2089:26998	android	fail-heatmap	As iOS: kit CheckBox (ENG-428 D5, owned by ENG-426): 22 r12 box in a 44 target where the frame draws a 24 r6 box. Crops (4.5–8.5% at the seeded offsets) fail on Android multi-line Text runs about 2/3pt shorter per paragraph (platform text measurement, as ENG-427/429), so the page drifts down the screen.
 2089:27091	android	pass	Clean; the one-screen frame ends above the terms tick (D5 is recorded on 26998/27180).
-2089:27180	android	fail-heatmap	As iOS: kit CheckBox (ENG-428 D5, owned by ENG-426): 22 r12 box in a 44 target where the frame draws a 24 r6 box. Crops fail on Android multi-line Text runs about 2/3pt shorter per paragraph (platform text measurement, as ENG-427/429), so the page drifts down the screen.
-2186:31869	android	fail-heatmap	As iOS: kit CheckBox (ENG-428 D5, owned by ENG-426): 22 r12 box in a 44 target where the frame draws a 24 r6 box. Crops fail on Android multi-line Text runs about 2/3pt shorter per paragraph (platform text measurement, as ENG-427/429), so the page drifts down the screen.
-2186:31960	android	fail-heatmap	As iOS: kit CheckBox (ENG-428 D5, owned by ENG-426): 22 r12 box in a 44 target where the frame draws a 24 r6 box. Crops fail on Android multi-line Text runs about 2/3pt shorter per paragraph (platform text measurement, as ENG-427/429), so the page drifts down the screen.
+2089:27180	android	fail-heatmap	As iOS: kit CheckBox (ENG-428 D5, owned by ENG-426): 22 r12 box in a 44 target where the frame draws a 24 r6 box. Crops (4.5–8.5% at the seeded offsets) fail on Android multi-line Text runs about 2/3pt shorter per paragraph (platform text measurement, as ENG-427/429), so the page drifts down the screen.
+2186:31869	android	fail-heatmap	As iOS: kit CheckBox (ENG-428 D5, owned by ENG-426): 22 r12 box in a 44 target where the frame draws a 24 r6 box. Crops (4.5–8.5% at the seeded offsets) fail on Android multi-line Text runs about 2/3pt shorter per paragraph (platform text measurement, as ENG-427/429), so the page drifts down the screen.
+2186:31960	android	fail-heatmap	As iOS: kit CheckBox (ENG-428 D5, owned by ENG-426): 22 r12 box in a 44 target where the frame draws a 24 r6 box. Crops (4.5–8.5% at the seeded offsets) fail on Android multi-line Text runs about 2/3pt shorter per paragraph (platform text measurement, as ENG-427/429), so the page drifts down the screen.
 2089:27349	android	fail	2.05%: as iOS (D5 tick, initials, "a day") plus Android multi-line Text runs about 2/3pt shorter per paragraph (platform text measurement, as ENG-427/429), so the page drifts down the screen.
 2089:27469	android	fail	2.02%: as iOS (initials, "a day") plus Android multi-line Text runs about 2/3pt shorter per paragraph (platform text measurement, as ENG-427/429), so the page drifts down the screen.
-2089:30670	android	fail	2.04%: Android multi-line Text runs about 2/3pt shorter per paragraph (platform text measurement, as ENG-427/429), so the page drifts down the screen; D5 consent tick. Crops .s734 3.81%, .s1092 3.27% on the same drift.
+2089:30670	android	fail	2.04%: Android multi-line Text runs about 2/3pt shorter per paragraph (platform text measurement, as ENG-427/429), so the page drifts down the screen; D5 consent tick. Crops .s734 10.11%, .s1092 3.27%: the drift plus Android wrapping "higher-value" a word earlier in the consent text.
 2089:32732	android	fail	3.94%: iOS copy notes (2.4 km away, ₹600 a day) plus Android multi-line Text runs about 2/3pt shorter per paragraph (platform text measurement, as ENG-427/429), so the page drifts down the screen. Crop .s350 0.48%.
 2089:32824	android	fail	2.25%: Android multi-line Text runs about 2/3pt shorter per paragraph (platform text measurement, as ENG-427/429), so the page drifts down the screen; nothing else in the heat map.
 2089:30920	android	fail-heatmap	As iOS: retry date in the device locale.

@@ -2,13 +2,13 @@
  "ref": "../figma/05/2089-30670.png",
  "app": "android-emu-2089-30670.s734.png",
  "platform": "android",
- "mismatch_pct": 3.806,
+ "mismatch_pct": 10.109,
  "threshold_pct": 2.0,
  "pass": false,
  "compared_px": [
   1170,
-  1991
+  2037
  ],
- "app_scaled_height": 1991,
+ "app_scaled_height": 2037,
  "uncovered_rows": 0
 }
