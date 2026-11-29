@@ -35,6 +35,13 @@ export interface ChipProps {
    * Omit it and the chip hugs its label as before.
    */
   width?: number;
+  /** A taller chip (07 return-window: slots 48, days 44). Omit it for the kit's 40. */
+  height?: number;
+  /**
+   * `"start"` (07 2089:22208's slots, 165×48): with `width`, the label starts on the 16 left padding instead of being
+   * centred. The kit lets "11:00 am – 12:00 pm" (135 at x17 in 165) run into the right padding, so there is none.
+   */
+  align?: "start";
 }
 
 export function Chip({
@@ -49,6 +56,8 @@ export function Chip({
   accessibilityState,
   hitSlop,
   width,
+  height,
+  align,
 }: ChipProps) {
   const { color } = useTheme();
   return (
@@ -63,15 +72,16 @@ export function Chip({
       disabled={!onPress}
       onPress={onPress}
       style={{
-        minHeight: density.chip,
+        minHeight: height ?? density.chip,
         // The kit counts its 1pt inside stroke into the layout, so the label
         // sits at 17: RN's border plus 16 of padding is the same box.
         paddingHorizontal: width === undefined ? 16 : 0,
+        paddingLeft: width !== undefined && align === "start" ? 16 : undefined,
         width,
         gap: 6,
         flexDirection: "row",
         alignItems: "center",
-        justifyContent: "center",
+        justifyContent: align === "start" ? "flex-start" : "center",
         borderRadius: radius.button,
         borderWidth: 1,
         borderColor: selected ? color.brand : color.line,

@@ -1,11 +1,11 @@
 import { useBooking } from "@/backend/bookings";
-import { BookingLoadError, BookingLoading, BottomBar, Notice, Panel } from "@/components/booking/parts";
+import { BookingLoadError, BookingLoading, BottomBar, Notice } from "@/components/booking/parts";
 import { Button, SubpageHeader, Text } from "@/components/core";
 import { NonScrollableContainer } from "@/components/core/non-scrollable-container";
 import { isMonthly } from "@/lib/billing";
 import { dayShort, daysLabel } from "@/lib/booking";
 import { MAX_EXTRA_DAYS, extensionDays } from "@/lib/day-of";
-import { MIN_TOUCH_TARGET, SCREEN_GUTTER, radius, space } from "@/lib/design-tokens";
+import { SCREEN_GUTTER, radius } from "@/lib/design-tokens";
 import { tapFeedback } from "@/lib/haptics";
 import { useTheme } from "@/lib/theme";
 import { RouteProps, useTypedNavigation } from "@/lib/types";
@@ -13,6 +13,9 @@ import { useRoute } from "@react-navigation/native";
 import React, { useState } from "react";
 import { TouchableOpacity, View } from "react-native";
 import { MinusIcon, PlusIcon } from "react-native-heroicons/outline";
+
+// 07 2089:29085 "Step · One day fewer/more": a 52 white disc with the `line` edge (kit Stepper is 50/32, so local).
+const STEP = 52;
 
 function Step({ label, disabled, onPress, children }: { label: string; disabled: boolean; onPress: () => void; children: React.ReactNode }) {
   const { color } = useTheme();
@@ -28,11 +31,11 @@ function Step({ label, disabled, onPress, children }: { label: string; disabled:
         onPress();
       }}
       style={{
-        width: MIN_TOUCH_TARGET + 4,
-        height: MIN_TOUCH_TARGET + 4,
+        width: STEP,
+        height: STEP,
         borderRadius: radius.full,
         borderWidth: 1,
-        borderColor: color.inputLine,
+        borderColor: color.line,
         backgroundColor: color.surface,
         alignItems: "center",
         justifyContent: "center",
@@ -56,8 +59,10 @@ export default function ExtendScreen() {
   const { color } = useTheme();
   const query = useBooking(params.number);
   const booking = query.data;
+  // A release build constant-folds `__DEV__` and never reads the seed (design fixture 07 2089:29085: "3 days").
+  const design = __DEV__ ? (params as { design?: { extra?: number } }).design : undefined;
   // ENG-282: a monthly-billed rental extends by a month, so the stepper starts at 30 days (the most it allows).
-  const [picked, setExtra] = useState<number | null>(null);
+  const [picked, setExtra] = useState<number | null>(design?.extra ?? null);
 
   if (!booking) {
     return (
@@ -78,32 +83,34 @@ export default function ExtendScreen() {
   return (
     <NonScrollableContainer>
       <SubpageHeader title="Extend" />
-      <View style={{ flex: 1, paddingHorizontal: SCREEN_GUTTER, paddingVertical: space.md, gap: space.lg }}>
-        <View style={{ gap: 2 }}>
+      {/* 2089:29085 Body: padding 8 top, 32 bottom, 16 between blocks. */}
+      <View style={{ flex: 1, paddingHorizontal: SCREEN_GUTTER, paddingTop: 8, paddingBottom: 32, gap: 16 }}>
+        <View style={{ gap: 4 }}>
           <Text role="screenTitle" accessibilityRole="header">
             How many more days?
           </Text>
-          <Text fontSize="text-md" tone="body">
+          <Text fontSize="text-sm" tone="body">
             {`Your rental of the ${booking.product.title} ends on ${dayShort(booking.last_day)}.`}
           </Text>
         </View>
 
-        <Panel style={{ padding: space.lg, alignItems: "center", gap: space.md }}>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: space.lg }}>
+        {/* The Day counter is unboxed: padding 8/0, 16 to the new last day; the steps 24 either side of a 110 label. */}
+        <View style={{ paddingVertical: 8, alignItems: "center", gap: 16 }}>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 24 }}>
             <Step label="One day fewer" disabled={extra <= 1} onPress={() => setExtra(Math.max(1, extra - 1))}>
               <MinusIcon size={20} color={color.text} />
             </Step>
-            <Text fontSize="text-2xl" fontWeight="font-bold" accessibilityLiveRegion="polite" style={{ minWidth: 110, textAlign: "center" }}>
+            <Text fontSize="text-lg" fontWeight="font-bold" accessibilityLiveRegion="polite" style={{ minWidth: 110, textAlign: "center" }}>
               {daysLabel(extra)}
             </Text>
             <Step label="One day more" disabled={extra >= MAX_EXTRA_DAYS} onPress={() => setExtra(Math.min(MAX_EXTRA_DAYS, extra + 1))}>
               <PlusIcon size={20} color={color.text} />
             </Step>
           </View>
-          <Text fontSize="text-md" tone="body">
+          <Text fontSize="text-sm" tone="body" style={{ textAlign: "center" }}>
             {`New last day: ${dayShort(days.last_day)}`}
           </Text>
-        </Panel>
+        </View>
 
         <Notice icon="info">
           The shop has to accept the extra days, as for any booking. If they can't, the item is due back on the original day.
