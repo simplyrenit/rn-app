@@ -269,7 +269,9 @@ export const GlobalProvider: React.FC<{ children: React.ReactNode }> = ({
     getStoredTheme();
   }, []);
 
-  const appliedTheme = theme === "device" ? systemColorScheme : theme;
+  // A design session (dev only) draws light, as every Figma frame does, so a phone whose system is dark (Night mode
+  // auto after sunset) diffs without its settings being touched. Always null in release.
+  const appliedTheme = designSession ? "light" : theme === "device" ? systemColorScheme : theme;
   const updateTheme = async (newTheme: string) => {
     setTheme(newTheme);
     await AsyncStorage.setItem("themePreference", newTheme);
