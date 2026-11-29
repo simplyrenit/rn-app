@@ -272,6 +272,7 @@ function Viewfinder({
 /**
  * The row of numbered tiles: a tick for a shot taken, the one being shot outlined. A tap picks a shot to take again.
  * `shop` (09 2095:24071): the tiles share the body's width (50.33 for six, never under 48), r8, an outline tick 18.
+ * Fewer than six shots keep the six-up width, so one or three tiles never stretch across the screen.
  */
 function ShotTiles({
   draft,
@@ -286,8 +287,8 @@ function ShotTiles({
 }) {
   const { color } = useTheme();
   const { width } = useWindowDimensions();
-  const count = draft.list.shots.length;
-  const tile = shop ? Math.max(48, (width - 2 * SCREEN_GUTTER - space.sm * (count - 1)) / count) : 48;
+  const across = Math.max(draft.list.shots.length, 6);
+  const tile = shop ? Math.max(48, (width - 2 * SCREEN_GUTTER - space.sm * (across - 1)) / across) : 48;
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.sm }} style={{ flexGrow: 0 }}>
       {draft.list.shots.map((shot, index) => {

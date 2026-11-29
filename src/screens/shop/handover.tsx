@@ -354,24 +354,23 @@ function Handover({
         ) : null}
 
         {ready ? (
-          // Kit List row, full bleed. Closed, it takes no tap. The three-line, dim and padded look of 2094:23133 is
-          // ENG-431's ListRow opt-in (plan §1.6 R1–R3); until then the sub is one line.
+          // Kit List row, full bleed. Closed, it is disabled (no chevron, label at 70%, told to screen readers) and the
+          // sub wraps to four lines, as day-of does. The 60% dim and padded look of 2094:23133 waits on ListRow R2/R3.
           <View style={{ marginHorizontal: -SCREEN_GUTTER }}>
             <ListRow
               label={noShow.title}
               subLabel={noShow.sub ?? undefined}
+              subLines={4}
+              disabled={!noShow.open || !can("no_show")}
               accessibilityLabel={noShow.sub ? `${noShow.title} ${noShow.sub}` : noShow.title}
-              onPress={
-                !noShow.open || !can("no_show")
-                  ? undefined
-                  : () =>
-                      navigation.navigate("BookingReport", {
-                        number,
-                        kind: "no_show",
-                        role: "owner",
-                        name: first,
-                        mode: booking.delivery_mode,
-                      })
+              onPress={() =>
+                navigation.navigate("BookingReport", {
+                  number,
+                  kind: "no_show",
+                  role: "owner",
+                  name: first,
+                  mode: booking.delivery_mode,
+                })
               }
             />
           </View>

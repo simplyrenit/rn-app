@@ -85,7 +85,7 @@ jest.mock("@/components/core", () => {
     SubpageHeader: () => null,
     StatusPill: ({ label, tone }: any) => <T>{`pill:${label}:${tone}`}</T>,
     Chip: ({ label, selected }: any) => <T>{`chip:${label}${selected ? ":selected" : ""}`}</T>,
-    ListRow: ({ label, subLabel, onPress }: any) => <T>{`row:${label}${subLabel ? `:${subLabel}` : ""}${onPress ? "" : ":closed"}`}</T>,
+    ListRow: ({ label, subLabel, onPress, disabled }: any) => <T>{`row:${label}${subLabel ? `:${subLabel}` : ""}${onPress && !disabled ? "" : ":closed"}`}</T>,
     Button: ({ children }: any) => <T>{`button:${children}`}</T>,
     BottomBar: ({ primary, secondary }: any) => (
       <>

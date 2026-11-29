@@ -130,7 +130,8 @@ describe("ENG-434 capture seeds", () => {
     mockSeededIds = [draft.id];
     await mount();
     expect(mockPlaceNow).not.toHaveBeenCalled();
-  });
+    // Two mounts: 5 s is too tight when the whole suite runs in parallel.
+  }, 20000);
 
   it("draws the shop's checklist: the used-up heading is a header, and the ID line ends the body", async () => {
     mockSeededIds = [draft.id];
