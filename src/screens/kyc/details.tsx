@@ -351,7 +351,7 @@ export default function KycDetailsScreen() {
             <Text tone="dim" fontSize="text-sm">
               Name
             </Text>
-            <Text fontWeight="font-semibold">{userDetails?.name?.trim() || "Not set"}</Text>
+            <Text fontWeight="font-semibold" fontSize="text-md" lineHeight={24}>{userDetails?.name?.trim() || "Not set"}</Text>
             {person ? (
               <Text tone="dim" fontSize="text-sm">
                 We compare this with the names on your PAN and Aadhaar, so it has to be your name as it is on them.
@@ -361,7 +361,7 @@ export default function KycDetailsScreen() {
                 <Text tone="dim" fontSize="text-sm" style={{ marginTop: 8 }}>
                   Business
                 </Text>
-                <Text fontWeight="font-semibold">{userDetails?.business_name?.trim() || "Not set"}</Text>
+                <Text fontWeight="font-semibold" fontSize="text-md" lineHeight={24}>{userDetails?.business_name?.trim() || "Not set"}</Text>
                 <Text tone="dim" fontSize="text-sm" style={{ marginTop: 8 }}>
                   We compare these with your PAN and GST records. To change them, contact support.
                 </Text>

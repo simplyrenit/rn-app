@@ -150,7 +150,7 @@ export default function KycIntroScreen() {
         </Text>
 
         <Panel style={{ padding: 16, gap: 12 }}>
-          <Text fontWeight="font-semibold" accessibilityRole="header">
+          <Text fontWeight="font-semibold" fontSize="text-md" lineHeight={24} accessibilityRole="header">
             How we use your information
           </Text>
           {consentSections(version).map((section) => (
