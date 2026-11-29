@@ -24,23 +24,6 @@ import { ClockIcon, LockClosedIcon } from "react-native-heroicons/outline";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useQueryClient } from "react-query";
 
-/**
- * BK-20, "Your rental": the booking is `out`. When it is due back, what a late
- * day costs (and what being late has cost so far, N11), extending, the deposit
- * Renit holds, and the way into the return.
- *
- * The customer's handover record is still taken after the code, so it can be
- * made or finished from here (review r1 #2): the shop may have typed the code
- * while the customer was still shooting. Once "Owner did not come" is reported,
- * the late-day line gives way to what was reported (review r1 #11).
- *
- * 01 2083:14468 (ENG-440-B): the title block, the return-by and deposit cards 12 apart ("Key facts"), the actions as
- * full-bleed kit List rows, then the footnote, 16 apart, and a primary Return in the bar.
- *
- * A monthly-billed booking (ENG-282) also shows its months under the key facts, each due month opening Rent due.
- * While a month is overdue an alert says when the rental ends, above the card, and the bar pays it; "End the rental
- * early" opens its sheet when the server offers it.
- */
 // 01 2083:14468 "Body (scroll)": padded 8 on top, 16 between blocks; the cards pad 16 and keep 12 between icon and text.
 const BLOCK_GAP = 16;
 const FACTS_GAP = 12;
@@ -67,6 +50,23 @@ function ActionRow({ label, sub, onPress, danger = false }: { label: string; sub
   );
 }
 
+/**
+ * BK-20, "Your rental": the booking is `out`. When it is due back, what a late
+ * day costs (and what being late has cost so far, N11), extending, the deposit
+ * Renit holds, and the way into the return.
+ *
+ * The customer's handover record is still taken after the code, so it can be
+ * made or finished from here (review r1 #2): the shop may have typed the code
+ * while the customer was still shooting. Once "Owner did not come" is reported,
+ * the late-day line gives way to what was reported (review r1 #11).
+ *
+ * 01 2083:14468 (ENG-440-B): the title block, the return-by and deposit cards 12 apart ("Key facts"), the actions as
+ * full-bleed kit List rows, then the footnote, 16 apart, and a primary Return in the bar.
+ *
+ * A monthly-billed booking (ENG-282) also shows its months under the key facts, each due month opening Rent due.
+ * While a month is overdue an alert says when the rental ends, above the card, and the bar pays it; "End the rental
+ * early" opens its sheet when the server offers it.
+ */
 export function RentalActive({ booking, receivedAt }: { booking: BookingCustomer; receivedAt: number }) {
   const navigation = useTypedNavigation();
   const { color } = useTheme();

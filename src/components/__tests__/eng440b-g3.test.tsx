@@ -125,7 +125,10 @@ describe("B17: kit_diff's link for every 00 row reaches a DevKit slot", () => {
   });
 });
 
-describe("B15: the 01 rental-active fixtures serve every read", () => {
+// B15, checked by hand: the routes are not rendered here, so the reads below are the ones traced from Booking/BookingDetails
+// (useBooking, useShotList via recordWanted, help on press, cancel-outcome off without `can: cancel`). A new read on
+// those screens is not caught; add it to this list (and the fixture) when one is added.
+describe("B15: the 01 rental-active fixtures serve the traced reads", () => {
   it.each([["2083:14468"], ["2083:14562"]])("%s", async (frameId) => {
     expect(activateFixture(frameId)).toBe(true);
     const number = (FIXTURES[frameId].params as { number: string }).number;
