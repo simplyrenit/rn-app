@@ -25,6 +25,8 @@ export interface BarAction {
   /** The primary drawn as the kit's neutral Secondary (outline, black label) while the body carries the main action
    * (05 2172:31760, under Re-verify). */
   variant?: "outline";
+  /** `cta-text` secondary only: the link in `dangerStrong` ("Report a problem", 09 2096:26964). */
+  tone?: "danger";
 }
 
 export type BottomBarLayout =
@@ -192,6 +194,7 @@ export function BottomBar({
             {secondary ? (
               <Button
                 variant="ghost"
+                tone={secondary.tone}
                 onPress={secondary.onPress}
                 disabled={secondary.disabled}
                 loading={secondary.loading}

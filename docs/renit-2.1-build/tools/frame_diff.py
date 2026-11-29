@@ -64,7 +64,8 @@ def split_bottom(frame_json):
 
 
 def has_fixture(fid):
-    pattern = re.compile(r'["\']' + re.escape(fid) + r'["\']\s*:')
+    # A key, or a frame spread in with its scroll crops: `...withCrops("<id>", …)` (09.ts).
+    pattern = re.compile(r'(["\']' + re.escape(fid) + r'["\']\s*:|withCrops\(\s*["\']' + re.escape(fid) + r'["\'])')
     return any(pattern.search(open(f).read()) for f in glob.glob(os.path.join(ROOT, '../../src/dev/design-fixtures/[0-9]*.ts')))
 
 

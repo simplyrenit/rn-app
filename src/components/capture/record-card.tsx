@@ -23,11 +23,11 @@ import { useTypedNavigation } from "@/lib/types";
 import React, { useEffect } from "react";
 import { View } from "react-native";
 
-/** The bar under a record that is going up. */
+/** The bar under a record that is going up: 6 high, r99, on the `surfaceMuted` track (09 2094:23454). */
 export function UploadBar({ fraction }: { fraction: number }) {
   const { color } = useTheme();
   return (
-    <View style={{ height: 6, borderRadius: radius.full, backgroundColor: color.surfaceRaised, overflow: "hidden" }}>
+    <View style={{ height: 6, borderRadius: radius.full, backgroundColor: color.surfaceMuted, overflow: "hidden" }}>
       <View style={{ width: `${Math.round(fraction * 100)}%`, height: 6, backgroundColor: color.brand }} />
     </View>
   );
@@ -146,19 +146,26 @@ export function useRecord({ moment, role, forOther = false, booking, receivedAt,
  * upload is, and one button. Drawn on every screen a booking can land on, so a
  * record that is not finished is never out of sight. `skip`: states a screen
  * draws for itself (the day-of screens have their own first button).
+ *
+ * The 2.1 Record card (09 2094:23454, 2096:27556; 07 2089:31299 differs only in its gap): p16, gap 8, r12, a 1pt `line`
+ * on white, or `warning` on `warningWash`; title Bold 16/24, text 14/20 at 70%, what waits on it SemiBold 14/20.
+ *
+ * `lift` (ENG-434): a screen that draws the "open" button in its own bottom bar (`liftedAction`) passes it, and the card
+ * leaves that button out. A Retry stays in the card. Only a screen's own record lifts; a second card keeps its button.
  */
-export function RecordCardBody({ record, skip = [] }: { record: RecordHandle; skip?: RecordState[] }) {
+export function RecordCardBody({ record, skip = [], lift = false }: { record: RecordHandle; skip?: RecordState[]; lift?: boolean }) {
   const { color } = useTheme();
   const { view } = record;
   if (!view || skip.includes(view.state)) return null;
   const warning = view.tone === "warning";
+  const button = view.button && !(lift && view.button.action === "open") ? view.button : null;
   return (
     <View
       accessibilityLiveRegion="polite"
       style={{
         gap: space.sm,
-        padding: space.md,
-        borderRadius: radius.card,
+        padding: 16,
+        borderRadius: radius.button,
         borderWidth: 1,
         borderColor: warning ? color.warning : color.line,
         backgroundColor: warning ? color.warningWash : color.surface,
@@ -171,7 +178,7 @@ export function RecordCardBody({ record, skip = [] }: { record: RecordHandle; sk
         {view.text}
       </Text>
       {view.stake ? (
-        <Text fontSize="text-sm" fontWeight="font-bold">
+        <Text fontSize="text-sm" fontWeight="font-semibold">
           {view.stake}
         </Text>
       ) : null}
@@ -179,16 +186,23 @@ export function RecordCardBody({ record, skip = [] }: { record: RecordHandle; sk
         <UploadBar fraction={view.progress.fraction} />
       ) : null}
       {view.help ? <GetHelp booking={{ number: record.number, can: ["get_help"] }} /> : null}
-      {view.button ? (
-        <Button
-          variant={view.button.action === "open" ? "primary" : "outline"}
-          onPress={view.button.action === "open" ? record.open : record.retry}
-        >
-          {view.button.label}
+      {button ? (
+        <Button variant={button.action === "open" ? "primary" : "outline"} onPress={button.action === "open" ? record.open : record.retry}>
+          {button.label}
         </Button>
       ) : null}
     </View>
   );
+}
+
+/**
+ * The record's "open" button as a `BottomBar` primary, for a screen that passes `lift` to its card; null when the card
+ * has no such button (nothing to lift, or a Retry, which stays in the card).
+ */
+export function liftedAction(record: RecordHandle, skip: RecordState[] = []): { label: string; onPress: () => void } | null {
+  const { view } = record;
+  if (!view || skip.includes(view.state) || view.button?.action !== "open") return null;
+  return { label: view.button.label, onPress: record.open };
 }
 
 /** A record's card, for a screen that needs nothing else of it. */

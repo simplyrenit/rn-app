@@ -2,16 +2,17 @@ import { bookingQueryKey } from "@/backend/bookings";
 import { reportNoShow, reportOwnerAbsent } from "@/backend/handover";
 import { shopBookingQueryKey } from "@/backend/shop-ring";
 import { refreshShop } from "@/backend/shop-today";
-import { BottomBar, Notice } from "@/components/booking/parts";
-import { Button, SubpageHeader, Text } from "@/components/core";
+import { Notice } from "@/components/booking/parts";
+import { BottomBar, SubpageHeader, Text } from "@/components/core";
 import { NonScrollableContainer } from "@/components/core/non-scrollable-container";
 import { EvidencePhoto, PhotoRow, discardEvidence, uploadEvidence } from "@/components/handover/photo-row";
 import { useGuardedTap } from "@/components/handover/parts";
 import { apiError } from "@/lib/api-error";
 import { BookingCustomer } from "@/lib/booking";
 import { dayErrorText, ownerAbsentKey, reportCopy } from "@/lib/day-of";
-import { SCREEN_GUTTER, space } from "@/lib/design-tokens";
+import { SCREEN_GUTTER } from "@/lib/design-tokens";
 import { BookingShop } from "@/lib/shop-booking";
+import { useTheme } from "@/lib/theme";
 import { toast } from "@/lib/toast";
 import { RouteProps, useTypedNavigation } from "@/lib/types";
 import { useRoute } from "@react-navigation/native";
@@ -31,8 +32,12 @@ export default function ReportScreen() {
   const { number, kind, role } = params;
   const navigation = useTypedNavigation();
   const queryClient = useQueryClient();
+  const { dangerStrong } = useTheme().color;
   const { running, run } = useGuardedTap();
-  const [photos, setPhotos] = useState<EvidencePhoto[]>([]);
+  // Dev only (ENG-434, the route-param seed): a design fixture's photo, so 2095:23918 draws "photo taken" without the
+  // camera. Release builds constant-fold `__DEV__`, so the seed is never read there.
+  const design = __DEV__ ? (params as { design?: { photos?: EvidencePhoto[] } }).design : undefined;
+  const [photos, setPhotos] = useState<EvidencePhoto[]>(design?.photos ?? []);
   const [error, setError] = useState<string | null>(null);
   const copy = reportCopy(kind, role, params.name ?? "The customer", params.mode ?? "pickup");
   const sending = running !== null;
@@ -72,12 +77,13 @@ export default function ReportScreen() {
       <SubpageHeader title={copy.header} />
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingHorizontal: SCREEN_GUTTER, paddingVertical: space.md, gap: space.md }}
+        // 09 2095:23918 / 07 2089:25743: Body 8 above, 32 below, 16 between.
+        contentContainerStyle={{ paddingHorizontal: SCREEN_GUTTER, paddingTop: 8, paddingBottom: 32, gap: 16 }}
       >
         <Text role="screenTitle" accessibilityRole="header">
           {copy.title}
         </Text>
-        <Text fontSize="text-md" tone="body">
+        <Text fontSize="text-sm" tone="body">
           {copy.body}
         </Text>
         <Text role="sectionTitle" accessibilityRole="header">
@@ -94,20 +100,18 @@ export default function ReportScreen() {
           disabled={sending}
         />
         <Notice icon="info">Camera only: take it now, where you are waiting.</Notice>
-      </ScrollView>
-      <BottomBar>
+        {/* The bar is the kit's two buttons only, so a refusal is said at the end of the body. */}
         {error ? (
-          <Text fontSize="text-sm" tone="danger" accessibilityRole="alert">
+          <Text fontSize="text-sm" style={{ color: dangerStrong }} accessibilityRole="alert">
             {error}
           </Text>
         ) : null}
-        <Button variant="warning" onPress={() => void send()} loading={sending} disabled={sending || photos.length === 0}>
-          {copy.button}
-        </Button>
-        <Button variant="ghost" disabled={sending} onPress={() => navigation.goBack()}>
-          Go back
-        </Button>
-      </BottomBar>
+      </ScrollView>
+      <BottomBar
+        layout="secondary-primary"
+        secondary={{ label: "Go back", onPress: () => navigation.goBack(), disabled: sending }}
+        primary={{ label: copy.button, onPress: () => void send(), loading: sending, disabled: sending || photos.length === 0 }}
+      />
     </NonScrollableContainer>
   );
 }

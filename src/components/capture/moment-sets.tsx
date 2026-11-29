@@ -6,7 +6,7 @@ import { MIN_TOUCH_TARGET, radius } from "@/lib/design-tokens";
 import { useTheme } from "@/lib/theme";
 import React, { useState } from "react";
 import { TouchableOpacity, View } from "react-native";
-import { IncludedList, TwoSets } from "./sets";
+import { IncludedList, SetVariant, TwoSets } from "./sets";
 
 /** What a column says under its title while its set is not all in. */
 function noteFor(view: SetView, own: boolean, uploading: string | null): string | null {
@@ -28,6 +28,7 @@ export function MomentSets({
   otherName,
   otherTitle,
   poll,
+  variant,
 }: {
   number: string;
   moment: Moment;
@@ -38,6 +39,8 @@ export function MomentSets({
   /** The other column's title: "The shop's", "Aarav's". */
   otherTitle: string;
   poll: boolean;
+  /** The shop's look (09, sets.tsx). */
+  variant?: SetVariant;
 }) {
   const captures = useCaptures(number, poll);
   const list = useShotList(number).data ?? null;
@@ -55,8 +58,10 @@ export function MomentSets({
           note: noteFor(mineView, true, draft && !draft.done && draft.sealed ? uploadProgress(draft).text : null),
         }}
         right={{ title: otherTitle, view: theirView, note: noteFor(theirView, false, null) }}
+        variant={variant}
       />
       <IncludedList
+        variant={variant}
         rows={includedRows(
           mine?.checklist ?? draft?.checklist,
           theirs?.checklist,
@@ -74,6 +79,9 @@ export function MomentSets({
  * SH-10: the handover set beside the return set, to see what changed while the
  * item was out. The shop's own two sets first; a switch shows the customer's two
  * instead, since each side sees the other's.
+ *
+ * The switch is the 09 segmented control (2096:26964, 27556; only 09 draws it): a 44-high `surfaceMuted` track, r12, p4;
+ * the chosen side white, r10, SemiBold 14/20; the other Regular 14/20 at 70%.
  */
 export function ReturnSets({
   number,
@@ -82,6 +90,7 @@ export function ReturnSets({
   handoverDay,
   returnDay,
   poll,
+  variant,
 }: {
   number: string;
   side: Side;
@@ -90,6 +99,8 @@ export function ReturnSets({
   handoverDay: string;
   returnDay: string;
   poll: boolean;
+  /** The shop's look of the sets and the included list (09, sets.tsx). */
+  variant?: SetVariant;
 }) {
   const { color } = useTheme();
   const [whose, setWhose] = useState<"mine" | "theirs">("mine");
@@ -107,7 +118,7 @@ export function ReturnSets({
     <>
       <View
         accessibilityRole="tablist"
-        style={{ flexDirection: "row", padding: 4, borderRadius: radius.button, backgroundColor: color.surfaceRaised }}
+        style={{ flexDirection: "row", padding: 4, borderRadius: radius.button, backgroundColor: color.surfaceMuted }}
       >
         {(["mine", "theirs"] as const).map((key) => {
           const active = whose === key;
@@ -121,13 +132,14 @@ export function ReturnSets({
               style={{
                 flex: 1,
                 minHeight: MIN_TOUCH_TARGET - 8,
-                borderRadius: radius.input,
+                padding: 8,
+                borderRadius: 10,
                 alignItems: "center",
                 justifyContent: "center",
                 backgroundColor: active ? color.surface : "transparent",
               }}
             >
-              <Text fontSize="text-sm" fontWeight={active ? "font-bold" : "font-normal"} tone={active ? "default" : "body"}>
+              <Text fontSize="text-sm" fontWeight={active ? "font-semibold" : "font-normal"} tone={active ? "default" : "body"}>
                 {key === "mine" ? "Your photos" : `${otherName}'s photos`}
               </Text>
             </TouchableOpacity>
@@ -141,8 +153,10 @@ export function ReturnSets({
           view: nowView,
           note: noteFor(nowView, whose === "mine", draft && !draft.done && draft.sealed ? uploadProgress(draft).text : null),
         }}
+        variant={variant}
       />
       <IncludedList
+        variant={variant}
         rows={includedRows(
           mineNow?.checklist ?? draft?.checklist,
           theirNow?.checklist,
