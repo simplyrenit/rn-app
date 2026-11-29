@@ -249,12 +249,14 @@ export default function FaultReportScreen() {
                   sub="Not in the bag at the handover."
                   selected={missing}
                   onPress={() => setMissing(true)}
+                  look="thin"
                 />
                 <ChoiceRow
                   title="Not working"
                   sub="Came, but does not work as listed."
                   selected={!missing}
                   onPress={() => setMissing(false)}
+                  look="thin"
                 />
               </View>
             ) : null}

@@ -218,7 +218,8 @@ const NOT_HERE_HEIGHT = 666 - 21;
  * A radio choice with a line under it: the "Not here" sheet's three, the problem report's two. 06 2089:36846 "Choices":
  * padded 16, 12 between the radio and the words, a SemiBold 16/24 title over 14/20 at 70%; chosen, `brandPanel` with a
  * 2pt `brand` edge. `ring="line"` (ENG-431, opt-in): an unchosen radio in `line` as 36846 draws it; 07 2089:33643 draws
- * its own radio (ENG-432), so the default keeps `inputLine`.
+ * its own radio (ENG-432), so the default keeps `inputLine`. `look="thin"` (ENG-432, 07 2089:33643's "Choice"s): a 1pt
+ edge in both states (80 high) and a 20 radio, a 6pt inside `brand` ring when chosen, else a 2pt `inputLine` one.
  */
 export function ChoiceRow({
   title,
@@ -226,14 +227,17 @@ export function ChoiceRow({
   selected,
   onPress,
   ring = "input",
+  look,
 }: {
   title: string;
   sub: string;
   selected: boolean;
   onPress: () => void;
   ring?: "input" | "line";
+  look?: "thin";
 }) {
   const { color } = useTheme();
+  const thin = look === "thin";
   return (
     <TouchableOpacity
       accessibilityRole="radio"
@@ -245,23 +249,23 @@ export function ChoiceRow({
         gap: 12,
         padding: 16,
         borderRadius: radius.input,
-        borderWidth: selected ? 2 : 1,
+        borderWidth: selected && !thin ? 2 : 1,
         borderColor: selected ? color.brand : color.line,
         backgroundColor: selected ? color.brandPanel : color.surface,
       }}
     >
       <View
         style={{
-          width: 22,
-          height: 22,
+          width: thin ? 20 : 22,
+          height: thin ? 20 : 22,
           borderRadius: radius.full,
-          borderWidth: 2,
+          borderWidth: thin && selected ? 6 : 2,
           borderColor: selected ? color.brand : ring === "line" ? color.line : color.inputLine,
           alignItems: "center",
           justifyContent: "center",
         }}
       >
-        {selected ? <View style={{ width: 10, height: 10, borderRadius: radius.full, backgroundColor: color.brand }} /> : null}
+        {selected && !thin ? <View style={{ width: 10, height: 10, borderRadius: radius.full, backgroundColor: color.brand }} /> : null}
       </View>
       <View style={{ flex: 1, gap: 2 }}>
         <Text fontSize="text-md" lineHeight={24} fontWeight="font-semibold">

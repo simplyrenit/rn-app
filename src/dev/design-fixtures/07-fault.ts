@@ -91,6 +91,8 @@ export const fixtures: Record<string, DevFixture> = {
   "2089:21997.s70": fault(single, { design: { ...FILLED, scrollY: 70 } }),
   "2089:33643": fault(basket, BASKET),
   "2089:33643.s556": fault(basket, { ...BASKET, design: { ...BASKET.design, scrollY: 556 } }),
+  // The emulator's taller viewport stops the page at about 505.
+  "2089:33643.s505": fault(basket, { ...BASKET, design: { ...BASKET.design, scrollY: 505 } }),
   "2089:33745": fault(late),
   "2089:34057": fault(single, { design: { ...FILLED, confirm: true } }),
 };

@@ -5,7 +5,7 @@ import { CameraOffNotice } from "@/components/capture/camera-off";
 import { Text } from "@/components/core";
 import { MAX_EVIDENCE_PHOTOS, uploadKeeping } from "@/lib/evidence";
 import { pluralize } from "@/lib/pluralize";
-import { MIN_TOUCH_TARGET, radius, space } from "@/lib/design-tokens";
+import { radius, space } from "@/lib/design-tokens";
 import { useTheme } from "@/lib/theme";
 import { Image } from "expo-image";
 import React, { useRef, useState } from "react";
@@ -16,6 +16,9 @@ import { CameraIcon, PlusIcon, XMarkIcon } from "react-native-heroicons/outline"
 // 78 tile in the grid, dashed 4/4 in brandPanelLine with a camera 20 over 12/16 SemiBold words 70 wide. 07 2089:25743
 // and 09 2097:28524 draw the other look (56/72 tiles, a full-width add row), which stays the default.
 const GRID_TILE = 78;
+// The full-width add row every other frame draws (07 "Take photo (dashed)", 09 "Photo button · Add another photo"):
+// 52 high, a dashed 1pt `line` edge, plus 18, 8, SemiBold 16/24 in brand (ENG-432).
+const ADD_ROW_HEIGHT = 52;
 const GRID_GAP = 10;
 
 /** A photo for a report: on this phone (`uri`), and on the bucket once it is up (`url`). */
@@ -120,11 +123,11 @@ export function PhotoRow({
               opacity: disabled ? 0.5 : 1,
             }
           : {
-              minHeight: MIN_TOUCH_TARGET + 4,
+              minHeight: ADD_ROW_HEIGHT,
               borderRadius: radius.button,
               borderWidth: 1,
               borderStyle: "dashed",
-              borderColor: color.inputLine,
+              borderColor: color.line,
               flexDirection: "row",
               alignItems: "center",
               justifyContent: "center",
@@ -143,7 +146,7 @@ export function PhotoRow({
       ) : (
         <>
           <PlusIcon size={18} color={color.brandText} />
-          <Text fontSize="text-md" fontWeight="font-bold" tone="brand">
+          <Text fontSize="text-md" lineHeight={24} fontWeight="font-semibold" tone="brand">
             {addLabel}
           </Text>
         </>

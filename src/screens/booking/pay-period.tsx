@@ -16,7 +16,7 @@ import { RouteProps, useTypedNavigation } from "@/lib/types";
 import { useIsFocused, useRoute } from "@react-navigation/native";
 import React, { useEffect, useRef } from "react";
 import { ScrollView, View } from "react-native";
-import { CalendarDaysIcon, CheckCircleIcon, ClockIcon, ExclamationTriangleIcon } from "react-native-heroicons/outline";
+import { CalendarDaysIcon, CalendarIcon, CheckCircleIcon, ClockIcon, ExclamationTriangleIcon } from "react-native-heroicons/outline";
 import { useQueryClient } from "react-query";
 
 function PayPeriod({
@@ -159,7 +159,7 @@ function PayPeriod({
                 borderTopColor: color.line,
               }}
             >
-              <CalendarDaysIcon size={20} color={color.text} />
+              <CalendarIcon size={20} color={color.text} />
               <Text fontSize="text-md" style={{ flex: 1 }}>
                 {copy.sent}
               </Text>
