@@ -12,6 +12,7 @@ const mockNavigate = jest.fn();
 const mockDefaultPickup = jest.fn((_saved: unknown) => Promise.resolve(null));
 const mockCreateLocationRequest = jest.fn((_cb: unknown) => "request-1");
 const mockReal: any = {};
+const mockTextField = jest.fn((_props: any) => null);
 let mockParams: any;
 
 jest.mock("@/backend/list-flow/pickup-location", () => ({
@@ -52,8 +53,18 @@ jest.mock("@/components/list-flow/motion", () => ({
   useAppear: () => ({}),
 }));
 jest.mock("@/components/list-flow/flow-header", () => ({ FlowHeader: () => null }));
-// ENG-454: it reads the checklist through react-query; this test has no client, and the section is left out under a seed.
-jest.mock("@/components/list-flow/included-items", () => ({ IncludedItemsSection: () => null }));
+// ENG-454: it reads the checklist through react-query; this test has no client. A stand-in that draws, so the test sees
+// whether Review renders it: left out under a seed unless the seed opts in (ENG-459, 2168:31080/31313).
+const mockIncluded = jest.fn((_props: any) => null as any);
+jest.mock("@/components/list-flow/included-items", () => {
+  const { View } = require("react-native");
+  return {
+    IncludedItemsSection: (props: any) => {
+      mockIncluded(props);
+      return <View testID="included-items" />;
+    },
+  };
+});
 jest.mock("@/components/post/plan-pricing", () => ({ PlanPricing: () => null }));
 jest.mock("@/components/core/segmented-choice", () => ({ SegmentedChoice: () => null }));
 jest.mock("@/components/core/switch", () => ({ AppSwitch: () => null }));
@@ -118,7 +129,7 @@ jest.mock("@/components/core", () => {
     FieldShell: Pass,
     SectionHeader: () => null,
     StepProgress: () => null,
-    TextField: () => null,
+    TextField: (props: any) => mockTextField(props),
   };
 });
 
@@ -243,5 +254,34 @@ describe("Review seed guards", () => {
     expect(mockCreateLocationRequest).not.toHaveBeenCalled();
     expect(mockNavigate).not.toHaveBeenCalled();
     actions.forEach((a) => expect(mockReal[a]).not.toHaveBeenCalled());
+  });
+
+  it("What comes with it: drawn live, left out under a seed, drawn (no retry) when the seed opts in", () => {
+    const included = (r: any) => r.root.findAll((n: any) => n.props.testID === "included-items" && typeof n.type === "string");
+
+    expect(included(render(undefined))).toHaveLength(1);
+    expect(mockIncluded.mock.calls[0][0].listRetry).toBeUndefined();
+
+    mockIncluded.mockClear();
+    expect(included(render({ design: { draft: bookDraft(), run: { status: "done" } } }))).toHaveLength(0);
+    expect(mockIncluded).not.toHaveBeenCalled();
+
+    const r = render({ design: { draft: bookDraft(), run: { status: "done" }, includedItems: true } });
+    expect(included(r)).toHaveLength(1);
+    expect(mockIncluded.mock.calls[0][0].listRetry).toBe(false);
+    // Its changes are the seed's no-op: nothing reaches the draft.
+    act(() => mockIncluded.mock.calls[0][0].onChange({ included_items: ["Body"], handover_only_items: [] }));
+    expect(mockReal.dispatch).not.toHaveBeenCalled();
+  });
+
+  // Usage tips stays multiline but starts at the frames' one-line 48 and grows (2083:14692,
+  // 2168:31080, 2168:31313). Description keeps the kit's multiline box (2083:14692 draws it 98 high).
+  it("Usage tips opts into the kit's growing field; Description does not", () => {
+    render(undefined);
+    const field = (label: string) =>
+      mockTextField.mock.calls.map(([p]) => p).filter((p: any) => String(p.label).startsWith(label)).pop();
+    expect(field("Usage tips")).toMatchObject({ multiline: true, grow: true });
+    expect(field("Description")).toMatchObject({ multiline: true });
+    expect(field("Description").grow).toBeUndefined();
   });
 });

@@ -1,7 +1,7 @@
 import { useKycStatus } from "@/backend/kyc";
 import { useRefreshDetailsOnFocus } from "@/backend/use-refresh-details";
 import { useGlobalContext } from "@/context/global-context";
-import { Avatar, Text } from "@/components/core";
+import { Avatar, StatusPill, statusPillColors, Text } from "@/components/core";
 import { IconButton } from "@/components/core/icon-button";
 import { SCREEN_GUTTER, radius } from "@/lib/design-tokens";
 import { photoUrlOf } from "@/lib/image-url";
@@ -14,7 +14,8 @@ import { PencilSquareIcon } from "react-native-heroicons/outline";
 import { ShieldCheckIcon } from "react-native-heroicons/solid";
 
 // The account block (Profile 2095:25572 "Account block", 390x80): padding 16 24, gap 12, items centred; a 48 avatar,
-// name 16/24 SemiBold over email 14/20 at 70% (gap 2), and a 24 pencil-square at 60%.
+// name 16/24 SemiBold over email 14/20 at 70% (gap 2), and a 24 pencil-square at 60%. With the "KYC verified" pill
+// under the email the block is 104 high (2171:31791).
 const AVATAR_SIZE = 48;
 const BLOCK_GAP = 12;
 const EDIT_ICON_SIZE = 24;
@@ -111,23 +112,13 @@ const ProfileImgContainer: React.FC<ProfileImgContainerProps> = ({
           </Text>
         )}
         {verified ? (
-          <View
-            style={{
-              alignSelf: "flex-start",
-              flexDirection: "row",
-              alignItems: "center",
-              gap: 4,
-              paddingHorizontal: 8,
-              paddingVertical: 2,
-              borderRadius: 999,
-              backgroundColor: color.brandWash,
-            }}
-          >
-            <ShieldCheckIcon size={14} color={color.brandText} />
-            <Text fontSize="text-xs" fontWeight="font-semibold" tone="brand">
-              KYC verified
-            </Text>
-          </View>
+          // 2171:31839: the kit Status pill, success tone, with the solid shield-check 14 before the word.
+          <StatusPill
+            tone="success"
+            label="KYC verified"
+            icon={<ShieldCheckIcon size={14} color={statusPillColors("success", color).fg} />}
+            style={{ alignSelf: "flex-start" }}
+          />
         ) : null}
       </View>
 

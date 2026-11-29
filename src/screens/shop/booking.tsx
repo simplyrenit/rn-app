@@ -14,7 +14,8 @@ import { recordWanted } from "@/lib/capture";
 import { basketItems, isBasket, lineRows, liveLines } from "@/lib/shop-lines";
 import { Timeline } from "@/components/booking/timeline";
 import { useAppActive } from "@/components/booking/use-app-active";
-import { BottomBar, Button, ListRow, SectionHeader, StatusPill, SubpageHeader, Text } from "@/components/core";
+import { BottomBar, ListRow, SectionHeader, StatusPill, SubpageHeader, Text } from "@/components/core";
+import { AnswerBlock } from "@/components/shop/answer-block";
 import { BrandNote } from "@/components/shop/brand-note";
 import { NonScrollableContainer } from "@/components/core/non-scrollable-container";
 import { ShopCancelSheet, ShopCancelSheetHandle } from "@/components/shop/shop-cancel-sheet";
@@ -302,37 +303,12 @@ function BookingPage({
 
         {/* 2093:21659: the customer's request, no card around it, Decline left of Accept. */}
         {request ? (
-          <View style={{ gap: 8 }}>
-            <Text fontSize="text-md" fontWeight="font-semibold">
-              {request.title}
-            </Text>
-            <Text fontSize="text-sm" tone="body">
-              {request.body}
-            </Text>
-            {request.ended ? null : (
-              <View style={{ flexDirection: "row", gap: 8, paddingTop: 8 }}>
-                <Button
-                  size="compact"
-                  variant="outline"
-                  loading={answering === "decline"}
-                  disabled={answering !== null}
-                  onPress={() => void answer(false)}
-                  style={{ flex: 1 }}
-                >
-                  Decline
-                </Button>
-                <Button
-                  size="compact"
-                  loading={answering === "accept"}
-                  disabled={answering !== null}
-                  onPress={() => void answer(true)}
-                  style={{ flex: 1 }}
-                >
-                  Accept
-                </Button>
-              </View>
-            )}
-          </View>
+          <AnswerBlock
+            title={request.title}
+            body={request.body}
+            answering={answering}
+            onAnswer={request.ended ? undefined : (accept) => void answer(accept)}
+          />
         ) : null}
         {mine ? <Notice icon="clock">{mine}</Notice> : null}
         <EarlyReturnCard booking={booking} receivedAt={receivedAt} />

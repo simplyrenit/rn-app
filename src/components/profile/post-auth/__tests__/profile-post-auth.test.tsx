@@ -40,6 +40,7 @@ import ProfilePostAuth from "../profile-post-auth";
 
 const { ListRow } = require("@/components/core/list-row");
 const { MerchantStatusCard } = require("../merchant-status-card");
+const { KycCard } = require("@/components/kyc/kyc-card");
 
 const render = () => {
   const handleLogout = jest.fn();
@@ -83,10 +84,18 @@ describe("ProfilePostAuth (2095:25572)", () => {
     expect(handleLogout).not.toHaveBeenCalled();
   });
 
+  // 2171:31843: the customer's KYC section sits 4 under the account block, the card on margins 0 24 16.
+  it("places a customer's KYC section as the frame draws it", () => {
+    const { renderer } = render();
+    expect(renderer.root.findByType(KycCard).props.style).toEqual({ marginHorizontal: 24, marginBottom: 16, paddingTop: 4 });
+  });
+
   it("a shop gets the merchant status and no Business billing", () => {
     mockUser = { ...mockUser, name: "Lens House", account_type: "merchant", merchant_approval_status: "rejected" };
     const { rows, renderer } = render();
     expect(rows.map((r: any) => r.label)).not.toContain("Business billing");
     expect(renderer.root.findByType(MerchantStatusCard).props).toMatchObject({ status: "rejected", loading: false, error: null });
+    // 2171:32014: inside the status-cards column (gap 12), which places it.
+    expect(renderer.root.findByType(KycCard).props.style).toBeUndefined();
   });
 });

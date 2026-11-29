@@ -8,6 +8,7 @@ import {
   usePressFeedback,
 } from "@/components/core";
 import CustomBottomSheetModal from "@/components/core/custom-bottom-sheet-modal";
+import { OPTION_HEIGHT, OptionRow } from "@/components/list-flow/option-row";
 import { SCREEN_GUTTER, fontFamily, radius, space } from "@/lib/design-tokens";
 import { selectionFeedback } from "@/lib/haptics";
 import { specDisplayValue } from "@/lib/list-flow/specs";
@@ -18,7 +19,7 @@ import { BottomSheetModal, BottomSheetScrollView, BottomSheetTextInput } from "@
 import React, { forwardRef, useEffect, useState } from "react";
 import { Keyboard, Platform, StyleProp, TextInput, TouchableOpacity, View, ViewStyle } from "react-native";
 import { ChevronRightIcon } from "react-native-heroicons/mini";
-import { CheckIcon, MagnifyingGlassIcon } from "react-native-heroicons/outline";
+import { MagnifyingGlassIcon } from "react-native-heroicons/outline";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 /**
@@ -34,9 +35,6 @@ const ROW_PADDING = { paddingTop: 12, paddingBottom: 12, paddingLeft: 16, paddin
 const ROW_MIN = 48;
 /** The label to its card (2083:14692 "Specs": 12, where a form label's own gap is 8). */
 const LABEL_GAP = 12;
-/** Option rows in the spec sheet (2096:25258): 52, the label on the gutter and a 22 control 8 after it. */
-const OPTION_HEIGHT = 52;
-const INDICATOR = 22;
 /** The spec sheet's height above the home indicator (2096:25258: 633 with its 21pt indicator strip). */
 const SHEET_HEIGHT = 612;
 
@@ -199,65 +197,6 @@ export function SpecsCard({
         ) : null}
       </View>
     </View>
-  );
-}
-
-function OptionRow({
-  label,
-  selected,
-  multi,
-  last,
-  onPress,
-}: {
-  label: string;
-  selected: boolean;
-  multi: boolean;
-  last: boolean;
-  onPress: () => void;
-}) {
-  const { color } = useTheme();
-  return (
-    <TouchableOpacity
-      onPress={onPress}
-      accessibilityRole={multi ? "checkbox" : "radio"}
-      accessibilityState={{ checked: selected }}
-      accessibilityLabel={label}
-      style={{
-        minHeight: OPTION_HEIGHT,
-        flexDirection: "row",
-        alignItems: "center",
-        gap: space.sm,
-        borderBottomWidth: last ? 0 : 1,
-        borderBottomColor: color.line,
-      }}
-    >
-      <Text fontSize="text-md" lineHeight={24} style={{ flex: 1 }}>
-        {label}
-      </Text>
-      {/* Drawn here rather than with the kit CheckBox: that is a touchable of its own, and inside this row it
-          would announce and fire twice. The 22pt r6 box is the frame's (2097:31093). */}
-      <View
-        style={{
-          width: INDICATOR,
-          height: INDICATOR,
-          borderRadius: multi ? 6 : radius.full,
-          borderWidth: 1.5,
-          borderColor: selected ? color.brand : color.textDim,
-          backgroundColor: multi && selected ? color.brand : "transparent",
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-      >
-        {selected ? (
-          multi ? (
-            // 1.5625pt at 15pt is 2.5 in the glyph's 24-unit box.
-            <CheckIcon size={15} color={color.onBrand} strokeWidth={2.5} />
-          ) : (
-            <View style={{ width: 12, height: 12, borderRadius: radius.full, backgroundColor: color.brand }} />
-          )
-        ) : null}
-      </View>
-    </TouchableOpacity>
   );
 }
 
