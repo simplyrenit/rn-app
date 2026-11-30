@@ -3,7 +3,7 @@
 and the manual notes in ../tracker-notes.tsv (frameId, platform, status, note).
 
 Status per platform: pass / fail (from the latest diff), or a manual status from tracker-notes.tsv
-(pending, blocked, n/a ...), else "todo". A note of n/a or pending wins over an older diff. Run after every diff: python3 tools/tracker.py
+(pending, skipped, blocked, n/a ...), else "todo". A note of n/a, pending or skipped wins over an older diff. Run after every diff: python3 tools/tracker.py
 """
 import csv, json, os, collections
 
@@ -33,7 +33,7 @@ def main():
 
     def cell(fid, plat):
         # A retired frame (n/a) or one whose reference changed since its last diff (pending) is not judged by that diff.
-        if notes.get(fid, {}).get(plat, ('',))[0] in ('n/a', 'pending'):
+        if notes.get(fid, {}).get(plat, ('',))[0] in ('n/a', 'pending', 'skipped'):
             return notes[fid][plat][0], ''
         p = os.path.join(ROOT, 'diffs', plat, fid.replace(':', '-') + '.json')
         if os.path.exists(p):

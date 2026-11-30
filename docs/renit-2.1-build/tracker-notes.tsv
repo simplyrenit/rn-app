@@ -341,15 +341,15 @@
 2089:28140	ios	n/a	Retired by ENG-463 (simplified sign-in): this screen or state no longer exists. Its successors are in Figma section 02b (2179:31784).
 2089:28140	android	n/a	Retired by ENG-463 (simplified sign-in): this screen or state no longer exists. Its successors are in Figma section 02b (2179:31784).
 2089:15649	ios	pass	ENG-440-B, signed-out simulator, live taps: 0.93%; the panel (B 480) or tab bar (B 81) split, ref-bottom 21.
-2089:15649	android	pending	ENG-463 added "Continue with mobile number"; 3x reference re-exported. Needs a signed-out device to diff.
+2089:15649	android	skipped	Not diffed on Android: the remaining OnePlus checks were dropped (Yash, 30 Nov 2026).
 2089:15719	ios	n/a	Superseded by 13 2095:24982: this frame draws the older "My Profile" list without row icons. Its panel is diffed at 2089:15649 (0.93%).
 2089:15719	android	n/a	As iOS.
 2095:24982	ios	pass	ENG-440-B, signed-out simulator, live taps: the frame overlays the tab bar mid-scroll, so it was diffed in bands: the top is 2095:25130 (0.43%), Contact us to Request an item 1.02%, Legal rows 0.55%, all at one scroll offset.
-2095:24982	android	pending	ENG-463 added "Continue with mobile number"; 3x reference re-exported. Needs a signed-out device to diff.
+2095:24982	android	skipped	Not diffed on Android: the remaining OnePlus checks were dropped (Yash, 30 Nov 2026).
 2095:25130	ios	pass	ENG-440-B, signed-out simulator, live taps: 0.43%; the panel (B 480) or tab bar (B 81) split, ref-bottom 21.
-2095:25130	android	pending	ENG-463 added "Continue with mobile number"; 3x reference re-exported. Needs a signed-out device to diff.
+2095:25130	android	skipped	Not diffed on Android: the remaining OnePlus checks were dropped (Yash, 30 Nov 2026).
 2094:22625	ios	pass	ENG-440-B, signed-out simulator, live taps: 0.91%; the panel (B 480) or tab bar (B 81) split, ref-bottom 21.
-2094:22625	android	pending	ENG-463 added "Continue with mobile number"; 3x reference re-exported. Needs a signed-out device to diff.
+2094:22625	android	skipped	Not diffed on Android: the remaining OnePlus checks were dropped (Yash, 30 Nov 2026).
 2168:31313	ios	fail-heatmap	0.51%, error row on screen; Worth shows the raw ₹160000 where the frame draws ₹1,60,000: AmountInput (review.tsx) strips non-digits and never formats, on blur or while typing, so formatting it would change behaviour (main-thread decision 3).
 2097:31454	android	fail-heatmap	2.61%: Android draws the 16/14 run at 22 leading two lines as 43.33pt (uiautomator), not 44, so each 99pt row is 98.33 and the 6th row sits 3pt high (platform line metrics, measured). The last row reads '7 days ago' where the frame says 'a week ago' (moment never prints weeks; iOS passes 0.46%).
 2097:31688	android	text-width	2.09%: Android's wider glyph advances wrap 'rent' of line 4 to line 5, so lines 5-9 reflow; same 9 lines, the FAQs block and button match. iOS passes 0.39%.
@@ -448,7 +448,7 @@
 2089:30410	ios	pass	1.04%, clean (lavender disc, brandText icon).
 2089:30410	android	pass	1.42%, clean.
 2089:30477	ios	fail	ENG-440-B, signed-out simulator, live taps: 4.35%: the frame draws the older three-button panel (no mobile-number button, purple edges). 02 2089:15649 is the panel's current design and passes at 0.93%; the title and tab bar match.
-2089:30477	android	pending	As iOS.
+2089:30477	android	skipped	Not diffed on Android: the remaining OnePlus checks were dropped (Yash, 30 Nov 2026).
 2089:30544	android	fail-heatmap	3.00%: the ENG-433 16-vs-12 gap as iOS plus Android text rasterising; the cards line up.
 2089:32884	ios	fail-heatmap	Conflicts with 05 24858/32490 (merged, passing); the 05 fix-pass layout wins (Decision 1): ring steps unboxed, 14/20 body, Get help row.
 2089:32884	android	fail-heatmap	As iOS (Decision 1).
@@ -679,9 +679,9 @@
 2179:31785	ios	fail-heatmap	ENG-440-B: 7.57% (split B=540): the fields, title and buttons now line up within 1pt; left: the flag is two missing-glyph boxes that push +91 right and cut the placeholder (the simulator runtime has no emoji font, not an app bug), and Continue is disabled until a number is typed (behaviour).
 2089:34494	ios	fail-heatmap	ENG-440-B: 0.56%: the times no longer break inside "11:00 am" (no-break space, ENG-440 K1), so the collecting line wraps before "11:00 am" where the frame wraps before "am"; the rest is clean.
 2083:14468	ios	fail-heatmap	ENG-440-B: 0.79% first diff: only computed copy differs ("by 10:42 am today" where the frame prints "by Sun 25 Oct, 10:42 am"); the rest is clean.
-2083:14468	android	pending	ENG-440-B: the OnePlus was off adb during the final run; needs an Android diff.
+2083:14468	android	skipped	Not diffed on Android: the remaining OnePlus checks were dropped (Yash, 30 Nov 2026).
 2083:14562	ios	fail-heatmap	ENG-440-B: 0.42% first diff: only the computed date differs ("26 Oct 2026" where the frame leaves the year out); the rest is clean.
-2083:14562	android	pending	ENG-440-B: the OnePlus was off adb during the final run; needs an Android diff.
+2083:14562	android	skipped	Not diffed on Android: the remaining OnePlus checks were dropped (Yash, 30 Nov 2026).
 2089:29719	ios	pass	ENG-440-B: needs typing, so the recorded 0.81% is kept; hand check ("spea" typed, box above the software keyboard) 1.42%, only the caret and text about 1/3pt off.
 2089:32001	ios	pass	ENG-440-B: needs a tap on "Delivers to me", so the recorded 0.22% is kept; hand check after the tap 0.22%, clean.
 2089:32165	ios	pass	ENG-440-B: needs Filters > Condition > Excellent, so the recorded 0.39% is kept; hand check after the taps 0.39%, clean.
