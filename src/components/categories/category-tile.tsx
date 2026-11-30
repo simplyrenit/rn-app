@@ -167,6 +167,7 @@ export function SubCategoryTile({
   onPress: () => void;
 }) {
   const { color } = useTheme();
+  const words = label.trim().split(/[\s-]+/).length;
   return (
     <TouchableOpacity
       accessibilityRole="button"
@@ -189,8 +190,9 @@ export function SubCategoryTile({
         }}
       >
         {/* Three 16pt lines fill the 52pt tile, so a long taxonomy name ("Surveying &
-            Measuring Instruments") shrinks to fit rather than spilling out of it. */}
-        <TileLabel label={label} oneWord={!/[\s-]/.test(label.trim())} maxLines={3} style={{ width: "100%" }} />
+            Measuring Instruments") shrinks to fit rather than spilling out of it. Never more
+            lines than words: a spare line let "Accessories" break mid-word instead of shrinking. */}
+        <TileLabel label={label} oneWord={words === 1} maxLines={Math.min(words, 3)} style={{ width: "100%" }} />
       </View>
     </TouchableOpacity>
   );
