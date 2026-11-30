@@ -112,6 +112,13 @@ describe("BottomBar disabledTone (B3)", () => {
     expect(String(s.fontFamily)).toContain("Bold");
   });
 
+  it("in dark, where brandPanelLine is unreadable on the bar, it is textDim", () => {
+    mockDark = true;
+    const s = link(bar(true, "brandPanelLine"));
+    mockDark = false;
+    expect(s.color).toBe(darkColors.textDim);
+  });
+
   it("live, or without disabledTone, keeps the kit colours", () => {
     expect(link(bar(false, "brandPanelLine")).color).toBe(lightColors.brandText);
     expect(link(bar(true)).color).toBe(lightColors.textDim);

@@ -22,8 +22,8 @@ export interface BarAction {
    * 2089:23201; "Continue with self pickup", 2089:28473).
    */
   labelSize?: "compact";
-  /** The primary drawn as the kit's neutral Secondary (outline, black label) while the body carries the main action
-   * (05 2172:31760, under Re-verify). */
+  /** The primary drawn as a kit Secondary while the body carries the main action: in a `BottomBar` the neutral one
+   * (black label; 05 2172:31760, under Re-verify), in a `SheetFooter` the brand one (07 2089:29262 "Try again"). */
   variant?: "outline";
   /** `cta-text` secondary only: the link in `dangerStrong` ("Report a problem", 09 2096:26964). */
   tone?: "danger";
@@ -127,7 +127,8 @@ function PanelLineLabel({ label }: { label: string }) {
       fontSize={metrics.fontSize}
       fontWeight={metrics.fontWeight}
       lineHeight={metrics.lineHeight}
-      style={{ color: color.brandPanelLine, textAlign: "center" }}
+      // `brandPanelLine` is #292929 in dark, unreadable on the black bar: the kit's blocked colour instead.
+      style={{ color: isDark ? color.textDim : color.brandPanelLine, textAlign: "center" }}
     >
       {label}
     </Text>

@@ -137,6 +137,7 @@ export default function SignInScreen(): JSX.Element {
                 loading={loading}
                 disabled={!phone.trim() || loading}
                 style={{ minHeight: CONTINUE_HEIGHT }}
+                accessibilityLabel="Continue"
               >
                 <ContinueLabel />
               </Button>
