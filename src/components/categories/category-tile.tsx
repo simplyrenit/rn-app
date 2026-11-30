@@ -154,6 +154,27 @@ function TileLabel({
 }
 
 /**
+ * A tile label's rows, each drawn as its own text, and the lines each may take. A word of 10 letters or more
+ * ("Construction", "Accessories") can be wider than the tile (63pt inside at 360dp, 70 at 390), and text only shrinks
+ * when it overflows its lines: with a line to spare, or half a line beside the next word, it breaks mid-word instead.
+ * So a long word gets a one-line row, which shrinks; other labels stay one row that wraps.
+ */
+export function tileRows(label: string): { text: string; lines: number }[] {
+  const tokens = label.trim().split(/\s+/);
+  // A hyphen is a break too: "Walkie-Talkie" is two short pieces.
+  const long = (token: string) => token.split("-").some((piece) => piece.length >= 10);
+  if (!tokens.some(long)) return [{ text: label.trim(), lines: /[\s-]/.test(label.trim()) ? 3 : 1 }];
+  const rows: string[] = [];
+  tokens.forEach((token, i) => {
+    const lone = /^[&/]$/.test(rows[rows.length - 1] ?? "");
+    if (i === 0 || (long(token) && !lone) || long(tokens[i - 1])) rows.push(token);
+    else rows[rows.length - 1] += ` ${token}`;
+  });
+  // A run of short words takes about 12 letters a line.
+  return rows.map((text) => ({ text, lines: text.includes(" ") ? Math.ceil(text.length / 12) : 1 }));
+}
+
+/**
  * A sub-category on the Category landing (2089:27555): its name alone, centred
  * in a white r12 tile with the hairline edge. It repeats no icon (REVIEW b1-01).
  */
@@ -190,7 +211,9 @@ export function SubCategoryTile({
       >
         {/* Three 16pt lines fill the 52pt tile, so a long taxonomy name ("Surveying &
             Measuring Instruments") shrinks to fit rather than spilling out of it. */}
-        <TileLabel label={label} oneWord={!/[\s-]/.test(label.trim())} maxLines={3} style={{ width: "100%" }} />
+        {tileRows(label).map((row) => (
+          <TileLabel key={row.text} label={row.text} oneWord={row.lines === 1} maxLines={row.lines} style={{ width: "100%" }} />
+        ))}
       </View>
     </TouchableOpacity>
   );
