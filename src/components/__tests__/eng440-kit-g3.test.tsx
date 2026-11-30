@@ -66,11 +66,11 @@ describe("SheetFooter (K3)", () => {
     expect(flat(textNode(r, "Cancel")).color).toBe(lightColors.brandText);
   });
 
-  it("draws primary.variant outline as the neutral Secondary with the 16/24 SemiBold label (07 2089:29262)", () => {
+  it("draws primary.variant outline as the brand Secondary with the 16/24 SemiBold label (07 2089:29262)", () => {
     const r = create(<SheetFooter primary={{ label: "Try again", onPress: noop, variant: "outline" }} />);
     const button = r.root.findByType(Button);
     expect(button.props.variant).toBe("outline");
-    expect(button.props.tone).toBe("neutral");
+    expect(button.props.tone).toBeUndefined();
     const label = flat(textNode(r, "Try again"));
     expect(label.fontSize).toBe(16);
     expect(label.lineHeight).toBe(24);

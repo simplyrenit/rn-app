@@ -179,7 +179,7 @@ describe("EndEarlySheet", () => {
         "Keep renting",
       ])
     );
-    // 29262 draws Try again as the kit neutral Secondary: SheetFooter's outline primary (ENG-440-B B4).
+    // 29262 draws Try again as the kit Secondary (brand label): SheetFooter's outline primary (ENG-440-B B4).
     expect(renderer.root.findByProps({ testID: "primary:outline" }).props.children).toBe("Try again");
     measure(72);
     expect(mockSnap).toEqual([279 - 21 + 34]);

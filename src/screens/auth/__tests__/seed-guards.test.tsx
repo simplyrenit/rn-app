@@ -59,6 +59,7 @@ jest.mock("@/components/core", () => {
     // A plain input, so an unseeded control can type into it (found by its label).
     TextField: (props: any) => <TI {...props} />,
     FieldLabel: () => null,
+    useButtonLabelColor: () => "#FFFFFF",
     FieldError: ({ children }: any) => <T>{children}</T>,
     SubpageHeader: () => null,
     Button: ({ children, onPress, disabled }: any) => (

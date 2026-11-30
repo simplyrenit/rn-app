@@ -2,7 +2,7 @@ import { SignUpError, useAuth } from "@/backend/auth";
 import { LoginOptions, TermsAndPolicy } from "@/components/auth";
 import { PhoneField } from "@/components/auth/phone-field";
 import { INDIA, PhoneCountry, toE164 } from "@/lib/phone-number";
-import { Button, NonScrollableContainer, Text } from "@/components/core";
+import { Button, NonScrollableContainer, Text, useButtonLabelColor } from "@/components/core";
 import { SCREEN_GUTTER } from "@/lib/design-tokens";
 import { useTheme } from "@/lib/theme";
 import { RouteProps, useTypedNavigation } from "@/lib/types";
@@ -29,6 +29,16 @@ const TITLE_TO_BLOCK = 20;
 const CONTINUE_HEIGHT = 56;
 const BLOCK_GAP = 16;
 const BOTTOM = 30;
+
+/** The sign-in frames draw Continue 14/21 Bold (2179:31785, 2190:32196), not the kit Primary's 16/24 SemiBold. */
+function ContinueLabel() {
+  const color = useButtonLabelColor();
+  return (
+    <Text fontSize="text-sm" fontWeight="font-bold" lineHeight={21} style={{ color }}>
+      Continue
+    </Text>
+  );
+}
 
 /** Dev-only design seed: only DevFixture passes it. `country` draws 2190:32196's US number. */
 type SignInDesign = { phone?: string; error?: string; country?: "US" };
@@ -128,7 +138,7 @@ export default function SignInScreen(): JSX.Element {
                 disabled={!phone.trim() || loading}
                 style={{ minHeight: CONTINUE_HEIGHT }}
               >
-                Continue
+                <ContinueLabel />
               </Button>
 
               <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">

@@ -132,9 +132,9 @@ describe("one OutlineLabel (B4, B5)", () => {
     expect(c("neutral").color).toBe(lightColors.text);
   });
 
-  it("SheetFooter's outline primary draws it in the neutral Secondary box (2089:29262)", () => {
+  it("SheetFooter's outline primary draws it in the kit Secondary box, brand label (2089:29262)", () => {
     const r = render(<SheetFooter primary={{ label: "Try again", variant: "outline", onPress: noop }} />);
-    expect(style(textNamed(r, "Try again"))).toMatchObject({ fontSize: 16, lineHeight: 24, color: lightColors.text });
+    expect(style(textNamed(r, "Try again"))).toMatchObject({ fontSize: 16, lineHeight: 24, color: lightColors.brandText });
   });
 });
 

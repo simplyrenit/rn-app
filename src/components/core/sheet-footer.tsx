@@ -52,14 +52,13 @@ export function SheetFooter({ primary, secondary, tone = "default" }: SheetFoote
     >
       <Button
         variant={primary.variant ?? (tone === "danger" ? "warning" : "primary")}
-        tone={primary.variant ? "neutral" : undefined}
         onPress={primary.onPress}
         disabled={primary.disabled}
         loading={primary.loading}
         accessibilityLabel={primary.accessibilityLabel ?? (primary.variant ? primary.label : undefined)}
         style={{ alignSelf: "stretch" }}
       >
-        {primary.variant ? <OutlineLabel label={primary.label} tone="neutral" /> : primary.label}
+        {primary.variant ? <OutlineLabel label={primary.label} /> : primary.label}
       </Button>
       {secondary ? (
         <TouchableOpacity
