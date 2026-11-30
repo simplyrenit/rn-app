@@ -85,12 +85,9 @@ export default function App() {
     }
   }, [error]);
 
-  useEffect(() => {
-    if (ready) {
-      SplashScreen.hideAsync().catch(() => {});
-    }
-  }, [ready]);
-
+  // The splash is not hidden here: auth is still settling when the fonts are in,
+  // and Navigation draws nothing until it has, which showed as a black screen
+  // (ENG-477). Navigation hides it once its first screen is up.
   if (!ready) {
     return null;
   }
