@@ -1,16 +1,16 @@
 {
  "ref": "../figma/02/2089-15649.png",
- "app": "ios-2089-15649.png",
+ "app": "../../../../../../../../private/tmp/claude-501/-Users-zineone-git-renit/17984c55-3674-4a35-8b8b-17c62090d120/scratchpad/so-saved.png",
  "platform": "ios",
- "mismatch_pct": 2.746,
+ "mismatch_pct": 0.925,
  "threshold_pct": 2.0,
- "pass": false,
+ "pass": true,
  "compared_px": [
   1170,
   2289
  ],
  "app_scaled_height": 2289,
  "uncovered_rows": 0,
- "split_bottom_pt": 81.0,
+ "split_bottom_pt": 480.0,
  "seam_hidden_rows": 18
 }

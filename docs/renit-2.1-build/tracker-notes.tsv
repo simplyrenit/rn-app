@@ -17,7 +17,7 @@
 2089:24740	ios	fail-heatmap	Avatars now match (D3 #EDEDFC disc). Only review dates differ: moment fromNow prints "21 days ago"/"a month ago" vs "3 weeks ago"/"1 month ago" (D12).
 2089:27555	ios	pass	ENG-440-B: 0.35%, clean: the distance lines match with the pinned location.
 2089:27772	ios	note	Saved hearts now brand #635BE8 (D4); clean.
-2089:27951	ios	fail-heatmap	Title matches (ink top 21.0pt, as 27772; D10's 2pt not reproduced, saved.tsx unchanged). The rest is profile-pre-auth.tsx's panel (not ENG-427): body wrap and button style differ.
+2089:27951	ios	fail-heatmap	ENG-440-B, signed-out simulator, live taps: 3.09%: the frame draws the older three-button panel (16/24 body, no icons, no mobile-number button). 02 2089:15649 is the same screen's current design and passes at 0.93%.
 2089:29793	ios	fail-heatmap	Shell matches: sheet 633pt from screen-height snaps (D8), keyboard checked. Nearby rows pending ENG-429 location seam, re-diff in ENG-440 (D2). Hand diff --split-bottom 599 --ref-bottom 34.
 2089:32064	ios	pass	ENG-440-B: 0.34% (was 0.82%), clean: the distance lines match with the pinned location.
 2089:32313	ios	fail-heatmap	Header, rows (D11 radio restyle), add row and the 443pt snap match. Home's line is addressLine's locality-first 'Andheri West, Mumbai · Flat 302, …' where the frame prints flat first (copy kept; its locality also names the results row's area). Hand diff --split-bottom 409 --ref-bottom 21.
@@ -340,15 +340,15 @@
 2089:28104	android	n/a	Retired by ENG-463 (simplified sign-in): this screen or state no longer exists. Its successors are in Figma section 02b (2179:31784).
 2089:28140	ios	n/a	Retired by ENG-463 (simplified sign-in): this screen or state no longer exists. Its successors are in Figma section 02b (2179:31784).
 2089:28140	android	n/a	Retired by ENG-463 (simplified sign-in): this screen or state no longer exists. Its successors are in Figma section 02b (2179:31784).
-2089:15649	ios	pending	ENG-463 added "Continue with mobile number"; 3x reference re-exported. Needs a signed-out device to diff.
+2089:15649	ios	pass	ENG-440-B, signed-out simulator, live taps: 0.93%; the panel (B 480) or tab bar (B 81) split, ref-bottom 21.
 2089:15649	android	pending	ENG-463 added "Continue with mobile number"; 3x reference re-exported. Needs a signed-out device to diff.
-2089:15719	ios	pending	ENG-463 added "Continue with mobile number"; 3x reference re-exported. Needs a signed-out device to diff.
-2089:15719	android	pending	ENG-463 added "Continue with mobile number"; 3x reference re-exported. Needs a signed-out device to diff.
-2095:24982	ios	pending	ENG-463 added "Continue with mobile number"; 3x reference re-exported. Needs a signed-out device to diff.
+2089:15719	ios	n/a	Superseded by 13 2095:24982: this frame draws the older "My Profile" list without row icons. Its panel is diffed at 2089:15649 (0.93%).
+2089:15719	android	n/a	As iOS.
+2095:24982	ios	pass	ENG-440-B, signed-out simulator, live taps: the frame overlays the tab bar mid-scroll, so it was diffed in bands: the top is 2095:25130 (0.43%), Contact us to Request an item 1.02%, Legal rows 0.55%, all at one scroll offset.
 2095:24982	android	pending	ENG-463 added "Continue with mobile number"; 3x reference re-exported. Needs a signed-out device to diff.
-2095:25130	ios	pending	ENG-463 added "Continue with mobile number"; 3x reference re-exported. Needs a signed-out device to diff.
+2095:25130	ios	pass	ENG-440-B, signed-out simulator, live taps: 0.43%; the panel (B 480) or tab bar (B 81) split, ref-bottom 21.
 2095:25130	android	pending	ENG-463 added "Continue with mobile number"; 3x reference re-exported. Needs a signed-out device to diff.
-2094:22625	ios	pending	ENG-463 added "Continue with mobile number"; 3x reference re-exported. Needs a signed-out device to diff.
+2094:22625	ios	pass	ENG-440-B, signed-out simulator, live taps: 0.91%; the panel (B 480) or tab bar (B 81) split, ref-bottom 21.
 2094:22625	android	pending	ENG-463 added "Continue with mobile number"; 3x reference re-exported. Needs a signed-out device to diff.
 2168:31313	ios	fail-heatmap	0.51%, error row on screen; Worth shows the raw ₹160000 where the frame draws ₹1,60,000: AmountInput (review.tsx) strips non-digits and never formats, on blur or while typing, so formatting it would change behaviour (main-thread decision 3).
 2097:31454	android	fail-heatmap	2.61%: Android draws the 16/14 run at 22 leading two lines as 43.33pt (uiautomator), not 44, so each 99pt row is 98.33 and the 6th row sits 3pt high (platform line metrics, measured). The last row reads '7 days ago' where the frame says 'a week ago' (moment never prints weeks; iOS passes 0.46%).
@@ -447,7 +447,7 @@
 2089:30339	android	pass	1.33%, clean.
 2089:30410	ios	pass	1.04%, clean (lavender disc, brandText icon).
 2089:30410	android	pass	1.42%, clean.
-2089:30477	ios	pending	ENG-463 added Continue with mobile number; needs a signed-out device to diff (Decision 3). Jest (rentals.test.tsx) checks the Top bar over ProfilePreAuth.
+2089:30477	ios	fail	ENG-440-B, signed-out simulator, live taps: 4.35%: the frame draws the older three-button panel (no mobile-number button, purple edges). 02 2089:15649 is the panel's current design and passes at 0.93%; the title and tab bar match.
 2089:30477	android	pending	As iOS.
 2089:30544	android	fail-heatmap	3.00%: the ENG-433 16-vs-12 gap as iOS plus Android text rasterising; the cards line up.
 2089:32884	ios	fail-heatmap	Conflicts with 05 24858/32490 (merged, passing); the 05 fix-pass layout wins (Decision 1): ring steps unboxed, 14/20 body, Get help row.
