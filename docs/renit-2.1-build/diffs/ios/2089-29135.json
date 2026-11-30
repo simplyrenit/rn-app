@@ -2,7 +2,7 @@
  "ref": "../figma/07/2089-29135.png",
  "app": "ios-2089-29135.png",
  "platform": "ios",
- "mismatch_pct": 4.502,
+ "mismatch_pct": 3.914,
  "threshold_pct": 2.0,
  "pass": false,
  "compared_px": [

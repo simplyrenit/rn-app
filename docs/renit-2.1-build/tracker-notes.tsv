@@ -15,11 +15,11 @@
 2083:15347	ios	fail-heatmap	Segment 1 0.65% as 2083:15120 (search-bar logo by decision); s2 4.46% only where the frame draws its own tab bar over content at y 742-844, the app content there matches; s3 0.67% and s4 (end) 0.48% clean; the search bar stays pinned on scroll (behaviour), so segments are diffed below it.
 2089:24680	ios	fail-heatmap	Sub-line prints "3 items from Rohan" where the frame has "Rohan Mehta": first_name kept, passing the full name is a behaviour change (D12).
 2089:24740	ios	fail-heatmap	Avatars now match (D3 #EDEDFC disc). Only review dates differ: moment fromNow prints "21 days ago"/"a month ago" vs "3 weeks ago"/"1 month ago" (D12).
-2089:27555	ios	fail-heatmap	Distance line pending ENG-429 location seam, re-diff in ENG-440 (D2); rest clean.
+2089:27555	ios	pass	ENG-440-B: 0.35%, clean: the distance lines match with the pinned location.
 2089:27772	ios	note	Saved hearts now brand #635BE8 (D4); clean.
 2089:27951	ios	fail-heatmap	Title matches (ink top 21.0pt, as 27772; D10's 2pt not reproduced, saved.tsx unchanged). The rest is profile-pre-auth.tsx's panel (not ENG-427): body wrap and button style differ.
 2089:29793	ios	fail-heatmap	Shell matches: sheet 633pt from screen-height snaps (D8), keyboard checked. Nearby rows pending ENG-429 location seam, re-diff in ENG-440 (D2). Hand diff --split-bottom 599 --ref-bottom 34.
-2089:32064	ios	fail-heatmap	Distance line pending ENG-429 location seam, re-diff in ENG-440 (D2); rest clean.
+2089:32064	ios	pass	ENG-440-B: 0.34% (was 0.82%), clean: the distance lines match with the pinned location.
 2089:32313	ios	fail-heatmap	Header, rows (D11 radio restyle), add row and the 443pt snap match. Home's line is addressLine's locality-first 'Andheri West, Mumbai · Flat 302, …' where the frame prints flat first (copy kept; its locality also names the results row's area). Hand diff --split-bottom 409 --ref-bottom 21.
 2089:34679	ios	fail-heatmap	Sheet content matches (split 650); background behind the scrim is not an app state (D9): the rail, Filters dot, Sort pill and Clear filters read the same filters as the tab dots, so they always show behind the sheet; scrim now 40% as drawn (D1).
 2089:34809	ios	fail-heatmap	Sheet content matches (split 470); background behind the scrim is not an app state (D9): the rail, Filters dot, Sort pill and Clear filters read the same filters as the tab dots, so they always show behind the sheet; scrim now 40% as drawn (D1).
@@ -59,6 +59,7 @@
 2089:29654	ios	note	D7 resting seed; the clear X shows at rest as drawn. Dates by tap (When → 28 → 30 → Confirm), which works only until 2026-11-28. Hand diff --split-bottom 85 --ref-bottom 21.
 2089:29654	android	note	As iOS: D7 resting seed, X at rest; date taps work only until 2026-11-28. Hand diff --app-top 72 --app-bottom 0 --split-bottom 85 --ref-bottom 21.
 2089:32240	android	text-width	Body copy sits a pixel off from Android text metrics; layout and icon match (iOS 0.40% clean).
+2089:32240	ios	pass	ENG-440-B: needs a tap on "Delivers to me", so the recorded 0.40% is kept; hand check after the tap 0.40%, clean.
 2089:27893	android	text-width	Body wraps "here." to a second line: Android's Plus Jakarta Sans measures wider at 342; iOS fits it on one line.
 2089:31917	android	text-width	The card title ellipsis falls one glyph earlier on Android; rest clean.
 2089:28232	android	text-width	Text only: after greedy breaks (textBreakStrategy simple) the wraps match, but each multi-line paragraph is 2px (2/3pt) shorter on Android and the drift accumulates down the page (measured line runs: 0, -2, -4, -6 px by paragraph).
@@ -105,7 +106,7 @@
 2097:29139	android	pass	0.40%.
 2083:16603	ios	fail-heatmap	The 01 frame predates the 08 pass: the 08 frames (b3-07) draw "Rented at the counter" outline, no card on Blocked now / Needs you and Take off / Start as 44 Secondary buttons, which is what is built; the header and rows otherwise line up.
 2083:16603	android	fail-heatmap	As iOS (01 frame predates the 08 pass); also Android's native Material switch in place of the frame's 51x31 switch.
-2083:16747	ios	fail-heatmap	The frame draws each chip's count in textDim ("Ready  3"); the kit Chip takes one plain string label, so the count is the label colour (core/chip.tsx, ENG-427 / ENG-426); still one colour after the ENG-427 merge (Chip gained only onLayout/hitSlop passthroughs).
+2083:16747	ios	fail-heatmap	ENG-440-B: 0.87%: the counts are textDim now; the selected chip's count is Medium brand-60% in this frame where 2091:21515 and 21610 draw SemiBold textDim, which the app follows (frame outlier).
 2083:16747	android	fail-heatmap	As iOS: chip count colour is kit-owned (core/chip.tsx).
 2091:20870	ios	pass	Only the iOS 26 native switch differs (wider than the frame's 51x31; platform control).
 2091:20870	android	pass	Only Android's native Material switch differs from the frame's 51x31 switch (platform control).
@@ -117,9 +118,9 @@
 2091:21216	android	pass	Only Android's native Material switch differs (platform control).
 2091:21309	ios	n/a	A not_owner error code cannot come from a fixture; checked by jest in src/screens/shop/__tests__/today.test.tsx.
 2091:21309	android	n/a	As iOS: checked by jest (today.test.tsx).
-2091:21515	ios	fail-heatmap	Chip count drawn in textDim in the frame; kit Chip label is one colour (core/chip.tsx, kit-owned); cards and pills match; still one colour after the ENG-427 merge (Chip gained only onLayout/hitSlop passthroughs).
+2091:21515	ios	pass	ENG-440-B: 0.68%, clean: the chip counts are textDim.
 2091:21515	android	fail-heatmap	As iOS: chip count colour is kit-owned (core/chip.tsx).
-2091:21610	ios	fail-heatmap	Chip count drawn in textDim in the frame; kit Chip label is one colour (core/chip.tsx, kit-owned); empty state matches; still one colour after the ENG-427 merge (Chip gained only onLayout/hitSlop passthroughs).
+2091:21610	ios	pass	ENG-440-B: 0.48%, clean: the chip counts are textDim.
 2091:21610	android	fail-heatmap	As iOS: chip count colour is kit-owned (core/chip.tsx).
 2092:21288	android	pass	Tapped as iOS, first screen 1.51%; below-the-fold totals 0.57% (diffs/android/2092-21288-scroll); multi-line text sits up to 1pt tighter (Android line metrics).
 2092:21395	ios	text-width	iOS fits "…the rent by 11:10" on line 1 (333pt in a 342 box) where Figma wraps before "11:10"; everything else matches.
@@ -189,13 +190,13 @@
 2083:16177	android	fail-heatmap	First screen 0.49%. Crops: .s628 1.55%, .s1256 1.81%, .s1884 0.82% (after the ENG-427 merge; app box at the measured 79.33 band edge), .s2247 2.38% at the measured end (Android's taller viewport stops the seed 52pt short). Left: the same computed dates as iOS, Android tail ellipsis on the clamped rail review, and each multi-line Text 2/3pt shorter (as 28232).
 2083:16201	ios	pass	Sheet strip diffed in screen coordinates (box 0,211,390,599; the 75% sheet sits on the window, not under the 54pt bar): 0.27%, clean.
 2083:16201	android	pass	Sheet strip box 0,211 vs 0,210: 0.83%, clean.
-2089:22279	ios	pass	Viewer is centred on the screen, so diffed in screen coordinates (box 0,54,390,756): 0.50%; the close sits 7pt higher (47pt inset vs 54) and the page shows faintly under the 92% scrim (frame draws white).
+2089:22279	ios	pass	Viewer is centred on the screen, so diffed in screen coordinates (box 0,54,390,756): 0.50%; the close sits 7pt higher (47pt inset vs 54) and the page shows faintly under the 92% scrim (frame draws white). ENG-440-B: re-run the same way, unchanged.
 2089:22279	android	pass	Screen-coordinate box diff 0.79%.
 2089:22295	ios	fail-heatmap	0.97% (split 85): content lines up at the recomputed seed (scrollY 330 puts the title block at 60 under the cropped bar on any inset). Left: pinned band 0.92 / title 0.72 at that offset with the 1/5 pill faint through it (the collapse is behaviour); key-spec line and the strip's Category are computed copy (see 15971). Book for the morning is 16/24 beside the summary, as drawn.
 2089:22295	android	fail-heatmap	1.41%: as iOS, plus Android multi-line text 2/3pt per paragraph.
 2089:22597	ios	fail-heatmap	0.91%: band 0.92 / title 0.72 at the frame's offset (scrollY 330, collapse is behaviour); key-spec line and the strip's Category are computed copy (see 15971).
 2089:22597	android	fail-heatmap	1.37%: as iOS.
-2089:22896	ios	fail-heatmap	Hand run (--split-bottom 129) 0.51%: hero and bag over the gallery match; key-spec line and the strip's Category are computed copy (see 15971).
+2089:22896	ios	fail-heatmap	Hand run (--split-bottom 129) 0.51%: hero and bag over the gallery match; key-spec line and the strip's Category are computed copy (see 15971). ENG-440-B: re-run, unchanged.
 2089:22896	android	fail-heatmap	Hand run 0.49%: as iOS.
 2089:23201	ios	fail-heatmap	Hand run (--split-bottom 173) 1.03%: band 0.92 at scrollY 330, the gallery's 1/5 pill faint through it; key-spec line and the strip's Category are computed copy (see 15971).
 2089:23201	android	fail-heatmap	Hand run 1.27%: as iOS.
@@ -261,7 +262,7 @@
 2096:26658	android	fail-heatmap	13.28%, screen-aligned 9.48% (the centred modal sits 30dp lower in the 24dp-status-bar crop): the rest is ENG-433's DayPickerModal as on iOS (Clear date and its footer vs the frame's Cancel, row pitch).
 2096:29485	ios	pass	0.31% with the sheet bottom-aligned (split B=609); frame_diff's default bar split misplaces sheets.
 2096:29485	android	pass	0.54% with the sheet bottom-aligned (split B=609).
-2096:29570	ios	fail-heatmap	0.69% sheet bottom-aligned (split B=414); kit warning compact Sign out label Bold vs frame SemiBold (kit button, ENG-426) and the iOS 26 AppSwitch draws 63x28 against the frame's 51x31 (plan §0.7, lib/switch.ts, not fixed) behind the scrim.
+2096:29570	ios	fail-heatmap	ENG-440-B: 0.65% sheet bottom-aligned (split B=414): Sign out is SemiBold now; only the iOS 26 AppSwitch behind the scrim draws 63x28 against the frame's 51x31 (lib/switch.ts, not fixed).
 2096:29570	android	fail-heatmap	1.73% sheet bottom-aligned (split B=414); rows under 1pt off from Android text metrics; kit Sign out label Bold vs SemiBold (ENG-426).
 2096:29658	ios	fail-heatmap	0.60% sheet bottom-aligned (split B=429); the seed turns off retries so the 404 shows the error at once; only the iOS 26 AppSwitch draws 63x28 against the frame's 51x31 (plan §0.7, lib/switch.ts, not fixed) behind the scrim.
 2096:29658	android	pass	1.53% sheet bottom-aligned (split B=429).
@@ -291,7 +292,7 @@
 2097:30090	ios	fail-heatmap	0.42% typed-state seed, Save GST not tapped; only the iOS 26 AppSwitch draws 63x28 against the frame's 51x31 (plan §0.7, lib/switch.ts, not fixed).
 2097:30090	android	pass	1.52%; error line under 1pt off from Android text metrics.
 2097:30195	android	fail-heatmap	0.55%; kit Primary label 16/24 vs the frame's 14/20 (ENG-426).
-2097:30421	ios	pass	0.46% form seed (fake frame values, caret hidden), Verify account not tapped; run singly.
+2097:30421	ios	pass	0.46% form seed (fake frame values, caret hidden), Verify account not tapped; run singly. ENG-440-B: kept; this run's simulator shows the software keyboard over the focused field (24.59%) where the frame draws none, and the screen code did not change.
 2097:30421	android	pass	1.35%, Verify account not tapped.
 2097:30326	ios	pass	0.19%; can_take_bookings false so no ring card; ENG-446 changed no bank-account state (KYC validity and Re-verify live on Profile and the KYC screens).
 2097:30326	android	pass	0.40%.
@@ -481,9 +482,9 @@
 2089:37174	android	pass	Hand split 0.95%, clean.
 2090:20802	android	fail-heatmap	As iOS (MomentSets, ENG-432).
 2090:20980	android	fail-heatmap	As iOS (capture/*, ENG-432).
-2090:21117	ios	fail-heatmap	21.67%: the simulator has the camera denied for com.renit.app, so CameraOffNotice (behaviour) draws above the photos; above it 2.45%: frame draws a 1pt brand edge, kit draws resting line / focused 1.5, and iOS lays the typed 16/24 lines 22pt apart (measured). Android, camera not denied: 1.47%.
+2090:21117	ios	fail-heatmap	ENG-440-B: 0.96% (no camera notice any more): the frame draws the focused brand edge on the text box, the fixture does not focus it, and iOS lays the typed 16/24 lines 22pt apart (measured); the rest is clean.
 2090:21117	android	pass	1.47%, clean (no camera notice on the emulator).
-2090:21182	ios	fail-heatmap	8.34%: the simulator's denied camera draws CameraOffNotice (behaviour) over the photos; above it 1.34% clean (diffs/ios/2090-21182.above-photos). Android 0.89%.
+2090:21182	ios	pass	ENG-440-B: 0.92%, no camera notice any more; only the placeholder under 1pt off and the native dash pattern of the add tile.
 2090:21182	android	pass	0.89%, clean.
 2089:22208	ios	pass	0.39%, clean.
 2089:22208	android	pass	1.77% on the OnePlus (390dp override): only Android text rendering differs.
@@ -519,13 +520,13 @@
 2089:33745	android	pass	0.47% on the OnePlus (390dp override): only Android text rendering differs.
 2089:34057	ios	fail-heatmap	Hand split 2.65% counts the backdrop and the 13pt inset; sheet box 0.44%, clean (diffs/ios/2089-34057.sheet).
 2089:34057	android	fail-heatmap	Hand split 2.19% on the OnePlus; sheet box 1.55%, clean apart from Android text (diffs/android/2089-34057.sheet).
-2089:34230	ios	fail-heatmap	Re-ran 12-b 2097:29629 by hand: sheet box 0.29%, clean (diffs/ios/2089-34230.sheet); hand split 1.42% counts the delivery screen behind the scrim where the frame draws a neutral backdrop (not an app state).
+2089:34230	ios	fail-heatmap	Re-ran 12-b 2097:29629 by hand (ENG-440-B): sheet box 0.29%, clean (diffs/ios/2089-34230.sheet); hand split 1.42% counts the delivery screen behind the scrim where the frame draws a neutral backdrop (not an app state).
 2089:34230	android	fail-heatmap	12-b 2097:29629 on the OnePlus: sheet box 0.46%, clean (diffs/android/2089-34230.sheet, sheet 23pt higher above the navigation bar); hand split 1.19% counts the delivery screen behind the scrim (the frame's neutral backdrop is not an app state).
-2089:22073	ios	fail-heatmap	Hand split 5.06% counts the backdrop (rental-active, ENG-431) and the 13pt inset offset; sheet box 0.49%, clean (diffs/ios/2089-22073.sheet).
+2089:22073	ios	fail-heatmap	ENG-440-B: hand split (B=113, ref bottom 21) 4.53% counts the backdrop and the 13pt inset offset; sheet box 0.49%, clean (diffs/ios/2089-22073.sheet).
 2089:22073	android	fail-heatmap	Hand split 3.45% counts the backdrop and the sheet 22pt higher (it ends above the 44pt navigation bar); sheet box 2.64%: Android's line pitch drifts the rows about 2pt by the sheet's foot, layout clean (diffs/android/2089-22073.sheet).
-2089:29135	ios	fail-heatmap	Hand split 4.50% counts the backdrop and the 13pt inset offset; sheet box 0.43%, clean (diffs/ios/2089-29135.sheet).
+2089:29135	ios	fail-heatmap	ENG-440-B: hand split (B=113, ref bottom 21) 3.91% counts the backdrop and the 13pt inset offset; sheet box 0.43%, clean (diffs/ios/2089-29135.sheet).
 2089:29135	android	fail-heatmap	Hand split 3.13% as 22073; sheet box 2.07%: Android line pitch only, layout clean (diffs/android/2089-29135.sheet).
-2089:29262	ios	fail	Sheet box 17.65%: Try again is the kit Secondary (outline) in the frame, but SheetFooter has no outline primary (core/sheet-footer.tsx, ENG-433, still in progress); the rest of the sheet is clean.
+2089:29262	ios	fail-heatmap	ENG-440-B: sheet box 1.37% (was 17.65%): Try again is outlined now, but in the neutral look (black label, grey edge) where the frame draws the kit Secondary (brand label, #CAC8F7 edge); SheetFooter passes tone="neutral" (core/sheet-footer.tsx). The rest of the sheet is clean; hand split 4.63% also counts the backdrop and the 13pt inset offset.
 2089:29262	android	fail	Sheet box 18.98%: as iOS (SheetFooter outline primary, ENG-433).
 2089:29085	ios	pass	0.23%, clean.
 2089:29085	android	pass	1.29% on the OnePlus (390dp override): only Android text rendering differs.
@@ -565,32 +566,32 @@
 2168:30795	android	pass	0.63% on the OnePlus: only Android text rendering differs.
 2168:30842	ios	pass	0.36% after TickRow took the 07 look, clean.
 2168:30842	android	pass	1.11% on the OnePlus (390dp override): only Android text rendering differs.
-2089:33797	ios	pass	0.45%, clean.
+2089:33797	ios	pass	ENG-440-B: 0.46%, clean.
 2089:33797	android	pass	1.24% on the OnePlus (390dp override): only Android text rendering differs.
-2089:33857	ios	fail-heatmap	0.93% + crop .s324 0.39%: the typed reply runs at iOS multiline TextInput's 22pt pitch (measured, as 2089:25181); the rest is clean.
+2089:33857	ios	fail-heatmap	ENG-440-B: 0.94% + crop .s324 0.39%: the typed reply runs at iOS multiline TextInput's 22pt pitch (measured, as 2089:25181); the rest is clean.
 2089:33857	android	fail	7.74% on the OnePlus: Android sets "₹1,200 asked for, of the ₹3,000 deposit" (SemiBold 16) in 305pt of its 308 box where Figma and iOS wrap "deposit" (measured), so all below sits 24pt higher; crop .s324 3.58% for the same reason. Layout clean.
-2089:33929	ios	pass	0.51% + crop .s160 0.24%, clean.
+2089:33929	ios	pass	ENG-440-B: 0.53% + crop .s160 0.24%, clean.
 2089:33929	android	fail	8.45% on the OnePlus: Android sets "₹1,200 asked for, of the ₹3,000 deposit" (SemiBold 16) in 305pt of its 308 box where Figma and iOS wrap "deposit" (measured), so all below sits 24pt higher; crop .s160 3.82% for the same reason. Layout clean.
-2089:33989	ios	pass	0.62% + crop .s400 0.40%, clean after the effect rows went 8 apart; the fixture leaves the booking read unserved, so the PaymentsList a refunded customer claim also shows is not drawn (not a pass of that part).
+2089:33989	ios	pass	ENG-440-B: 0.64% + crop .s400 0.40%, clean; the fixture leaves the booking read unserved, so the PaymentsList a refunded customer claim also shows is not drawn (not a pass of that part).
 2089:33989	android	fail-heatmap	1.16% + crop .s400 2.22% on the OnePlus: only Android text rendering differs (lines drift about 1pt down the strip); layout clean. PaymentsList not drawn (booking read unserved), as iOS.
-2089:34117	ios	fail-heatmap	Hand split 2.02% counts the claim behind the scrim and the 13pt inset; sheet box 0.34%, clean (diffs/ios/2089-34117.sheet).
+2089:34117	ios	fail-heatmap	ENG-440-B: hand split (B=113, ref bottom 21) 2.03% counts the claim behind the scrim and the 13pt inset; sheet box 0.34%, clean (diffs/ios/2089-34117.sheet).
 2089:34117	android	fail-heatmap	Hand split 6.17% counts the claim behind the scrim (its wrap as 33857) and the 23pt offset; sheet box 1.28%, clean (diffs/android/2089-34117.sheet).
-2089:34192	ios	fail-heatmap	Hand split 5.28% counts the shop screen behind the scrim (the frame draws a neutral backdrop, not an app state); sheet box 0.42%, clean (diffs/ios/2089-34192.sheet).
+2089:34192	ios	fail-heatmap	ENG-440-B: hand split (B=113, ref bottom 21) 6.56% counts the shop screen behind the scrim (the frame draws a neutral backdrop, not an app state; 5.28% before its photo row became R5); sheet box 0.42%, clean (diffs/ios/2089-34192.sheet).
 2089:34192	android	fail-heatmap	Hand split 4.64% counts the backdrop; sheet box 1.52%, clean apart from Android text (diffs/android/2089-34192.sheet).
 2094:23454	ios	pass	0.47%; crops .s700 0.73% (after the success head draws the outline check-circle 24 (the layer is named "check", its vector is the 18x18 circle)) and .s946 1.22% (only the kit two-line ListRow's 72 vs the frame's 70 under Get help). The fixture's booking asks no ID match, because the frame draws no ID line under "Record its condition" and the code prints one whenever the booking asks.
 2095:23664	ios	pass	0.37% after the seal field's form gap was cancelled (the frame's field ends at its helper); crop .s616 0.69%.
-2095:23805	ios	fail-heatmap	2.02%: the photo row waits on R5 (PhotoRow thumb 72 + outline add button, ENG-431 photo-row.tsx); no camera notice in a design session any more.
-2095:23918	ios	fail-heatmap	1.20%: the photo row waits on R5 (PhotoRow thumb 72 and add button, ENG-431); no camera notice any more.
+2095:23805	ios	fail-heatmap	ENG-440-B: 2.04%: courier.tsx passes max={1}, so the full row prints "That is the most: 1 photo." where the frame draws "Take it again" (behaviour kept) and what follows sits about 32pt higher; the OTP sits about 5pt left of the frame's and the photo keeps its remove badge. Crop .s522 0.26%, clean.
+2095:23918	ios	fail-heatmap	ENG-440-B: 0.51% (was 1.20%): the R5 row is as drawn (72 thumb, dashed 52 row); left: the photo's remove badge (behaviour, not in the frame) and React Native's own dash length.
 2096:26964	ios	pass	0.41% after each bundled tile got its own image cache key (the tiles cache by URL before the query, and Metro's dev asset URLs differ only in the query); crop .s445 0.96%.
 2096:27115	ios	pass	0.40%; crop .s556 1.09% (code boxes, Get help rows: the kit two-line ListRow is 72 where the frame hugs 70).
 2096:27261	ios	fail-heatmap	0.47% after the success head draws the outline check-circle 24 (the layer is named "check", its vector is the 18x18 circle); crop .s358 1.73%: the Report a problem sub reads "until 7:42 pm tomorrow" (code's copy; the frame's "on Mon 23 Nov" can't print with "Returned · 7:42 pm" as today) and the kit two-line ListRow is 72 where the frame hugs 70 (2pt per row).
 2096:27377	ios	pass	0.39%; crops .s734 0.32% and .s892 1.58% after the VR listing's fixture dropped its included items (no VR frame draws a What's included list); not-taken tiles dashed as the JSON's [4, 3].
 2096:27556	ios	fail-heatmap	0.75% after the success head draws the outline check-circle 24 (the layer is named "check", its vector is the 18x18 circle); crop .s554 0.77% with the not-taken "Now" tiles dashed (JSON dashPattern [4, 3]): the returned card's body is the code's courier copy ("The deposit goes back to Meera by itself."), which can't print the frame's "settled … once both return records are in".
-2097:28524	ios	fail-heatmap	4.91%: the photo row waits on R5 (thumb 72, add button; ENG-431) and iOS multiline TextInput lays 16/24 at a 22pt pitch (measured); no camera notice any more. Crop .s146 void (the PNG stops at 844).
-2097:28598	ios	fail-heatmap	0.34%; Get help is the kit two-line ListRow at 72 where the frame hugs 70, so the row's text sits 1pt low.
-2097:28652	ios	fail-heatmap	1.01%; only Get help (kit two-line ListRow 72 vs the frame's 70) and the Open the booking button 2pt under it.
-2097:28706	ios	fail-heatmap	1.16%; the reply box's 16/24 text runs at iOS multiline TextInput's 22pt pitch (measured, as 2089:25181); crop .s320 waits on R5 (ENG-431); no camera notice any more.
-2097:28775	ios	fail-heatmap	0.55% after the success head draws the outline check-circle 24 (the layer is named "check", its vector is the 18x18 circle) (07 2089:33989 draws the same); crop .s379 1.95%: only Get help (kit two-line ListRow 72 vs the frame's 70) and the button 2pt under it.
+2097:28524	ios	fail-heatmap	ENG-440-B: 1.05% (was 4.91%): the R5 row is as drawn; left: the photos' remove badges (behaviour), React Native's dash length, and iOS multiline TextInput's 22pt pitch (measured). Crop .s146 0.00%.
+2097:28598	ios	pass	ENG-440-B: 0.19%, clean: Get help is the 70 row.
+2097:28652	ios	pass	ENG-440-B: 0.42%, clean: Get help is the 70 row.
+2097:28706	ios	fail-heatmap	ENG-440-B: 1.16%: the reply box's 16/24 text runs at iOS multiline TextInput's 22pt pitch (measured, as 2089:25181). Crop .s320 0.29% (was 4.55%): the R5 row and the 70 Get help are as drawn; only React Native's dash length differs.
+2097:28775	ios	pass	ENG-440-B: 0.55% + crop .s379 0.73% (was 1.95%), clean: Get help is the 70 row.
 2171:31305	ios	pass	0.36%; crops .s734 0.32% and .s938 1.27% (the receipt Notice needs courier.return.state rider_assigned in the fixture; the timeline keeps the window pick as current, as the code does).
 2094:23133	android	fail-heatmap	3.02% on the OnePlus: as iOS, R4 (CallButton noteGap 12, ENG-431) puts everything under the call note 8pt high, plus Android text; crops not re-run on the phone.
 2094:23337	android	fail-heatmap	3.23% on the OnePlus: waits on R1-R4 (ENG-431), as iOS; crop not re-run on the phone.
@@ -627,12 +628,12 @@
 2097:32557	ios	pass	F+tap: search field tapped, 'projector' typed: 0.30% after ENG-440 K9 (TaxonomyList screen variant: results without the parent glyph).
 2168:31577	android	fail	6.28% auto run; iOS passes at 0.50% only with --ref-height and the bar split by hand. Hand split on the phone left for Phase B.
 2083:15579	ios	pass	0.66% after ENG-440 K17: the cart badge sits 2/4 from the corner as drawn.
-2094:24997	ios	fail-heatmap	0.85% after ENG-440 K2: the tick is the 22 r6 box with the 1.5 textDim edge and its text 10 after it; the tick row is under the bar seam, so it is 6pt off in the top-aligned crop (diffs/ios/2094-24997-split for the bottom part). Left: the disabled 'I'll fill it in myself' link is textDim vs the frame's #CAC8F7 (A3, bottom-bar.tsx after ENG-432).
+2094:24997	ios	pass	ENG-440-B: 0.74%; only the tick rows sit 6pt off across the bar seam, and with the bar split at 187 the whole screen is 0.27%, clean (diffs/ios/2094-24997-split). The disabled link is #CAC8F7.
 2089:26998	ios	pass	0.414% first screen (ENG-440 re-run). The terms tick (below the first screen) is now the 24 r6 brand box with a black lead (ENG-440 K2); its geometry is pinned by eng440-kit-g1.test.tsx, the scroll crops were not re-run.
-2089:27180	ios	pass	0.372% first screen (ENG-440 re-run). The terms tick (below the first screen) is now the 24 r6 brand box with a black lead (ENG-440 K2); its geometry is pinned by eng440-kit-g1.test.tsx, the scroll crops were not re-run.
-2186:31869	ios	pass	0.372% first screen (ENG-440 re-run). The terms tick (below the first screen) is now the 24 r6 brand box with a black lead (ENG-440 K2); its geometry is pinned by eng440-kit-g1.test.tsx, the scroll crops were not re-run.
-2186:31960	ios	pass	0.372% first screen (ENG-440 re-run). The terms tick (below the first screen) is now the 24 r6 brand box with a black lead (ENG-440 K2); its geometry is pinned by eng440-kit-g1.test.tsx, the scroll crops were not re-run.
-2089:30670	ios	pass	0.36% first screen (ENG-440 re-run). The consent tick (below the first screen) is now the 24 r6 box with the brandPanelLine edge (ENG-440 K2), pinned by eng440-kit-g1.test.tsx; the scroll crops were not re-run.
+2089:27180	ios	pass	ENG-440-B: 0.37% first screen + crops .s500 0.62%, .s851 0.49%, clean (the terms tick is the 24 r6 brand box).
+2186:31869	ios	pass	ENG-440-B: 0.37% first screen + crops .s851 0.48%, clean (the terms tick is the 24 r6 brand box).
+2186:31960	ios	pass	ENG-440-B: 0.37% first screen + crops .s851 0.48%, clean (the terms tick is the 24 r6 brand box).
+2089:30670	ios	pass	ENG-440-B: 0.36% first screen + crops .s734 0.84%, .s1092 0.72%, clean (the consent tick is the 24 r6 box).
 2089:27349	ios	fail-heatmap	0.55% first screen (ENG-440 re-run). Terms tick is now the 24 r6 box (K2, below the first screen, jest-pinned). Computed copy: initials() SR vs S, a day vs /day. The Wireless mic thumb is the frame's own plain #F2F2F2 fill (node 2089:27390), not a fixture gap.
 2089:27469	ios	fail-heatmap	0.58%: computed copy only, initials() SR vs S and a day vs /day; the Wireless mic thumb is the frame's own plain #F2F2F2 fill (node 2089:27510).
 2089:32732	ios	fail-heatmap	0.66%: computed copy, formatDistance '2.4 km away' vs '2.4 km', '₹600 a day' one Bold run. ENG-440 K16: the 'Other dates for this …' title may take 2 lines (one line at 390, as drawn).
@@ -641,19 +642,19 @@
 2096:26472	ios	fail-heatmap	0.95% after ENG-440 K13: the ring card draws the warning triangle as drawn; only the iOS 26 AppSwitch draws 63x28 against the frame's 51x31 (plan §0.7, not fixed).
 2097:30195	ios	pass	0.21% after ENG-440 K15: the primary label is the frame's 14/20. Save shop address not tapped. 360 dp: see A3 (bottom-bar.tsx after ENG-432).
 2097:31046	ios	pass	0.32%: the stacked ring card already draws the r12 warning panel without a border, as drawn (K13 needed no change).
-2097:29629	ios	fail-heatmap	1.75% full frame (link run); with the sheet bottom-aligned (split B=225) it was 0.58%. The steppers behind the scrim are now the 44 disc (ENG-440 K11); the iOS 26 switch is 63x28.
+2097:29629	ios	fail-heatmap	1.74% full frame (link run, ENG-440-B); with the sheet bottom-aligned (split B=225) it was 0.58%. The steppers behind the scrim are the 44 disc (ENG-440 K11); the iOS 26 switch is 63x28.
 2095:23112	ios	pass	0.46% after ENG-440 K9 (TaxonomyList variant=screen: Medium label, gap 16, 20 chevron at 60%, search to list 8, 56 context row).
 2097:32382	ios	pass	0.52% after ENG-440 K9 (TaxonomyList variant=screen, 24 search glyph).
 2097:32606	ios	pass	0.36% after ENG-440 K9: the 56 context row with its hairline and 14/20 Bold, rows at the frame's y.
-2089:36101	ios	fail-heatmap	0.51%: rest clean; the CodeBoxes (capture/code.tsx) are ENG-432's, re-check in Phase B.
+2089:36101	ios	pass	ENG-440-B: 0.51%, clean: the code boxes match.
 2096:25867	ios	fail-heatmap	0.65% (link run) after ENG-440 K20's PlanPricing/PickupField edit variant; the minimum-rental step discs stay the 32 compact Stepper where the frame draws a 36 brandPanel disc (no Stepper look for it yet: about 4pt per plan in the scroll); address set 1 vs 3 is fixture data.
 2096:26057	ios	fail-heatmap	First screen 0.63% after ENG-440 K20 (edit variants; pickup tick offset 11 after K2). The 36 brandPanel minimum-rental discs are still the 32 compact Stepper (no Stepper look for it yet), so the scroll crops drift about 4pt per plan; scroll crops not re-run.
 2083:14692	ios	fail-heatmap	1.65% (ENG-440 re-run, unchanged): this frame pads Plan · Daily 4/0 where the 9 other frames draw 8/8 (frame outlier, plan §6).
 2171:31861	ios	pass	0.55% after ENG-440 K21: the 1173 px reference is cut to 1170 columns instead of scaled, so rows no longer drift (was 1.39%).
 2095:25349	ios	pass	0.54% after ENG-440 K21 (1173 px reference cut, not scaled; was 0.97%).
 2094:25236	ios	pass	0.48% with the sheet bottom-aligned (split 194, ref bottom 21) after ENG-440 K3: Discard is the dangerStrong link as drawn; scrim and backdrop match.
-2089:34317	ios	pass	ENG-440 K1: 1.58% (was 2.05%): '11:00 am – 12:00 pm' on one line in the window chip; U+00A0 draws as wide as a space (no text moved in the heat map). Label centred vs the frame's x17 waits on ENG-432's Chip align (A1b).
-2089:34379	ios	pass	ENG-440 K1/K2: 1.72% (was 3.11%): the range stays on one line and the 24 r6 tick sits on the gutter; label centring waits on A1b.
+2089:34317	ios	pass	ENG-440-B: 0.40% (was 1.58%), clean: the chip labels start at x17.
+2089:34379	ios	pass	ENG-440-B: 0.54% (was 1.72%), clean: the chip labels start at x17.
 2089:33282	ios	pass	ENG-440 K1 U+00A0 sample: 0.50%, unchanged (U+00A0 as wide as a space).
 2083:16177	ios	pass	ENG-440 K1 U+00A0 sample (PDP hours): 0.47%, unchanged.
 2096:26342	ios	pass	ENG-440 K1 U+00A0 sample (rental-settings hours): 0.59%, unchanged.
@@ -663,16 +664,24 @@
 2094:22168	ios	pass	ENG-440 re-run: tapped Extend, picked 26; modal box (24,180 342x481 vs app y181) 0.39%; only the today marker follows the device date.
 2097:29504	ios	fail-heatmap	4.74% whole screen: the frame is scrolled past the real end and the app keeps 8 preview chips (behaviour). ENG-440 K12: the Notice box diffs/ios/2097-29504.notice 0.50% (link under the body, no longer 4pt high).
 2097:29301	ios	fail-heatmap	0.72% with ENG-440's 44 steppers (map no longer 6pt low); the iOS 26 AppSwitch draws 63x28 vs the frame's 51x31 (§0.7, not fixed). A stale draft from an earlier fixture gives 10.3%: run it after fixture/off.
-2097:29184	ios	fail-heatmap	Lower block by region (frame rows 844-1056 vs app y337 at scrollY 500) 0.75% with the 44 steppers; first screen is 29301 (0.72%); below it the app keeps 8 preview chips (behaviour, bd25d24).
+2097:29184	ios	fail-heatmap	Lower block by region (frame rows 844-1056 vs app y337 at scrollY 500) 0.75%, redone for ENG-440-B with the same seed; first screen is 29301 (0.72%); below it the app keeps 8 preview chips (behaviour, bd25d24).
 2097:29434	ios	fail-heatmap	6.36% (was 7.50%): steppers now 44 as drawn; the rest is Save changes disabled while nothing is unsaved (behaviour) and the iOS 26 switch.
-2097:32832	ios	fail-heatmap	ENG-440 K10 request variant: card box diffs/ios/2097-32832.card 2.28% (frame 24,187 vs app y189); header, Sun..Sat, footer and band match; the rest is the device clock (29 Nov - 1 Dec, today is the start so no ring) vs the frame's 27-29 Nov with 22 ringed. Full screen 5.41%.
+2097:32832	ios	fail-heatmap	ENG-440 K10 request variant: card box diffs/ios/2097-32832.card 2.28% (frame 24,187 vs app y189); header, Sun..Sat, footer and band match; the rest is the device clock (30 Nov - 2 Dec, today is the start so no ring) vs the frame's 27 - 29 Nov. ENG-440-B: full screen 5.73% (the modal centres on the device screen).
 2089:29905	ios	fail-heatmap	ENG-440 blast radius, default DateRangePicker unchanged: opened by tap, card at y180 (frame 178, 2pt above centre); header box 1.56%, whole card diffs/ios/2089-29905.card 6.33% because the clock (29 Nov) leaves no range to pick as drawn (28-30) and the subtitle reads Pick a start date.
 2096:30773	ios	fail-heatmap	Kept from ENG-438 (keyboard and typing state; no ENG-440 change on this screen): typed 9876543210 shows unspaced vs the frame's 98765 43210; pre-fill reads 8765 43210.
 2089:31227	ios	fail-heatmap	Kept the ENG-438 hand F+type diff (0.39%): the default checkbox (offLine line, text at x34) is at frame y854, below the first screen; its look is checked on 2089:31157 (0.32%). Left: Change kept, the caret, typed PIN in text colour.
 2097:28985	ios	pass	Sheet strip only (kept from ENG-438, 0.40%): the default-address checkbox is behind the scrim; its new edge is checked on 2089:31157 (0.32%).
-2190:32196	ios	fail-heatmap	6.03%: welcome.tsx has no design.country seed, so +91 shows where the frame draws +1 (US); the simulator draws the flag as two missing-glyph boxes; the layout shares 2179:31785's offsets (welcome.tsx, not in an ENG-440 group).
+2190:32196	ios	fail-heatmap	ENG-440-B: 5.46% (was 6.03%) top-aligned; the stack is bottom-anchored, and bottom-aligned (split B=564) it is 1.54%: +1 and the number are drawn; left: the flag is two missing-glyph boxes (the simulator runtime has no emoji font, not an app bug) and the Continue label is 16 where the frame draws 14.
 2168:31577	ios	pass	ENG-459's checklist is in: first screen 0.50% with the bar split (--ref-height 995 --split-bottom 84 --ref-bottom 21).
 2168:31080	ios	fail-heatmap	First screen 0.38% with the bar split (1186-high frame: --ref-height 1186 --split-bottom 85 --ref-bottom 21; ENG-440 re-run). The disabled Add uses the kit disabled look.
-2090:20802	ios	fail-heatmap	8.03% (ENG-440 re-diff, was 15.9%): title, small print and bar clean; the sets grid and What's included are MomentSets (capture/*, ENG-432 hands-off): Phase B.
-2090:20980	ios	fail-heatmap	8.04% (ENG-440 re-diff, was 16.2%): title, bar and code title clean; MomentSets, the included list and CodeBoxes are capture/* (ENG-432 hands-off): Phase B.
-2179:31785	ios	fail-heatmap	7.59% first simulator diff (ENG-440): the phone field and everything under it sit about 9pt low, the title 5pt (welcome.tsx gaps, ENG-463's screen, not in an ENG-440 group: Phase B); the simulator draws the flag as two missing-glyph boxes; Continue is disabled until a number is typed (behaviour).
+2090:20802	ios	fail-heatmap	ENG-440-B: 7.39% (was 8.03%): the tile photo is the fixture's square crop where the frame's 78x60 tile shows a wider view (fixture photo); What's included (no card, kit ticks) and the tile captions now line up; the "See all" link is not drawn (no such action in code); the small print over the bar sits on the device's bar (seam).
+2090:20980	ios	fail-heatmap	ENG-440-B: 7.11% (was 8.04%): the tile photo is the fixture's square crop where the frame's 78x60 tile shows a wider view (fixture photo); the rest of the first screen is clean; "See all" is not drawn (behaviour). Crop .s200 4.17% (was 7.52%): the line under the code sits about 3pt high.
+2179:31785	ios	fail-heatmap	ENG-440-B: 7.57% (split B=540): the fields, title and buttons now line up within 1pt; left: the flag is two missing-glyph boxes that push +91 right and cut the placeholder (the simulator runtime has no emoji font, not an app bug), and Continue is disabled until a number is typed (behaviour).
+2089:34494	ios	fail-heatmap	ENG-440-B: 0.56%: the times no longer break inside "11:00 am" (no-break space, ENG-440 K1), so the collecting line wraps before "11:00 am" where the frame wraps before "am"; the rest is clean.
+2083:14468	ios	fail-heatmap	ENG-440-B: 0.79% first diff: only computed copy differs ("by 10:42 am today" where the frame prints "by Sun 25 Oct, 10:42 am"); the rest is clean.
+2083:14468	android	pending	ENG-440-B: the OnePlus was off adb during the final run; needs an Android diff.
+2083:14562	ios	fail-heatmap	ENG-440-B: 0.42% first diff: only the computed date differs ("26 Oct 2026" where the frame leaves the year out); the rest is clean.
+2083:14562	android	pending	ENG-440-B: the OnePlus was off adb during the final run; needs an Android diff.
+2089:29719	ios	pass	ENG-440-B: needs typing, so the recorded 0.81% is kept; hand check ("spea" typed, box above the software keyboard) 1.42%, only the caret and text about 1/3pt off.
+2089:32001	ios	pass	ENG-440-B: needs a tap on "Delivers to me", so the recorded 0.22% is kept; hand check after the tap 0.22%, clean.
+2089:32165	ios	pass	ENG-440-B: needs Filters > Condition > Excellent, so the recorded 0.39% is kept; hand check after the taps 0.39%, clean.
