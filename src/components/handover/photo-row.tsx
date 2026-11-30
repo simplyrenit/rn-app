@@ -20,6 +20,10 @@ const GRID_TILE = 78;
 // 52 high, a dashed 1pt `line` edge, plus 18, 8, SemiBold 16/24 in brand (ENG-432).
 const ADD_ROW_HEIGHT = 52;
 const GRID_GAP = 10;
+// `r5` (09 2095:23918 / 23805, 2097:28524 / 28706 "Photos" + "Photo button"): 72 r8 thumbs 8 apart, the add row 12
+// under them, 52 high r12, dashed 1pt brandPanelLine (the frames' dash [6, 4]; RN draws its own), p0/16, plus 18, 8,
+// SemiBold 14/20 in brand.
+const R5_THUMB = 72;
 
 /** A photo for a report: on this phone (`uri`), and on the bucket once it is up (`url`). */
 export interface EvidencePhoto {
@@ -76,8 +80,11 @@ export function PhotoRow({
   max?: number;
   /** B1: the customer's report on a courier booking: the photo keeps no place in it (`CameraOptions`). */
   courier?: boolean;
-  /** `grid`: the refuse-at-door look (06 2090:21117), the add button a tile among the photos. Default `row`. */
-  layout?: "row" | "grid";
+  /**
+   * `grid`: the refuse-at-door look (06 2090:21117), the add button a tile among the photos. `r5`: the 09 (owner/shop)
+   * look (2095:23918). Default `row`.
+   */
+  layout?: "row" | "grid" | "r5";
 }) {
   const { color } = useTheme();
   const opening = useRef(false);
@@ -97,8 +104,9 @@ export function PhotoRow({
   };
 
   const grid = layout === "grid";
+  const r5 = layout === "r5";
   const full = photos.length >= max;
-  const tile = grid ? GRID_TILE : 56;
+  const tile = grid ? GRID_TILE : r5 ? R5_THUMB : 56;
 
   const addButton = (
     <TouchableOpacity
@@ -127,11 +135,12 @@ export function PhotoRow({
               borderRadius: radius.button,
               borderWidth: 1,
               borderStyle: "dashed",
-              borderColor: color.line,
+              borderColor: r5 ? color.brandPanelLine : color.line,
               flexDirection: "row",
               alignItems: "center",
               justifyContent: "center",
               gap: space.sm,
+              paddingHorizontal: r5 ? 16 : undefined,
               opacity: disabled ? 0.5 : 1,
             }
       }
@@ -146,7 +155,7 @@ export function PhotoRow({
       ) : (
         <>
           <PlusIcon size={18} color={color.brandText} />
-          <Text fontSize="text-md" lineHeight={24} fontWeight="font-semibold" tone="brand">
+          <Text fontSize={r5 ? "text-sm" : "text-md"} lineHeight={r5 ? 20 : 24} fontWeight="font-semibold" tone="brand">
             {addLabel}
           </Text>
         </>
@@ -155,9 +164,10 @@ export function PhotoRow({
   );
 
   return (
-    <View style={{ gap: space.sm }}>
-      {/* 07 2089:25858: the add row sits 12 under the notice (8 under the photos, 25743), so the notice adds the 4. */}
-      <CameraOffNotice style={{ marginBottom: 4 }}>
+    <View style={{ gap: r5 ? 12 : space.sm }}>
+      {/* 07 2089:25858: the add row sits 12 under the notice (8 under the photos, 25743), so the notice adds the 4; `r5`'s
+          gap is the 12 already. */}
+      <CameraOffNotice style={{ marginBottom: r5 ? 0 : 4 }}>
         Camera access is off for Renit, so a photo can't be taken. Allow it in Settings.
       </CameraOffNotice>
       {photos.length > 0 || (grid && !full) ? (
@@ -166,7 +176,7 @@ export function PhotoRow({
             <View key={photo.uri}>
               <Image
                 source={{ uri: photo.uri }}
-                style={{ width: tile, height: tile, borderRadius: radius.input }}
+                style={{ width: tile, height: tile, borderRadius: r5 ? 8 : radius.input }}
                 contentFit="cover"
                 accessibilityLabel={`Photo ${index + 1}`}
               />

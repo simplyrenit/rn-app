@@ -322,6 +322,8 @@ export function GetHelp({
           <ListRow
             label={label}
             subLabel={sub ?? undefined}
+            // An open request's line carries the desk's hours and wraps, as LinkRow's does.
+            subLines={3}
             tone={danger ? "danger" : "default"}
             onPress={open}
             accessibilityLabel={sub ? `${label}. ${sub}` : label}

@@ -117,6 +117,9 @@ function toUserDetails(details: MyDetailsResponse): UserDetails {
 const designSessionNow = (): DesignSession | null =>
   __DEV__ ? require("@/dev/design-fixtures/session").designSession() : null;
 
+/** How long a signed-in boot waits for the account's details before showing the app anyway. */
+export const BOOT_DETAILS_WAIT_MS = 4000;
+
 const GlobalContext = createContext<GlobalContextType | undefined>(undefined);
 
 export const GlobalProvider: React.FC<{ children: React.ReactNode }> = ({
@@ -135,6 +138,12 @@ export const GlobalProvider: React.FC<{ children: React.ReactNode }> = ({
   const [designSession, setDesignSession] = useState<DesignSession | null>(null);
   useEffect(
     () => (__DEV__ ? require("@/dev/design-fixtures/session").subscribeDesignSession(setDesignSession) : undefined),
+    []
+  );
+  // Any fixture or DevKit on (ENG-440-B): drawn light, see appliedTheme.
+  const [designLight, setDesignLight] = useState(false);
+  useEffect(
+    () => (__DEV__ ? require("@/dev/design-fixtures/session").subscribeDesignLight(setDesignLight) : undefined),
     []
   );
 
@@ -269,9 +278,9 @@ export const GlobalProvider: React.FC<{ children: React.ReactNode }> = ({
     getStoredTheme();
   }, []);
 
-  // A design session (dev only) draws light, as every Figma frame does, so a phone whose system is dark (Night mode
-  // auto after sunset) diffs without its settings being touched. Always null in release.
-  const appliedTheme = designSession ? "light" : theme === "device" ? systemColorScheme : theme;
+  // A design session, any other fixture and DevKit (dev only) draw light, as every Figma frame does, so a phone whose
+  // system is dark (Night mode auto after sunset) diffs without its settings being touched. Both null/false in release.
+  const appliedTheme = designSession || designLight ? "light" : theme === "device" ? systemColorScheme : theme;
   const updateTheme = async (newTheme: string) => {
     setTheme(newTheme);
     await AsyncStorage.setItem("themePreference", newTheme);
@@ -300,9 +309,22 @@ export const GlobalProvider: React.FC<{ children: React.ReactNode }> = ({
 
         if (tokens) {
           axiosInstance.defaults.headers.Authorization = `Bearer ${tokens.access_token}`;
+          // The splash stays up until this settles (ENG-477), and a slow server
+          // would hold it for axios's 30s. After a short wait, open the app as the
+          // offline branch below does; the request carries on, and its answer (or
+          // a 401's sign-out) lands on whatever screen is showing by then.
+          const openAnyway = setTimeout(() => {
+            setAuthTokensState((current) => current ?? tokens);
+            setIsAuthenticated((current) => current ?? true);
+            setHasSeenWelcomeState(seenWelcome);
+            setLoading(false);
+          }, BOOT_DETAILS_WAIT_MS);
           try {
             const details = await getMyDetails();
-            const currentTokens = (await getAuthTokens()) ?? tokens;
+            // The app may have opened (openAnyway) and been signed out while this
+            // was waiting: stored tokens gone means stay signed out.
+            const currentTokens = await getAuthTokens();
+            if (!currentTokens) return;
             setAuthTokensState(currentTokens);
             axiosInstance.defaults.headers.Authorization = `Bearer ${currentTokens.access_token}`;
             setUserDetails(toUserDetails(details));
@@ -311,12 +333,17 @@ export const GlobalProvider: React.FC<{ children: React.ReactNode }> = ({
               console.warn("Unable to authenticate Firebase:", error)
             );
           } catch (error) {
+            // Only a sign-out cancels this request. Once openAnyway has opened the
+            // app one can happen here, and the branch below would sign back in.
+            if (axios.isCancel(error)) return;
             if (axios.isAxiosError(error) && error.response?.status === 401) {
               await logout("server_ended");
             } else {
               setAuthTokensState(tokens);
               setIsAuthenticated(true);
             }
+          } finally {
+            clearTimeout(openAnyway);
           }
         } else {
           delete axiosInstance.defaults.headers.Authorization;
@@ -325,6 +352,9 @@ export const GlobalProvider: React.FC<{ children: React.ReactNode }> = ({
         setHasSeenWelcomeState(seenWelcome);
       } catch (error) {
         console.error("Error initializing app:", error);
+        // Navigation waits for a definite answer behind the splash, so leaving
+        // this undefined kept the logo up for good (ENG-477). Unknown is signed out.
+        setIsAuthenticated((current) => current ?? false);
       } finally {
         setLoading(false);
       }

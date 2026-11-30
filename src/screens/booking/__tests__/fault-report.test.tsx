@@ -62,10 +62,13 @@ jest.mock("@/components/core", () => {
   };
 });
 jest.mock("@/components/core/bottom-bar", () => {
-  const { View } = require("react-native");
-  return { BottomBar: (props: any) => <View testID="bar" {...props} /> };
+  const { Text, View } = require("react-native");
+  return {
+    BottomBar: (props: any) => <View testID="bar" {...props} />,
+    // The kit's one OutlineLabel (ENG-440-B B5); its look is covered in eng440b-kit-g1.
+    OutlineLabel: ({ label, tone }: any) => <Text testID={`outline-label:${tone ?? "none"}`}>{label}</Text>,
+  };
 });
-jest.mock("@/components/core/button", () => ({ useButtonLabelColor: () => "#635BE8" }));
 jest.mock("@/components/core/confirm-sheet", () => {
   const R = require("react");
   const { View } = require("react-native");
@@ -162,6 +165,8 @@ describe("BookingFault", () => {
     );
     const button = byId("button")[0];
     expect(button.props).toMatchObject({ variant: "outline", accessibilityLabel: "Go back" });
+    // The kit OutlineLabel with no tone: inside the Button it takes the Button's resolved colour, as the old copy did.
+    expect(byId("outline-label:none")[0].props.children).toBe("Go back");
     expect(texts()).not.toContain("Say what does not work.");
   });
 });

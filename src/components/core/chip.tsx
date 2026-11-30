@@ -42,6 +42,12 @@ export interface ChipProps {
    * centred. The kit lets "11:00 am – 12:00 pm" (135 at x17 in 165) run into the right padding, so there is none.
    */
   align?: "start";
+  /**
+   * A count after the label ("Ready  3", 08 2091:21515, 21610): one text run, so it is nested in the label rather
+   * than a sibling (a sibling would take the chip's gap 6). Two spaces, then the count in `textDim` at the label's
+   * weight in both states. The caller's `accessibilityLabel` still names the whole chip.
+   */
+  count?: string;
 }
 
 export function Chip({
@@ -58,8 +64,10 @@ export function Chip({
   width,
   height,
   align,
+  count,
 }: ChipProps) {
   const { color } = useTheme();
+  const weight = selected ? "font-semibold" : "font-medium";
   return (
     <TouchableOpacity
       onLayout={onLayout}
@@ -91,7 +99,7 @@ export function Chip({
       {leading}
       <Text
         fontSize="text-sm"
-        fontWeight={selected ? "font-semibold" : "font-medium"}
+        fontWeight={weight}
         // A start-aligned fixed-width chip sits in a row of equals: keep the
         // label on one line so a long window cannot make one chip taller.
         numberOfLines={align === "start" ? 1 : undefined}
@@ -99,6 +107,15 @@ export function Chip({
         style={[align === "start" && { flexShrink: 1 }, selected && { color: color.brandText }]}
       >
         {label}
+        {count === undefined ? null : (
+          <>
+            {"  "}
+            {/* The kit Text sets its own weight, so the nested run names the label's to inherit it. */}
+            <Text fontSize="text-sm" fontWeight={weight} tone="dim">
+              {count}
+            </Text>
+          </>
+        )}
       </Text>
     </TouchableOpacity>
   );

@@ -488,7 +488,13 @@ export default function ListAddPhotosScreen() {
             disabled: doneCount === 0 || termsHeld,
             loading: continuing,
           }}
-          secondary={{ label: "I'll fill it in myself", onPress: onManual, disabled: continuing || termsHeld }}
+          secondary={{
+            label: "I'll fill it in myself",
+            onPress: onManual,
+            disabled: continuing || termsHeld,
+            // 2094:24997 draws the held link in #CAC8F7, not the kit's textDim.
+            disabledTone: "brandPanelLine",
+          }}
         />
       )}
 

@@ -106,6 +106,8 @@ export default function ReportScreen() {
             }}
             addLabel={photos.length > 0 ? "Take it again" : "Take the photo"}
             disabled={sending}
+            // 09 2095:23918 (owner/shop) draws R5; the customer's 07 2089:25743 keeps the default row.
+            layout={customer ? "row" : "r5"}
           />
         </View>
         <Notice icon="info">Camera only: take it now, where you are waiting.</Notice>

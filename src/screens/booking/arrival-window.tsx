@@ -150,11 +150,13 @@ export default function ArrivalWindowScreen() {
           <View accessibilityRole="radiogroup" style={{ flexDirection: "row", flexWrap: "wrap", columnGap: 12, rowGap: 8 }}>
             {windows.map((slot: TimeWindow) => (
               // The kit Chip is the frame's Window (40 high, r12); the hitSlop makes the 44pt target. Given the column's
-              // width the chip drops its 16 side padding, so "11:00 am – 12:00 pm" stays on one line at 360 dp too
-              // (2089:34317). A night slot says whose night it is in the one label, which may wrap: it keeps the padding.
+              // width, its label starts at the frame's x17 (2089:34317; ENG-432's align="start"). Under 155 (360 dp) the
+              // 16 before it would shrink "11:00 am – 12:00 pm", so the chip stays centred with no side padding. A night
+              // slot says whose night it is in the one label, which may wrap: it keeps the padding.
               <View key={slot.start} style={{ width: column, opacity: waiting ? 0.5 : 1 }}>
                 <Chip
                   width={nightOf(slot.start) ? undefined : column}
+                  align={nightOf(slot.start) || column < 155 ? undefined : "start"}
                   label={windowLabel(slot)}
                   selected={slot.start === picked}
                   accessibilityRole="radio"

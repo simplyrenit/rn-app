@@ -30,7 +30,7 @@ export const CheckBox: React.FC<CheckBoxProps> = ({
   size = 22,
   offLine = "textDim",
 }) => {
-  const { color } = useTheme();
+  const { color, isDark } = useTheme();
 
   return (
     <TouchableOpacity
@@ -58,7 +58,13 @@ export const CheckBox: React.FC<CheckBoxProps> = ({
           borderWidth: checked ? 0 : offLine === "line" ? 2 : 1.5,
           alignItems: "center",
           justifyContent: "center",
-          backgroundColor: checked ? color.brand : offLine === "brandPanelLine" ? color.surface : "transparent",
+          // The `brandPanelLine` box's surface fill is light only: in dark it drew a grey square on the black canvas
+          // (no dark frames exist: a judgement, not a measure).
+          backgroundColor: checked
+            ? color.brand
+            : offLine === "brandPanelLine" && !isDark
+              ? color.surface
+              : "transparent",
           borderColor: color[offLine],
         }}
       >

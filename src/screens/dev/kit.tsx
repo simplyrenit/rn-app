@@ -27,6 +27,7 @@ import {
   TextField,
 } from "@/components/core";
 import { ConfirmSheet } from "@/components/core/confirm-sheet";
+import { holdKitLight } from "@/dev/design-fixtures/session";
 import { KIT, KitItem, KitVariant } from "@/dev/kit-table";
 import { ColorTokens, density } from "@/lib/design-tokens";
 import { useTheme } from "@/lib/theme";
@@ -34,7 +35,7 @@ import { RouteProps } from "@/lib/types";
 import { BottomSheetModal } from "@gorhom/bottom-sheet";
 import { useRoute } from "@react-navigation/native";
 import React, { useEffect, useRef } from "react";
-import { Image, ScrollView, View, useWindowDimensions } from "react-native";
+import { Image, Platform, ScrollView, View, useWindowDimensions } from "react-native";
 import { ClipboardDocumentIcon, CubeIcon } from "react-native-heroicons/outline";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -43,7 +44,7 @@ export const RENIT_DEV_KIT_MARKER = "RENIT_DEV_KIT_MARKER";
 
 const noop = () => {};
 // The kit's sample photo (figma/00/images), bundled so the card needs no network.
-const CAMERA = Image.resolveAssetSource(require("../../dev/assets/kit-listing-camera.png")).uri;
+const CAMERA = Image.resolveAssetSource(require("../../dev/assets/kit-listing-camera.png"))?.uri ?? "";
 // Wait for fonts, the photo and the scroll to settle before measuring.
 const SETTLE_MS = 600;
 // Components that hug their content (kit HUG width): the slot must not hand them the kit width, or a pill drawn too
@@ -256,6 +257,8 @@ function logBox(kit: KitItem, v: KitVariant, box: { x: number; y: number; w: num
     JSON.stringify({
       item: kit.id,
       variant: v.name,
+      // Two devices can share one Metro log: kit_diff.py keeps its own platform's lines (ENG-440-B).
+      platform: Platform.OS,
       ref_box: refBox,
       app_box: appBox,
       ref_bg: kit.canvas,
@@ -317,6 +320,9 @@ export default function DevKitScreen() {
   useEffect(() => {
     if (!slot) console.warn("KITBOX", `no kit variant for item=${params.item} variant=${params.variant ?? ""}`);
   }, [slot]);
+
+  // The kit is drawn light, as its frames are, whatever the phone's Night mode (ENG-440-B, global-context).
+  useEffect(() => holdKitLight(), []);
 
   if (!found || !slot) return <View style={{ flex: 1, backgroundColor: "#FFFFFF" }} />;
   const { kit, v } = found;

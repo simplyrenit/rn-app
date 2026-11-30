@@ -23,7 +23,7 @@ export function Stepper({
   compact?: boolean;
   children: React.ReactNode;
 }) {
-  const { color } = useTheme();
+  const { color, isDark } = useTheme();
   const size = compact ? COMPACT : DEFAULT;
   const slop = compact ? (MIN_TOUCH_TARGET - COMPACT) / 2 : 0;
   return (
@@ -41,7 +41,9 @@ export function Stepper({
         borderRadius: radius.full,
         borderWidth: 1,
         borderColor: compact ? color.brandPanelLine : color.line,
-        backgroundColor: color.surface,
+        // Dark only: the default disc's surface grey read as a filled disc on the black canvas, so it goes clear (no
+        // dark frames exist: a judgement, not a measure). Light and the compact disc are unchanged.
+        backgroundColor: isDark && !compact ? "transparent" : color.surface,
         alignItems: "center",
         justifyContent: "center",
         opacity: disabled ? 0.4 : 1,

@@ -38,6 +38,9 @@ export const fixtures: Record<string, DevFixture> = {
     valid_until: new Date(Date.now() + 10 * YEAR_MS).toISOString(),
   }),
   "nf:dl-rejected": licence({ state: "rejected", classes: [], valid_until: null }),
+  // ENG-470: a licence check in its last 30 days (Check again over Done), and a re-check refused while it still counts.
+  "nf:dl-renew": licence({ state: "approved", classes: ["LMV"], valid_until: new Date(Date.now() + 20 * 86_400_000).toISOString() }),
+  "nf:dl-recheck-rejected": licence({ state: "rejected", classes: ["LMV"], valid_until: new Date(Date.now() + 20 * 86_400_000).toISOString() }),
   // The price screen with Book now refused for the licence: the ID check is in force, so the licence card shows.
   "nf:rab-dl": { ...rabDl, responses: { ...rabDl.responses, [STATUS]: idVerified(null) } },
 };

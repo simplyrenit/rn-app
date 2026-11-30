@@ -17,7 +17,7 @@ import { EVENTS, MY_DETAILS_ENDPOINT } from "@/lib/config";
 import { resetEvents } from "@/lib/events";
 import { DevFixture, FIXTURES } from "./registry";
 import { setDesignDrafts } from "./drafts";
-import { setDesignSession } from "./session";
+import { setDesignSession, setFixtureLight } from "./session";
 
 // Exported so a release bundle that contained this module would show it (README, release safety).
 export const RENIT_DEV_FIXTURES_MARKER = "RENIT_DEV_FIXTURES_MARKER";
@@ -36,6 +36,7 @@ export function activateFixture(frameId: string): boolean {
   active = fixture ? { frameId, fixture } : null;
   setDesignSession(fixture?.session?.user ?? null);
   setDesignDrafts(fixture?.drafts ?? null);
+  setFixtureLight(Boolean(fixture));
   return Boolean(fixture);
 }
 
@@ -46,6 +47,7 @@ export function deactivateFixture() {
   active = null;
   setDesignSession(null);
   setDesignDrafts(null);
+  setFixtureLight(false);
 }
 
 /** `/api/category/?page=2` from an absolute or relative request URL. */

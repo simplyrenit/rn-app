@@ -104,6 +104,7 @@ export const DevicesSheet = forwardRef<BottomSheetModal, Props>(
                           <Button
                             variant="warning"
                             size="compact"
+                            labelWeight="semibold"
                             loading={signingOut === device.id}
                             disabled={signingOut !== null}
                             onPress={() => onSignOut(device)}

@@ -5,6 +5,10 @@
     <item name="android:editTextBackground">@drawable/rn_edit_text_material</item>
     <item name="colorPrimary">@color/colorPrimary</item>
     <item name="android:statusBarColor">#ffffff</item>
+    <!-- The window shows for a moment between the splash lifting and the first screen
+         drawing. The light theme's default (#fafafa) flashed white in dark mode
+         (ENG-477); this is the splash colour, white or black with the phone. -->
+    <item name="android:windowBackground">@color/splashscreen_background</item>
   </style>
   <style name="ResetEditText" parent="@android:style/Widget.EditText">
     <item name="android:padding">0dp</item>

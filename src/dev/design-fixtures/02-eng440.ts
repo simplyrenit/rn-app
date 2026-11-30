@@ -11,8 +11,12 @@ export const fixtures: Record<string, DevFixture> = {
     params: { phone, verificationType: "phone", design: { code: "482193", wrong: true, resendIn: 24 } },
     responses: {},
   },
-  // sign-in · invalid number. The frame draws +1 (US); the seed has no country, so the app keeps +91 (heat note).
-  "2190:32196": { route: "Welcome", params: { design: { phone: "555 01", error: "Enter a valid mobile number." } }, responses: {} },
+  // sign-in · invalid number: the frame's +1 (US) number (ENG-440-B `design.country`).
+  "2190:32196": {
+    route: "Welcome",
+    params: { design: { phone: "555 01", error: "Enter a valid mobile number.", country: "US" } },
+    responses: {},
+  },
   // your-name · code ran out / account exists: the real path's words and Start again (your-name.tsx MESSAGES).
   "2190:32152": { route: "YourName", params: { design: { firstName: "Asha", lastName: "Kapoor", error: "expired" } }, responses: {} },
   "2190:32174": { route: "YourName", params: { design: { firstName: "Asha", lastName: "Kapoor", error: "exists" } }, responses: {} },

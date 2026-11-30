@@ -1,5 +1,5 @@
-import { Panel } from "@/components/booking/parts";
 import { Text } from "@/components/core";
+import { CheckBox } from "@/components/core/checkbox";
 import { IncludedRow, SetView, Tile, USED_UP_HEADING } from "@/lib/capture";
 import { MIN_TOUCH_TARGET, darkColors, radius, space } from "@/lib/design-tokens";
 import { useTheme } from "@/lib/theme";
@@ -8,14 +8,13 @@ import { Image } from "expo-image";
 import React, { useState } from "react";
 import { Linking, Modal, TouchableOpacity, View } from "react-native";
 import { CameraIcon, CheckCircleIcon, VideoCameraIcon, XMarkIcon } from "react-native-heroicons/outline";
-import { CheckIcon as SolidCheckIcon } from "react-native-heroicons/solid";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 /**
  * The two looks of a set (ENG-434). Both draw no card: title SemiBold 14/20, a note 12/16 at 60%, the photos two to a
  * row 8 apart, each over its label (Regular 12/16 at 70%, 4 below), the column's blocks 8 apart.
- * - default, the customer's (06 2090:20802): columns 12 apart, photos 60 high r12, the video a 42-high outlined row
- *   (video icon 20, SemiBold 12/16).
+ * - default, the customer's (06 2090:20802): columns 12 apart, photos 60 high r12, labels centred, the video a 42-high
+ *   outlined row (video icon 20, SemiBold 12/16).
  * - `shop` (09 2094:23454, 2096:27556): columns 16 apart, photos 56 high r8, a photo not taken yet a white tile with a
  *   dashed 1pt `line` and no icon, the video a 16-high line (video icon 16, 6, Medium 12/16), and a column with no note keeps
  *   its 16pt line when the other has one, so the photos stay level.
@@ -96,7 +95,7 @@ function PhotoTile({ tile, onOpen, variant }: { tile: Tile; onOpen: (tile: Tile)
         </View>
       )}
       {/* No line limit: the tile is about 78 pt wide, so "Label or serial number" needs two lines, and a cut label hides which shot it is. */}
-      <Text fontSize="text-xs" tone="body">
+      <Text fontSize="text-xs" tone="body" style={variant === "shop" ? undefined : { textAlign: "center" }}>
         {tile.label}
       </Text>
     </TouchableOpacity>
@@ -212,9 +211,11 @@ export function IncludedList({ rows, variant }: { rows: IncludedRow[]; variant?:
   if (rows.length === 0) return null;
   const kept = rows.filter((row) => !row.usedUp);
   const usedUp = rows.filter((row) => row.usedUp);
-  const List = variant === "shop" ? ShopIncluded : IncludedPanel;
+  const shop = variant === "shop";
+  const List = shop ? ShopIncluded : IncludedTicks;
   return (
-    <View style={{ gap: space.sm }}>
+    // 06 2090:20935: the header and the rows 12 apart; the shop's keeps its 8.
+    <View style={{ gap: shop ? space.sm : 12 }}>
       <Text role="sectionTitle" accessibilityRole="header">
         What's included
       </Text>
@@ -278,50 +279,36 @@ function ShopIncluded({ rows }: { rows: IncludedRow[] }) {
   );
 }
 
-function IncludedPanel({ rows }: { rows: IncludedRow[] }) {
-  const { color } = useTheme();
+/**
+ * The customer's rows (06 2090:20935): no card, 12 apart, each aligned to the top: the tick, 12, the item Regular 16/24
+ * and the other person's note Medium 12/16 in `warning`, 2 under. The tick is the kit CheckBox at 24 (r6, brand fill,
+ * white 16 check), its 44 target laid out as 24 by a −10 margin as `ring.tsx`'s LineTick does, and inert: the row is the
+ * accessible element, and nothing here is pressed. An item this phone left unticked (no frame draws one) is the same box
+ * unticked.
+ */
+function IncludedTicks({ rows }: { rows: IncludedRow[] }) {
   return (
-    <Panel>
-      {rows.map((row, index) => (
-        <View
-          key={row.item}
-          accessible
-          accessibilityLabel={rowLabel(row)}
-          style={{
-            flexDirection: "row",
-            alignItems: "center",
-            gap: space.md,
-            minHeight: MIN_TOUCH_TARGET,
-            paddingHorizontal: space.md,
-            paddingVertical: space.sm,
-            borderTopWidth: index === 0 ? 0 : 1,
-            borderTopColor: color.line,
-          }}
-        >
+    <View style={{ gap: 12 }}>
+      {rows.map((row) => (
+        <View key={row.item} accessible accessibilityLabel={rowLabel(row)} style={{ flexDirection: "row", alignItems: "flex-start", gap: 12 }}>
           <View
-            style={{
-              width: 24,
-              height: 24,
-              borderRadius: radius.full,
-              backgroundColor: row.ticked ? color.successWash : "transparent",
-              borderWidth: row.ticked ? 0 : 1.5,
-              borderColor: color.inputLine,
-              alignItems: "center",
-              justifyContent: "center",
-            }}
+            pointerEvents="none"
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            style={{ width: 44, height: 44, margin: -10, paddingLeft: 10 }}
           >
-            {row.ticked ? <SolidCheckIcon size={14} color={color.success} /> : null}
+            <CheckBox size={24} checked={row.ticked} onPress={() => undefined} />
           </View>
-          <View style={{ flex: 1 }}>
+          <View style={{ flex: 1, gap: 2 }}>
             <Text fontSize="text-md">{row.item}</Text>
             {row.note ? (
-              <Text fontSize="text-xs" tone="warning">
+              <Text fontSize="text-xs" fontWeight="font-medium" tone="warning">
                 {row.note}
               </Text>
             ) : null}
           </View>
         </View>
       ))}
-    </Panel>
+    </View>
   );
 }

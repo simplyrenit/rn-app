@@ -175,12 +175,12 @@ export function ShopBookingsView({ bottomPad, design }: { bottomPad: number; des
           {SHOP_TABS.map(({ key, label }) => {
             const selected = key === tab;
             const count = counts.data?.[key];
-            // The frames draw the count in the label, two spaces after it ("Ready  3").
-            const label_ = count === undefined ? label : `${label}  ${count}`;
             return (
               <Chip
                 key={key}
-                label={label_}
+                // The frames draw the count in the label's run, two spaces after it ("Ready  3"), in textDim.
+                label={label}
+                count={count === undefined ? undefined : String(count)}
                 selected={selected}
                 accessibilityRole="tab"
                 accessibilityLabel={count === undefined ? label : `${label}, ${count}`}

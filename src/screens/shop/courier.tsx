@@ -376,6 +376,7 @@ export function CourierPack({ booking, courier, receivedAt, design }: Props) {
               addLabel={photos.length > 0 ? "Take it again" : "Photo of the bag at the bike"}
               disabled={running !== null}
               max={1}
+              layout="r5"
             />
             {!courier.seal ? (
               // The desk may name the rider before Packed; the bag goes only once it is sealed.

@@ -4,7 +4,7 @@ import { useKeyboardInset } from "@/lib/use-keyboard-inset";
 import React from "react";
 import { StyleProp, View, ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Button, useButtonLabelColor } from "./button";
+import { Button, ButtonTone, resolveButtonStyle, useButtonLabelColor } from "./button";
 import { Text } from "./text";
 
 /** One button in a kit bar or sheet footer. */
@@ -22,11 +22,16 @@ export interface BarAction {
    * 2089:23201; "Continue with self pickup", 2089:28473).
    */
   labelSize?: "compact";
-  /** The primary drawn as the kit's neutral Secondary (outline, black label) while the body carries the main action
-   * (05 2172:31760, under Re-verify). */
+  /** The primary drawn as a kit Secondary while the body carries the main action: in a `BottomBar` the neutral one
+   * (black label; 05 2172:31760, under Re-verify), in a `SheetFooter` the brand one (07 2089:29262 "Try again"). */
   variant?: "outline";
   /** `cta-text` secondary only: the link in `dangerStrong` ("Report a problem", 09 2096:26964). */
   tone?: "danger";
+  /**
+   * `cta-text` secondary only: while blocked (disabled or loading), the link in `brandPanelLine` (#CAC8F7, 10
+   * 2094:24997 "I'll fill it in myself") instead of the kit's `textDim`.
+   */
+  disabledTone?: "brandPanelLine";
 }
 
 export type BottomBarLayout =
@@ -94,16 +99,37 @@ function PrimaryButton({ action, style }: { action: BarAction; style?: StyleProp
       // `compact` is a 44 box; the kit keeps the bar's 52.
       style={[{ paddingHorizontal: 0 }, action.labelSize === "compact" && { minHeight: 52 }, style]}
     >
-      {action.variant ? <OutlineLabel label={action.label} /> : action.label}
+      {action.variant ? <OutlineLabel label={action.label} tone="neutral" /> : action.label}
     </Button>
   );
 }
 
-/** 2172:31760: the outlined bar primary keeps the Primary's 16/24 SemiBold label, in the button's resolved colour. */
-function OutlineLabel({ label }: { label: string }) {
-  const color = useButtonLabelColor("outline", "neutral");
+/**
+ * The outlined bar primary keeps the Primary's 16/24 SemiBold label (2172:31760; 07 2089:29262 "Try again"; 33745
+ * "Go back"), in the colour the enclosing `Button` resolved. `tone` is only the fallback outside a `Button`. The one
+ * copy: `BottomBar`, `SheetFooter` and `fault-report.tsx` all import it.
+ */
+export function OutlineLabel({ label, tone }: { label: string; tone?: ButtonTone }) {
+  const color = useButtonLabelColor("outline", tone);
   return (
     <Text fontSize="text-md" fontWeight="font-semibold" lineHeight={24} style={{ color, textAlign: "center" }}>
+      {label}
+    </Text>
+  );
+}
+
+/** The ghost link's own label (14/21 Bold) in `brandPanelLine`: `BarAction.disabledTone` while the link is blocked. */
+function PanelLineLabel({ label }: { label: string }) {
+  const { color, isDark } = useTheme();
+  const { label: metrics } = resolveButtonStyle({ variant: "ghost", size: "default", blocked: true }, color, isDark);
+  return (
+    <Text
+      fontSize={metrics.fontSize}
+      fontWeight={metrics.fontWeight}
+      lineHeight={metrics.lineHeight}
+      // `brandPanelLine` is #292929 in dark, unreadable on the black bar: the kit's blocked colour instead.
+      style={{ color: isDark ? color.textDim : color.brandPanelLine, textAlign: "center" }}
+    >
       {label}
     </Text>
   );
@@ -200,9 +226,13 @@ export function BottomBar({
                 onPress={secondary.onPress}
                 disabled={secondary.disabled}
                 loading={secondary.loading}
-                accessibilityLabel={secondary.accessibilityLabel}
+                accessibilityLabel={secondary.accessibilityLabel ?? secondary.label}
               >
-                {secondary.label}
+                {secondary.disabledTone && (secondary.disabled || secondary.loading) ? (
+                  <PanelLineLabel label={secondary.label} />
+                ) : (
+                  secondary.label
+                )}
               </Button>
             ) : null}
           </>

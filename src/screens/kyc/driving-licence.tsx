@@ -106,6 +106,12 @@ export default function KycDrivingLicenceScreen() {
             : StackActions.replace("KycStatus", fromBooking ? { source: "booking" } : undefined)
         );
         return;
+      case "licence_in_review":
+        // ENG-471: a check is already waiting for review (another device, or a stale status). Nothing was sent to the
+        // vendor; show where it stands, as for a submit that went to review.
+        setAnswer({ state: "awaiting_review", classes: [], valid_until: null });
+        queryClient.invalidateQueries(["kyc", "status"]);
+        return;
       case "already_verified":
         toast.info("Your driving licence is already verified");
         queryClient.invalidateQueries(["kyc", "status"]);
@@ -166,6 +172,7 @@ export default function KycDrivingLicenceScreen() {
         : result.ok
           ? ({ icon: "shield-solid", tone: "brand" } as const)
           : ({ icon: "exclamation", tone: "warning" } as const);
+    const done = fromBooking ? "Back to your booking" : "Done";
     return (
       <NonScrollableContainer>
         {header}
@@ -181,16 +188,19 @@ export default function KycDrivingLicenceScreen() {
           </View>
         </ScrollView>
         <BottomBar
+          layout={result.renew ? "cta-text" : "full-cta"}
           primary={{
-            label: result.ok ? (fromBooking ? "Back to your booking" : "Done") : "Try again",
-            // Try again: back to the form, with what was typed still in it.
-            onPress: result.ok
-              ? () => navigation.goBack()
-              : () => {
-                  setAnswer(undefined);
-                  setForm(true);
-                },
+            label: result.renew ? "Check again" : result.ok ? done : "Try again",
+            // Try again or Check again (ENG-470, the last 30 days): back to the form, with what was typed still in it.
+            onPress:
+              result.ok && !result.renew
+                ? () => navigation.goBack()
+                : () => {
+                    setAnswer(undefined);
+                    setForm(true);
+                  },
           }}
+          secondary={result.renew ? { label: done, onPress: () => navigation.goBack() } : undefined}
         />
       </NonScrollableContainer>
     );
