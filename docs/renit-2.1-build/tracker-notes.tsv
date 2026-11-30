@@ -526,7 +526,7 @@
 2089:22073	android	fail-heatmap	Hand split 3.45% counts the backdrop and the sheet 22pt higher (it ends above the 44pt navigation bar); sheet box 2.64%: Android's line pitch drifts the rows about 2pt by the sheet's foot, layout clean (diffs/android/2089-22073.sheet).
 2089:29135	ios	fail-heatmap	ENG-440-B: hand split (B=113, ref bottom 21) 3.91% counts the backdrop and the 13pt inset offset; sheet box 0.43%, clean (diffs/ios/2089-29135.sheet).
 2089:29135	android	fail-heatmap	Hand split 3.13% as 22073; sheet box 2.07%: Android line pitch only, layout clean (diffs/android/2089-29135.sheet).
-2089:29262	ios	fail-heatmap	ENG-440-B: sheet box 1.37% (was 17.65%): Try again is outlined now, but in the neutral look (black label, grey edge) where the frame draws the kit Secondary (brand label, #CAC8F7 edge); SheetFooter passes tone="neutral" (core/sheet-footer.tsx). The rest of the sheet is clean; hand split 4.63% also counts the backdrop and the 13pt inset offset.
+2089:29262	ios	fail-heatmap	ENG-440-B: sheet box 1.03% (was 17.65%), clean: Try again is the kit Secondary (brand label, #CAC8F7 edge) as drawn; hand split 4.63% also counts the backdrop and the 13pt inset offset.
 2089:29262	android	fail	Sheet box 18.98%: as iOS (SheetFooter outline primary, ENG-433).
 2089:29085	ios	pass	0.23%, clean.
 2089:29085	android	pass	1.29% on the OnePlus (390dp override): only Android text rendering differs.
@@ -671,7 +671,7 @@
 2096:30773	ios	fail-heatmap	Kept from ENG-438 (keyboard and typing state; no ENG-440 change on this screen): typed 9876543210 shows unspaced vs the frame's 98765 43210; pre-fill reads 8765 43210.
 2089:31227	ios	fail-heatmap	Kept the ENG-438 hand F+type diff (0.39%): the default checkbox (offLine line, text at x34) is at frame y854, below the first screen; its look is checked on 2089:31157 (0.32%). Left: Change kept, the caret, typed PIN in text colour.
 2097:28985	ios	pass	Sheet strip only (kept from ENG-438, 0.40%): the default-address checkbox is behind the scrim; its new edge is checked on 2089:31157 (0.32%).
-2190:32196	ios	fail-heatmap	ENG-440-B: 5.46% (was 6.03%) top-aligned; the stack is bottom-anchored, and bottom-aligned (split B=564) it is 1.54%: +1 and the number are drawn; left: the flag is two missing-glyph boxes (the simulator runtime has no emoji font, not an app bug) and the Continue label is 16 where the frame draws 14.
+2190:32196	ios	fail-heatmap	ENG-440-B: 5.46% (was 6.03%) top-aligned; the stack is bottom-anchored, and bottom-aligned (split B=564) it is 1.54%: +1 and the number are drawn; left: the flag is two missing-glyph boxes (the simulator runtime has no emoji font, not an app bug) and the Continue label is now 14/21 Bold as drawn.
 2168:31577	ios	pass	ENG-459's checklist is in: first screen 0.50% with the bar split (--ref-height 995 --split-bottom 84 --ref-bottom 21).
 2168:31080	ios	fail-heatmap	First screen 0.38% with the bar split (1186-high frame: --ref-height 1186 --split-bottom 85 --ref-bottom 21; ENG-440 re-run). The disabled Add uses the kit disabled look.
 2090:20802	ios	fail-heatmap	ENG-440-B: 7.39% (was 8.03%): the tile photo is the fixture's square crop where the frame's 78x60 tile shows a wider view (fixture photo); What's included (no card, kit ticks) and the tile captions now line up; the "See all" link is not drawn (no such action in code); the small print over the bar sits on the device's bar (seam).
