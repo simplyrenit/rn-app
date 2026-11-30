@@ -1,0 +1,2285 @@
+{
+ "nodes": [
+  {
+   "id": "2179:31785",
+   "name": "sign-in · NEW (phone first, one screen for sign-up + login)",
+   "type": "FRAME",
+   "x": 80,
+   "y": 140,
+   "width": 390,
+   "height": 844,
+   "fill": "#FFFFFF",
+   "children": [
+    {
+     "id": "2179:31786",
+     "name": "Status Bar",
+     "type": "FRAME",
+     "x": 0,
+     "y": 0,
+     "width": 390,
+     "height": 54,
+     "fill": null,
+     "children": [
+      {
+       "id": "2179:31787",
+       "name": "Time",
+       "type": "FRAME",
+       "x": 0,
+       "y": 0,
+       "width": 136.95,
+       "height": 54,
+       "fill": null,
+       "children": [
+        {
+         "id": "2179:31788",
+         "name": "Time",
+         "type": "TEXT",
+         "x": 50.61,
+         "y": 18.34,
+         "width": 37,
+         "height": 22,
+         "fill": "#000000",
+         "characters": "9:41",
+         "fontSize": 17,
+         "fontName": "mixed",
+         "lineHeight": {
+          "unit": "PIXELS",
+          "value": 22
+         },
+         "letterSpacing": {
+          "unit": "PIXELS",
+          "value": 0
+         },
+         "fills": [
+          {
+           "type": "SOLID",
+           "color": "#000000",
+           "opacity": 1
+          }
+         ],
+         "children": []
+        }
+       ]
+      },
+      {
+       "id": "2179:31789",
+       "name": "Levels",
+       "type": "FRAME",
+       "x": 248.09,
+       "y": 0,
+       "width": 141.91,
+       "height": 54,
+       "fill": null,
+       "children": [
+        {
+         "id": "2179:31790",
+         "name": "Battery",
+         "type": "GROUP",
+         "x": 82,
+         "y": 23,
+         "width": 27.33,
+         "height": 13,
+         "fill": null,
+         "children": [
+          {
+           "id": "2179:31791",
+           "name": "Border",
+           "type": "RECTANGLE",
+           "x": 82,
+           "y": 23,
+           "width": 25,
+           "height": 13,
+           "fill": null,
+           "children": []
+          },
+          {
+           "id": "2179:31792",
+           "name": "Cap",
+           "type": "VECTOR",
+           "x": 108,
+           "y": 27.78,
+           "width": 1.33,
+           "height": 4.08,
+           "fill": "#000000",
+           "children": []
+          },
+          {
+           "id": "2179:31793",
+           "name": "Capacity",
+           "type": "RECTANGLE",
+           "x": 84,
+           "y": 25,
+           "width": 21,
+           "height": 9,
+           "fill": "#000000",
+           "children": []
+          }
+         ]
+        },
+        {
+         "id": "2179:31794",
+         "name": "Wifi",
+         "type": "VECTOR",
+         "x": 57.7,
+         "y": 23.64,
+         "width": 17.14,
+         "height": 12.33,
+         "fill": "#000000",
+         "children": []
+        },
+        {
+         "id": "2179:31795",
+         "name": "Cellular Connection",
+         "type": "VECTOR",
+         "x": 31,
+         "y": 23.54,
+         "width": 19.2,
+         "height": 12.23,
+         "fill": "#000000",
+         "children": []
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "2179:31796",
+     "name": "Illustration",
+     "type": "FRAME",
+     "x": 0,
+     "y": 62,
+     "width": 390,
+     "height": 202,
+     "fill": null,
+     "children": [
+      {
+       "id": "2179:31797",
+       "name": "Illustration art",
+       "type": "FRAME",
+       "x": 0,
+       "y": 0,
+       "width": 390,
+       "height": 342,
+       "fill": null,
+       "children": [
+        {
+         "id": "2179:31798",
+         "name": "Frame 3442",
+         "type": "FRAME",
+         "x": 65,
+         "y": 0,
+         "width": 258,
+         "height": 352,
+         "fill": "#FFFFFF",
+         "children": []
+        },
+        {
+         "id": "2179:31799",
+         "name": "Frame 3445",
+         "type": "FRAME",
+         "x": 75,
+         "y": 10,
+         "width": 238,
+         "height": 310,
+         "fill": "#FFFFFF",
+         "children": [
+          {
+           "id": "2179:31800",
+           "name": "Logo",
+           "type": "FRAME",
+           "x": 93.17,
+           "y": 24,
+           "width": 51.65,
+           "height": 58.5,
+           "fill": null,
+           "layout": {
+            "mode": "VERTICAL",
+            "paddingTop": 0,
+            "paddingRight": 0,
+            "paddingBottom": 0,
+            "paddingLeft": 0,
+            "itemSpacing": 4.5,
+            "primaryAxisAlignItems": "CENTER",
+            "counterAxisAlignItems": "CENTER"
+           },
+           "children": [
+            {
+             "id": "2179:31801",
+             "name": "Logo",
+             "type": "INSTANCE",
+             "x": 7.83,
+             "y": 0,
+             "width": 36,
+             "height": 36,
+             "fill": null,
+             "mainComponent": {
+              "name": "Logo",
+              "componentSetName": null
+             },
+             "componentProperties": {},
+             "children": [
+              {
+               "id": "I2179:31801;313:4964",
+               "name": "Union",
+               "type": "BOOLEAN_OPERATION",
+               "x": 3,
+               "y": 3,
+               "width": 29.9,
+               "height": 30,
+               "fill": "#635BE8",
+               "children": [
+                {
+                 "id": "I2179:31801;313:4965",
+                 "name": "Vector",
+                 "type": "VECTOR",
+                 "x": 3,
+                 "y": 3,
+                 "width": 29.9,
+                 "height": 18.83,
+                 "fill": "#F97316",
+                 "children": []
+                },
+                {
+                 "id": "I2179:31801;313:4966",
+                 "name": "Vector",
+                 "type": "VECTOR",
+                 "x": 22.39,
+                 "y": 19.67,
+                 "width": 8.09,
+                 "height": 8.73,
+                 "fill": "#F97316",
+                 "children": []
+                },
+                {
+                 "id": "I2179:31801;313:4967",
+                 "name": "Vector",
+                 "type": "VECTOR",
+                 "x": 19.6,
+                 "y": 22.53,
+                 "width": 5.11,
+                 "height": 9.67,
+                 "fill": "#F97316",
+                 "children": []
+                },
+                {
+                 "id": "I2179:31801;313:4968",
+                 "name": "Vector",
+                 "type": "VECTOR",
+                 "x": 14.17,
+                 "y": 24.14,
+                 "width": 5.32,
+                 "height": 8.86,
+                 "fill": "#F97316",
+                 "children": []
+                },
+                {
+                 "id": "I2179:31801;313:4969",
+                 "name": "Vector",
+                 "type": "VECTOR",
+                 "x": 7.6,
+                 "y": 22.48,
+                 "width": 8.63,
+                 "height": 8.11,
+                 "fill": "#F97316",
+                 "children": []
+                },
+                {
+                 "id": "I2179:31801;313:4970",
+                 "name": "Vector",
+                 "type": "VECTOR",
+                 "x": 3.8,
+                 "y": 19.66,
+                 "width": 9.7,
+                 "height": 5.15,
+                 "fill": "#F97316",
+                 "children": []
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "id": "2179:31802",
+             "name": "Renit",
+             "type": "GROUP",
+             "x": 0,
+             "y": 40.5,
+             "width": 51.65,
+             "height": 18,
+             "fill": null,
+             "children": [
+              {
+               "id": "2179:31803",
+               "name": "Vector",
+               "type": "VECTOR",
+               "x": 45.21,
+               "y": 42.54,
+               "width": 6.44,
+               "height": 15.67,
+               "fill": "#000000",
+               "children": []
+              },
+              {
+               "id": "2179:31804",
+               "name": "Vector",
+               "type": "VECTOR",
+               "x": 40.88,
+               "y": 40.5,
+               "width": 2.53,
+               "height": 17.71,
+               "fill": "#000000",
+               "children": []
+              },
+              {
+               "id": "2179:31805",
+               "name": "Vector",
+               "type": "VECTOR",
+               "x": 27.49,
+               "y": 45.98,
+               "width": 10.43,
+               "height": 12.22,
+               "fill": "#000000",
+               "children": []
+              },
+              {
+               "id": "2179:31806",
+               "name": "Vector",
+               "type": "VECTOR",
+               "x": 13.66,
+               "y": 45.98,
+               "width": 11.12,
+               "height": 12.52,
+               "fill": "#000000",
+               "children": []
+              },
+              {
+               "id": "2179:31807",
+               "name": "Vector",
+               "type": "VECTOR",
+               "x": 0,
+               "y": 40.6,
+               "width": 12.47,
+               "height": 17.61,
+               "fill": "#000000",
+               "children": []
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "id": "2179:31808",
+         "name": "Frame 7711",
+         "type": "FRAME",
+         "x": 37.99,
+         "y": 117,
+         "width": 314.02,
+         "height": 240.11,
+         "fill": null,
+         "layout": {
+          "mode": "VERTICAL",
+          "paddingTop": 0,
+          "paddingRight": 0,
+          "paddingBottom": 0,
+          "paddingLeft": 0,
+          "itemSpacing": 9,
+          "primaryAxisAlignItems": "MIN",
+          "counterAxisAlignItems": "MIN"
+         },
+         "children": [
+          {
+           "id": "2179:31809",
+           "name": "Frame 3446",
+           "type": "FRAME",
+           "x": 0,
+           "y": 0,
+           "width": 314.02,
+           "height": 74.04,
+           "fill": "#FFFFFF",
+           "layout": {
+            "mode": "VERTICAL",
+            "paddingTop": 11.02,
+            "paddingRight": 11.02,
+            "paddingBottom": 11.02,
+            "paddingLeft": 11.02,
+            "itemSpacing": 7.35,
+            "primaryAxisAlignItems": "MIN",
+            "counterAxisAlignItems": "MIN"
+           },
+           "children": [
+            {
+             "id": "2179:31810",
+             "name": "Frame 3429",
+             "type": "FRAME",
+             "x": 11.02,
+             "y": 11.02,
+             "width": 291.98,
+             "height": 52,
+             "fill": "#FFFFFF",
+             "layout": {
+              "mode": "HORIZONTAL",
+              "paddingTop": 0,
+              "paddingRight": 0,
+              "paddingBottom": 0,
+              "paddingLeft": 0,
+              "itemSpacing": 5.65,
+              "primaryAxisAlignItems": "MIN",
+              "counterAxisAlignItems": "MIN"
+             },
+             "children": [
+              {
+               "id": "2179:31811",
+               "name": "Frame 3432",
+               "type": "FRAME",
+               "x": 0,
+               "y": 0,
+               "width": 52,
+               "height": 52,
+               "fill": "#F5F5F5",
+               "children": [
+                {
+                 "id": "2179:31812",
+                 "name": "Rectangle 5",
+                 "type": "RECTANGLE",
+                 "x": -0.01,
+                 "y": -0.02,
+                 "width": 52,
+                 "height": 52,
+                 "fill": null,
+                 "children": []
+                }
+               ]
+              },
+              {
+               "id": "2179:31813",
+               "name": "Frame 3431",
+               "type": "FRAME",
+               "x": 57.65,
+               "y": 0,
+               "width": 234.33,
+               "height": 49,
+               "fill": null,
+               "layout": {
+                "mode": "VERTICAL",
+                "paddingTop": 0,
+                "paddingRight": 0,
+                "paddingBottom": 0,
+                "paddingLeft": 0,
+                "itemSpacing": 0,
+                "primaryAxisAlignItems": "CENTER",
+                "counterAxisAlignItems": "MIN"
+               },
+               "children": [
+                {
+                 "id": "2179:31814",
+                 "name": "Iphone 15",
+                 "type": "TEXT",
+                 "x": 0,
+                 "y": 0,
+                 "width": 52,
+                 "height": 17,
+                 "fill": "#000000",
+                 "characters": "iPhone 15",
+                 "fontSize": 11.300700187683105,
+                 "fontName": {
+                  "family": "Plus Jakarta Sans",
+                  "style": "Bold"
+                 },
+                 "lineHeight": {
+                  "unit": "PERCENT",
+                  "value": 150
+                 },
+                 "letterSpacing": {
+                  "unit": "PERCENT",
+                  "value": 0
+                 },
+                 "fills": [
+                  {
+                   "type": "SOLID",
+                   "color": "#000000",
+                   "opacity": 1
+                  }
+                 ],
+                 "children": []
+                },
+                {
+                 "id": "2179:31815",
+                 "name": "Goregaon, Mumbai",
+                 "type": "TEXT",
+                 "x": 0,
+                 "y": 17,
+                 "width": 91,
+                 "height": 15,
+                 "fill": "#000000",
+                 "characters": "Goregaon, Mumbai",
+                 "fontSize": 9.88811206817627,
+                 "fontName": {
+                  "family": "Plus Jakarta Sans",
+                  "style": "Regular"
+                 },
+                 "lineHeight": {
+                  "unit": "PERCENT",
+                  "value": 150
+                 },
+                 "letterSpacing": {
+                  "unit": "PERCENT",
+                  "value": 0
+                 },
+                 "fills": [
+                  {
+                   "type": "SOLID",
+                   "color": "#000000",
+                   "opacity": 0.7
+                  }
+                 ],
+                 "children": []
+                },
+                {
+                 "id": "2179:31816",
+                 "name": "Frame 20",
+                 "type": "FRAME",
+                 "x": 0,
+                 "y": 32,
+                 "width": 53.41,
+                 "height": 17,
+                 "fill": null,
+                 "layout": {
+                  "mode": "HORIZONTAL",
+                  "paddingTop": 0,
+                  "paddingRight": 0,
+                  "paddingBottom": 0,
+                  "paddingLeft": 0,
+                  "itemSpacing": 1.41,
+                  "primaryAxisAlignItems": "MIN",
+                  "counterAxisAlignItems": "MAX"
+                 },
+                 "children": [
+                  {
+                   "id": "2179:31817",
+                   "name": "₹550",
+                   "type": "TEXT",
+                   "x": 0,
+                   "y": 0,
+                   "width": 30,
+                   "height": 17,
+                   "fill": "#000000",
+                   "characters": "₹550",
+                   "fontSize": 11.300700187683105,
+                   "fontName": {
+                    "family": "Plus Jakarta Sans",
+                    "style": "Bold"
+                   },
+                   "lineHeight": {
+                    "unit": "PERCENT",
+                    "value": 150
+                   },
+                   "letterSpacing": {
+                    "unit": "PERCENT",
+                    "value": 0
+                   },
+                   "fills": [
+                    {
+                     "type": "SOLID",
+                     "color": "#000000",
+                     "opacity": 1
+                    }
+                   ],
+                   "children": []
+                  },
+                  {
+                   "id": "2179:31818",
+                   "name": "/day",
+                   "type": "TEXT",
+                   "x": 31.41,
+                   "y": 2,
+                   "width": 22,
+                   "height": 15,
+                   "fill": "#000000",
+                   "characters": "/day",
+                   "fontSize": 9.88811206817627,
+                   "fontName": {
+                    "family": "Plus Jakarta Sans",
+                    "style": "Regular"
+                   },
+                   "lineHeight": {
+                    "unit": "PERCENT",
+                    "value": 150
+                   },
+                   "letterSpacing": {
+                    "unit": "PERCENT",
+                    "value": 0
+                   },
+                   "fills": [
+                    {
+                     "type": "SOLID",
+                     "color": "#000000",
+                     "opacity": 0.6
+                    }
+                   ],
+                   "children": []
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "id": "2179:31819",
+           "name": "Frame 3448",
+           "type": "FRAME",
+           "x": 0,
+           "y": 83.04,
+           "width": 314.02,
+           "height": 74.04,
+           "fill": "#FFFFFF",
+           "layout": {
+            "mode": "VERTICAL",
+            "paddingTop": 11.02,
+            "paddingRight": 11.02,
+            "paddingBottom": 11.02,
+            "paddingLeft": 11.02,
+            "itemSpacing": 7.35,
+            "primaryAxisAlignItems": "MIN",
+            "counterAxisAlignItems": "MIN"
+           },
+           "children": [
+            {
+             "id": "2179:31820",
+             "name": "Frame 3429",
+             "type": "FRAME",
+             "x": 11.02,
+             "y": 11.02,
+             "width": 291.98,
+             "height": 52,
+             "fill": "#FFFFFF",
+             "layout": {
+              "mode": "HORIZONTAL",
+              "paddingTop": 0,
+              "paddingRight": 0,
+              "paddingBottom": 0,
+              "paddingLeft": 0,
+              "itemSpacing": 5.65,
+              "primaryAxisAlignItems": "MIN",
+              "counterAxisAlignItems": "MIN"
+             },
+             "children": [
+              {
+               "id": "2179:31821",
+               "name": "Frame 3432",
+               "type": "FRAME",
+               "x": 0,
+               "y": 0,
+               "width": 52,
+               "height": 52,
+               "fill": "#F5F5F5",
+               "children": [
+                {
+                 "id": "2179:31822",
+                 "name": "Rectangle 4",
+                 "type": "RECTANGLE",
+                 "x": 1.07,
+                 "y": 0.48,
+                 "width": 52,
+                 "height": 52,
+                 "fill": null,
+                 "children": []
+                }
+               ]
+              },
+              {
+               "id": "2179:31823",
+               "name": "Frame 3431",
+               "type": "FRAME",
+               "x": 57.65,
+               "y": 0,
+               "width": 234.33,
+               "height": 49,
+               "fill": null,
+               "layout": {
+                "mode": "VERTICAL",
+                "paddingTop": 0,
+                "paddingRight": 0,
+                "paddingBottom": 0,
+                "paddingLeft": 0,
+                "itemSpacing": 0,
+                "primaryAxisAlignItems": "CENTER",
+                "counterAxisAlignItems": "MIN"
+               },
+               "children": [
+                {
+                 "id": "2179:31824",
+                 "name": "Sofa set",
+                 "type": "TEXT",
+                 "x": 0,
+                 "y": 0,
+                 "width": 46,
+                 "height": 17,
+                 "fill": "#000000",
+                 "characters": "Sofa set",
+                 "fontSize": 11.300700187683105,
+                 "fontName": {
+                  "family": "Plus Jakarta Sans",
+                  "style": "Bold"
+                 },
+                 "lineHeight": {
+                  "unit": "PERCENT",
+                  "value": 150
+                 },
+                 "letterSpacing": {
+                  "unit": "PERCENT",
+                  "value": 0
+                 },
+                 "fills": [
+                  {
+                   "type": "SOLID",
+                   "color": "#000000",
+                   "opacity": 1
+                  }
+                 ],
+                 "children": []
+                },
+                {
+                 "id": "2179:31825",
+                 "name": "Mahim, Mumbai",
+                 "type": "TEXT",
+                 "x": 0,
+                 "y": 17,
+                 "width": 73,
+                 "height": 15,
+                 "fill": "#000000",
+                 "characters": "Mahim, Mumbai",
+                 "fontSize": 9.88811206817627,
+                 "fontName": {
+                  "family": "Plus Jakarta Sans",
+                  "style": "Regular"
+                 },
+                 "lineHeight": {
+                  "unit": "PERCENT",
+                  "value": 150
+                 },
+                 "letterSpacing": {
+                  "unit": "PERCENT",
+                  "value": 0
+                 },
+                 "fills": [
+                  {
+                   "type": "SOLID",
+                   "color": "#000000",
+                   "opacity": 0.7
+                  }
+                 ],
+                 "children": []
+                },
+                {
+                 "id": "2179:31826",
+                 "name": "Frame 20",
+                 "type": "FRAME",
+                 "x": 0,
+                 "y": 32,
+                 "width": 62.41,
+                 "height": 17,
+                 "fill": null,
+                 "layout": {
+                  "mode": "HORIZONTAL",
+                  "paddingTop": 0,
+                  "paddingRight": 0,
+                  "paddingBottom": 0,
+                  "paddingLeft": 0,
+                  "itemSpacing": 1.41,
+                  "primaryAxisAlignItems": "MIN",
+                  "counterAxisAlignItems": "MAX"
+                 },
+                 "children": [
+                  {
+                   "id": "2179:31827",
+                   "name": "₹1,450",
+                   "type": "TEXT",
+                   "x": 0,
+                   "y": 0,
+                   "width": 39,
+                   "height": 17,
+                   "fill": "#000000",
+                   "characters": "₹1,450",
+                   "fontSize": 11.300700187683105,
+                   "fontName": {
+                    "family": "Plus Jakarta Sans",
+                    "style": "Bold"
+                   },
+                   "lineHeight": {
+                    "unit": "PERCENT",
+                    "value": 150
+                   },
+                   "letterSpacing": {
+                    "unit": "PERCENT",
+                    "value": 0
+                   },
+                   "fills": [
+                    {
+                     "type": "SOLID",
+                     "color": "#000000",
+                     "opacity": 1
+                    }
+                   ],
+                   "children": []
+                  },
+                  {
+                   "id": "2179:31828",
+                   "name": "/day",
+                   "type": "TEXT",
+                   "x": 40.41,
+                   "y": 2,
+                   "width": 22,
+                   "height": 15,
+                   "fill": "#000000",
+                   "characters": "/day",
+                   "fontSize": 9.88811206817627,
+                   "fontName": {
+                    "family": "Plus Jakarta Sans",
+                    "style": "Regular"
+                   },
+                   "lineHeight": {
+                    "unit": "PERCENT",
+                    "value": 150
+                   },
+                   "letterSpacing": {
+                    "unit": "PERCENT",
+                    "value": 0
+                   },
+                   "fills": [
+                    {
+                     "type": "SOLID",
+                     "color": "#000000",
+                     "opacity": 0.6
+                    }
+                   ],
+                   "children": []
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "id": "2179:31829",
+           "name": "Frame 3449",
+           "type": "FRAME",
+           "x": 0,
+           "y": 166.07,
+           "width": 314.02,
+           "height": 74.04,
+           "fill": "#FFFFFF",
+           "layout": {
+            "mode": "VERTICAL",
+            "paddingTop": 11.02,
+            "paddingRight": 11.02,
+            "paddingBottom": 11.02,
+            "paddingLeft": 11.02,
+            "itemSpacing": 7.35,
+            "primaryAxisAlignItems": "MIN",
+            "counterAxisAlignItems": "MIN"
+           },
+           "children": [
+            {
+             "id": "2179:31830",
+             "name": "Frame 3429",
+             "type": "FRAME",
+             "x": 11.02,
+             "y": 11.02,
+             "width": 291.98,
+             "height": 52,
+             "fill": "#FFFFFF",
+             "layout": {
+              "mode": "HORIZONTAL",
+              "paddingTop": 0,
+              "paddingRight": 0,
+              "paddingBottom": 0,
+              "paddingLeft": 0,
+              "itemSpacing": 5.65,
+              "primaryAxisAlignItems": "MIN",
+              "counterAxisAlignItems": "MIN"
+             },
+             "children": [
+              {
+               "id": "2179:31831",
+               "name": "Frame 3432",
+               "type": "FRAME",
+               "x": 0,
+               "y": 0,
+               "width": 52,
+               "height": 52,
+               "fill": "#F5F5F5",
+               "children": [
+                {
+                 "id": "2179:31832",
+                 "name": "Rectangle 1",
+                 "type": "RECTANGLE",
+                 "x": 1.38,
+                 "y": 0.64,
+                 "width": 52,
+                 "height": 52,
+                 "fill": null,
+                 "children": []
+                }
+               ]
+              },
+              {
+               "id": "2179:31833",
+               "name": "Frame 3431",
+               "type": "FRAME",
+               "x": 57.65,
+               "y": 0,
+               "width": 234.33,
+               "height": 49,
+               "fill": null,
+               "layout": {
+                "mode": "VERTICAL",
+                "paddingTop": 0,
+                "paddingRight": 0,
+                "paddingBottom": 0,
+                "paddingLeft": 0,
+                "itemSpacing": 0,
+                "primaryAxisAlignItems": "CENTER",
+                "counterAxisAlignItems": "MIN"
+               },
+               "children": [
+                {
+                 "id": "2179:31834",
+                 "name": "Audi R8",
+                 "type": "TEXT",
+                 "x": 0,
+                 "y": 0,
+                 "width": 42,
+                 "height": 17,
+                 "fill": "#000000",
+                 "characters": "Audi R8",
+                 "fontSize": 11.300700187683105,
+                 "fontName": {
+                  "family": "Plus Jakarta Sans",
+                  "style": "Bold"
+                 },
+                 "lineHeight": {
+                  "unit": "PERCENT",
+                  "value": 150
+                 },
+                 "letterSpacing": {
+                  "unit": "PERCENT",
+                  "value": 0
+                 },
+                 "fills": [
+                  {
+                   "type": "SOLID",
+                   "color": "#000000",
+                   "opacity": 1
+                  }
+                 ],
+                 "children": []
+                },
+                {
+                 "id": "2179:31835",
+                 "name": "Bandra, Mumbai",
+                 "type": "TEXT",
+                 "x": 0,
+                 "y": 17,
+                 "width": 76,
+                 "height": 15,
+                 "fill": "#000000",
+                 "characters": "Bandra, Mumbai",
+                 "fontSize": 9.88811206817627,
+                 "fontName": {
+                  "family": "Plus Jakarta Sans",
+                  "style": "Regular"
+                 },
+                 "lineHeight": {
+                  "unit": "PERCENT",
+                  "value": 150
+                 },
+                 "letterSpacing": {
+                  "unit": "PERCENT",
+                  "value": 0
+                 },
+                 "fills": [
+                  {
+                   "type": "SOLID",
+                   "color": "#000000",
+                   "opacity": 0.7
+                  }
+                 ],
+                 "children": []
+                },
+                {
+                 "id": "2179:31836",
+                 "name": "Frame 20",
+                 "type": "FRAME",
+                 "x": 0,
+                 "y": 32,
+                 "width": 66.41,
+                 "height": 17,
+                 "fill": null,
+                 "layout": {
+                  "mode": "HORIZONTAL",
+                  "paddingTop": 0,
+                  "paddingRight": 0,
+                  "paddingBottom": 0,
+                  "paddingLeft": 0,
+                  "itemSpacing": 1.41,
+                  "primaryAxisAlignItems": "MIN",
+                  "counterAxisAlignItems": "MAX"
+                 },
+                 "children": [
+                  {
+                   "id": "2179:31837",
+                   "name": "₹8,000",
+                   "type": "TEXT",
+                   "x": 0,
+                   "y": 0,
+                   "width": 43,
+                   "height": 17,
+                   "fill": "#000000",
+                   "characters": "₹8,000",
+                   "fontSize": 11.300700187683105,
+                   "fontName": {
+                    "family": "Plus Jakarta Sans",
+                    "style": "Bold"
+                   },
+                   "lineHeight": {
+                    "unit": "PERCENT",
+                    "value": 150
+                   },
+                   "letterSpacing": {
+                    "unit": "PERCENT",
+                    "value": 0
+                   },
+                   "fills": [
+                    {
+                     "type": "SOLID",
+                     "color": "#000000",
+                     "opacity": 1
+                    }
+                   ],
+                   "children": []
+                  },
+                  {
+                   "id": "2179:31838",
+                   "name": "/day",
+                   "type": "TEXT",
+                   "x": 44.41,
+                   "y": 2,
+                   "width": 22,
+                   "height": 15,
+                   "fill": "#000000",
+                   "characters": "/day",
+                   "fontSize": 9.88811206817627,
+                   "fontName": {
+                    "family": "Plus Jakarta Sans",
+                    "style": "Regular"
+                   },
+                   "lineHeight": {
+                    "unit": "PERCENT",
+                    "value": 150
+                   },
+                   "letterSpacing": {
+                    "unit": "PERCENT",
+                    "value": 0
+                   },
+                   "fills": [
+                    {
+                     "type": "SOLID",
+                     "color": "#000000",
+                     "opacity": 0.6
+                    }
+                   ],
+                   "children": []
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "id": "2179:31839",
+         "name": "Ramp",
+         "type": "FRAME",
+         "x": 0,
+         "y": 154,
+         "width": 390,
+         "height": 48,
+         "fill": null,
+         "children": []
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "2179:31840",
+     "name": "Slide text",
+     "type": "FRAME",
+     "x": 24,
+     "y": 272,
+     "width": 342,
+     "height": 60,
+     "fill": null,
+     "layout": {
+      "mode": "VERTICAL",
+      "paddingTop": 0,
+      "paddingRight": 0,
+      "paddingBottom": 0,
+      "paddingLeft": 0,
+      "itemSpacing": 8,
+      "primaryAxisAlignItems": "MIN",
+      "counterAxisAlignItems": "CENTER"
+     },
+     "children": [
+      {
+       "id": "2179:31841",
+       "name": "Title",
+       "type": "TEXT",
+       "x": 0,
+       "y": 0,
+       "width": 342,
+       "height": 28,
+       "fill": "#000000",
+       "characters": "Rent anything nearby",
+       "fontSize": 20,
+       "fontName": {
+        "family": "Plus Jakarta Sans",
+        "style": "Bold"
+       },
+       "lineHeight": {
+        "unit": "PIXELS",
+        "value": 28
+       },
+       "letterSpacing": {
+        "unit": "PERCENT",
+        "value": 0
+       },
+       "fills": [
+        {
+         "type": "SOLID",
+         "color": "#000000",
+         "opacity": 1
+        }
+       ],
+       "children": []
+      },
+      {
+       "id": "2179:31842",
+       "name": "Body",
+       "type": "TEXT",
+       "x": 0,
+       "y": 36,
+       "width": 342,
+       "height": 24,
+       "fill": "#000000",
+       "characters": "Sign in or create an account",
+       "fontSize": 16,
+       "fontName": {
+        "family": "Plus Jakarta Sans",
+        "style": "Regular"
+       },
+       "lineHeight": {
+        "unit": "PIXELS",
+        "value": 24
+       },
+       "letterSpacing": {
+        "unit": "PERCENT",
+        "value": 0
+       },
+       "fills": [
+        {
+         "type": "SOLID",
+         "color": "#000000",
+         "opacity": 0.7
+        }
+       ],
+       "children": []
+      },
+      {
+       "id": "2179:31843",
+       "name": "Page dots",
+       "type": "FRAME",
+       "x": 155,
+       "y": 92,
+       "width": 32,
+       "height": 16,
+       "fill": null,
+       "layout": {
+        "mode": "HORIZONTAL",
+        "paddingTop": 8,
+        "paddingRight": 0,
+        "paddingBottom": 0,
+        "paddingLeft": 0,
+        "itemSpacing": 4,
+        "primaryAxisAlignItems": "MIN",
+        "counterAxisAlignItems": "MIN"
+       },
+       "children": [
+        {
+         "id": "2179:31844",
+         "name": "Ellipse",
+         "type": "ELLIPSE",
+         "x": 0,
+         "y": 8,
+         "width": 8,
+         "height": 8,
+         "fill": "#635BE8",
+         "children": []
+        },
+        {
+         "id": "2179:31845",
+         "name": "Ellipse",
+         "type": "ELLIPSE",
+         "x": 12,
+         "y": 8,
+         "width": 8,
+         "height": 8,
+         "fill": "#E6E6E6",
+         "children": []
+        },
+        {
+         "id": "2179:31846",
+         "name": "Ellipse",
+         "type": "ELLIPSE",
+         "x": 24,
+         "y": 8,
+         "width": 8,
+         "height": 8,
+         "fill": "#E6E6E6",
+         "children": []
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "2179:31847",
+     "name": "Sign-in",
+     "type": "FRAME",
+     "x": 24,
+     "y": 352,
+     "width": 342,
+     "height": 462,
+     "fill": null,
+     "layout": {
+      "mode": "VERTICAL",
+      "paddingTop": 0,
+      "paddingRight": 0,
+      "paddingBottom": 0,
+      "paddingLeft": 0,
+      "itemSpacing": 16,
+      "primaryAxisAlignItems": "MIN",
+      "counterAxisAlignItems": "MIN"
+     },
+     "children": [
+      {
+       "id": "2179:31872",
+       "name": "NEW · Phone field (+91 prefix)",
+       "type": "FRAME",
+       "x": 0,
+       "y": 0,
+       "width": 342,
+       "height": 76,
+       "fill": null,
+       "layout": {
+        "mode": "VERTICAL",
+        "paddingTop": 0,
+        "paddingRight": 0,
+        "paddingBottom": 0,
+        "paddingLeft": 0,
+        "itemSpacing": 8,
+        "primaryAxisAlignItems": "MIN",
+        "counterAxisAlignItems": "MIN"
+       },
+       "children": [
+        {
+         "id": "2179:31873",
+         "name": "Label",
+         "type": "TEXT",
+         "x": 0,
+         "y": 0,
+         "width": 101,
+         "height": 20,
+         "fill": "#000000",
+         "characters": "Mobile number",
+         "fontSize": 14,
+         "fontName": {
+          "family": "Plus Jakarta Sans",
+          "style": "SemiBold"
+         },
+         "lineHeight": {
+          "unit": "PIXELS",
+          "value": 20
+         },
+         "letterSpacing": {
+          "unit": "PERCENT",
+          "value": 0
+         },
+         "fills": [
+          {
+           "type": "SOLID",
+           "color": "#000000",
+           "opacity": 1
+          }
+         ],
+         "children": []
+        },
+        {
+         "id": "2179:31874",
+         "name": "Input",
+         "type": "FRAME",
+         "x": 0,
+         "y": 28,
+         "width": 342,
+         "height": 48,
+         "fill": "#FFFFFF",
+         "layout": {
+          "mode": "HORIZONTAL",
+          "paddingTop": 0,
+          "paddingRight": 16,
+          "paddingBottom": 0,
+          "paddingLeft": 16,
+          "itemSpacing": 12,
+          "primaryAxisAlignItems": "MIN",
+          "counterAxisAlignItems": "CENTER"
+         },
+         "children": [
+          {
+           "id": "2179:31877",
+           "name": "Country code",
+           "type": "FRAME",
+           "x": 17,
+           "y": 12,
+           "width": 74,
+           "height": 24,
+           "fill": null,
+           "layout": {
+            "mode": "HORIZONTAL",
+            "paddingTop": 0,
+            "paddingRight": 0,
+            "paddingBottom": 0,
+            "paddingLeft": 0,
+            "itemSpacing": 6,
+            "primaryAxisAlignItems": "MIN",
+            "counterAxisAlignItems": "CENTER"
+           },
+           "children": [
+            {
+             "id": "2179:31878",
+             "name": "🇮🇳",
+             "type": "TEXT",
+             "x": 0,
+             "y": 0,
+             "width": 16,
+             "height": 24,
+             "fill": "#000000",
+             "characters": "🇮🇳",
+             "fontSize": 16,
+             "fontName": {
+              "family": "Plus Jakarta Sans",
+              "style": "Regular"
+             },
+             "lineHeight": {
+              "unit": "PIXELS",
+              "value": 24
+             },
+             "letterSpacing": {
+              "unit": "PERCENT",
+              "value": 0
+             },
+             "fills": [
+              {
+               "type": "SOLID",
+               "color": "#000000",
+               "opacity": 1
+              }
+             ],
+             "children": []
+            },
+            {
+             "id": "2179:31879",
+             "name": "+91",
+             "type": "TEXT",
+             "x": 22,
+             "y": 0,
+             "width": 27,
+             "height": 24,
+             "fill": "#000000",
+             "characters": "+91",
+             "fontSize": 16,
+             "fontName": {
+              "family": "Plus Jakarta Sans",
+              "style": "SemiBold"
+             },
+             "lineHeight": {
+              "unit": "PIXELS",
+              "value": 24
+             },
+             "letterSpacing": {
+              "unit": "PERCENT",
+              "value": 0
+             },
+             "fills": [
+              {
+               "type": "SOLID",
+               "color": "#000000",
+               "opacity": 1
+              }
+             ],
+             "children": []
+            },
+            {
+             "id": "2179:31880",
+             "name": "chevron-down",
+             "type": "FRAME",
+             "x": 55,
+             "y": 6,
+             "width": 12,
+             "height": 12,
+             "fill": null,
+             "children": [
+              {
+               "id": "2179:31881",
+               "name": "Vector",
+               "type": "VECTOR",
+               "x": 3,
+               "y": 4.5,
+               "width": 6,
+               "height": 3,
+               "fill": null,
+               "children": []
+              }
+             ]
+            },
+            {
+             "id": "2179:31882",
+             "name": "Divider",
+             "type": "RECTANGLE",
+             "x": 73,
+             "y": 0,
+             "width": 1,
+             "height": 24,
+             "fill": "#E6E6E6",
+             "children": []
+            }
+           ]
+          },
+          {
+           "id": "2179:31875",
+           "name": "Value",
+           "type": "TEXT",
+           "x": 103,
+           "y": 12,
+           "width": 222,
+           "height": 24,
+           "fill": "#000000",
+           "characters": "Enter mobile number",
+           "fontSize": 16,
+           "fontName": {
+            "family": "Plus Jakarta Sans",
+            "style": "Regular"
+           },
+           "lineHeight": {
+            "unit": "PIXELS",
+            "value": 24
+           },
+           "letterSpacing": {
+            "unit": "PERCENT",
+            "value": 0
+           },
+           "fills": [
+            {
+             "type": "SOLID",
+             "color": "#000000",
+             "opacity": 0.6
+            }
+           ],
+           "children": []
+          }
+         ]
+        },
+        {
+         "id": "2179:31876",
+         "name": "Helper",
+         "type": "TEXT",
+         "x": 0,
+         "y": 84,
+         "width": 342,
+         "height": 16,
+         "fill": "#000000",
+         "characters": "As on your PAN card",
+         "fontSize": 12,
+         "fontName": {
+          "family": "Plus Jakarta Sans",
+          "style": "Regular"
+         },
+         "lineHeight": {
+          "unit": "PIXELS",
+          "value": 16
+         },
+         "letterSpacing": {
+          "unit": "PERCENT",
+          "value": 0
+         },
+         "fills": [
+          {
+           "type": "SOLID",
+           "color": "#000000",
+           "opacity": 0.6
+          }
+         ],
+         "children": []
+        }
+       ]
+      },
+      {
+       "id": "2179:31883",
+       "name": "Continue (phone)",
+       "type": "INSTANCE",
+       "x": 0,
+       "y": 92,
+       "width": 342,
+       "height": 56,
+       "fill": "#635BE8",
+       "layout": {
+        "mode": "HORIZONTAL",
+        "paddingTop": 0,
+        "paddingRight": 0,
+        "paddingBottom": 0,
+        "paddingLeft": 0,
+        "itemSpacing": 4,
+        "primaryAxisAlignItems": "CENTER",
+        "counterAxisAlignItems": "CENTER"
+       },
+       "mainComponent": {
+        "name": "Type=Primary",
+        "componentSetName": "Button"
+       },
+       "componentProperties": {
+        "Left Icon#309:6": {
+         "type": "INSTANCE_SWAP",
+         "value": "1:131"
+        },
+        "Right Icon#309:5": {
+         "type": "INSTANCE_SWAP",
+         "value": "1:129"
+        },
+        "Label#309:8": {
+         "type": "TEXT",
+         "value": "Continue"
+        },
+        "Show Left Icon#309:4": {
+         "type": "BOOLEAN",
+         "value": false
+        },
+        "Show Right Icon#309:7": {
+         "type": "BOOLEAN",
+         "value": false
+        },
+        "Type": {
+         "type": "VARIANT",
+         "value": "Primary"
+        }
+       },
+       "children": [
+        {
+         "id": "I2179:31883;309:676",
+         "name": "Label",
+         "type": "TEXT",
+         "x": 139.5,
+         "y": 17.5,
+         "width": 63,
+         "height": 21,
+         "fill": "#FFFFFF",
+         "characters": "Continue",
+         "fontSize": 14,
+         "fontName": {
+          "family": "Plus Jakarta Sans",
+          "style": "Bold"
+         },
+         "lineHeight": {
+          "unit": "PERCENT",
+          "value": 150
+         },
+         "letterSpacing": {
+          "unit": "PERCENT",
+          "value": 0
+         },
+         "fills": [
+          {
+           "type": "SOLID",
+           "color": "#FFFFFF",
+           "opacity": 1
+          }
+         ],
+         "children": []
+        }
+       ]
+      },
+      {
+       "id": "2179:31891",
+       "name": "NEW · or divider",
+       "type": "FRAME",
+       "x": 0,
+       "y": 164,
+       "width": 342,
+       "height": 16,
+       "fill": null,
+       "layout": {
+        "mode": "HORIZONTAL",
+        "paddingTop": 0,
+        "paddingRight": 0,
+        "paddingBottom": 0,
+        "paddingLeft": 0,
+        "itemSpacing": 12,
+        "primaryAxisAlignItems": "MIN",
+        "counterAxisAlignItems": "CENTER"
+       },
+       "children": [
+        {
+         "id": "2179:31892",
+         "name": "Rectangle",
+         "type": "RECTANGLE",
+         "x": 0,
+         "y": 7.5,
+         "width": 153,
+         "height": 1,
+         "fill": "#E6E6E6",
+         "children": []
+        },
+        {
+         "id": "2179:31894",
+         "name": "or",
+         "type": "TEXT",
+         "x": 165,
+         "y": 0,
+         "width": 12,
+         "height": 16,
+         "fill": "#000000",
+         "characters": "or",
+         "fontSize": 12,
+         "fontName": {
+          "family": "Plus Jakarta Sans",
+          "style": "Regular"
+         },
+         "lineHeight": {
+          "unit": "PIXELS",
+          "value": 16
+         },
+         "letterSpacing": {
+          "unit": "PERCENT",
+          "value": 0
+         },
+         "fills": [
+          {
+           "type": "SOLID",
+           "color": "#000000",
+           "opacity": 0.6
+          }
+         ],
+         "children": []
+        },
+        {
+         "id": "2179:31893",
+         "name": "Rectangle",
+         "type": "RECTANGLE",
+         "x": 189,
+         "y": 7.5,
+         "width": 153,
+         "height": 1,
+         "fill": "#E6E6E6",
+         "children": []
+        }
+       ]
+      },
+      {
+       "id": "2179:31848",
+       "name": "SignInOptions",
+       "type": "FRAME",
+       "x": 0,
+       "y": 196,
+       "width": 342,
+       "height": 176,
+       "fill": null,
+       "layout": {
+        "mode": "VERTICAL",
+        "paddingTop": 0,
+        "paddingRight": 0,
+        "paddingBottom": 0,
+        "paddingLeft": 0,
+        "itemSpacing": 10,
+        "primaryAxisAlignItems": "MIN",
+        "counterAxisAlignItems": "MIN"
+       },
+       "children": [
+        {
+         "id": "2179:31849",
+         "name": "Provider · Continue with Google",
+         "type": "INSTANCE",
+         "x": 0,
+         "y": 0,
+         "width": 342,
+         "height": 52,
+         "fill": "#FFFFFF",
+         "layout": {
+          "mode": "HORIZONTAL",
+          "paddingTop": 0,
+          "paddingRight": 0,
+          "paddingBottom": 0,
+          "paddingLeft": 0,
+          "itemSpacing": 4,
+          "primaryAxisAlignItems": "CENTER",
+          "counterAxisAlignItems": "CENTER"
+         },
+         "mainComponent": {
+          "name": "Type=Secondary",
+          "componentSetName": "Button"
+         },
+         "componentProperties": {
+          "Label#309:8": {
+           "type": "TEXT",
+           "value": "Continue with Google"
+          },
+          "Show Left Icon#309:4": {
+           "type": "BOOLEAN",
+           "value": true
+          },
+          "Show Right Icon#309:7": {
+           "type": "BOOLEAN",
+           "value": false
+          },
+          "Right Icon#309:5": {
+           "type": "INSTANCE_SWAP",
+           "value": "1:129"
+          },
+          "Left Icon#309:6": {
+           "type": "INSTANCE_SWAP",
+           "value": "1:3291"
+          },
+          "Type": {
+           "type": "VARIANT",
+           "value": "Secondary"
+          }
+         },
+         "children": [
+          {
+           "id": "I2179:31849;309:3550",
+           "name": "Google Icon",
+           "type": "INSTANCE",
+           "x": 83,
+           "y": 14,
+           "width": 24,
+           "height": 24,
+           "fill": null,
+           "mainComponent": {
+            "name": "Google Icon",
+            "componentSetName": null
+           },
+           "componentProperties": {},
+           "children": [
+            {
+             "id": "I2179:31849;309:3550;309:3655",
+             "name": "Vector",
+             "type": "VECTOR",
+             "x": 4.5,
+             "y": 4,
+             "width": 16,
+             "height": 16,
+             "fill": null,
+             "children": []
+            }
+           ]
+          },
+          {
+           "id": "I2179:31849;309:3551",
+           "name": "Label",
+           "type": "TEXT",
+           "x": 111,
+           "y": 16,
+           "width": 148,
+           "height": 20,
+           "fill": "#000000",
+           "characters": "Continue with Google",
+           "fontSize": 14,
+           "fontName": {
+            "family": "Plus Jakarta Sans",
+            "style": "SemiBold"
+           },
+           "lineHeight": {
+            "unit": "PIXELS",
+            "value": 20
+           },
+           "letterSpacing": {
+            "unit": "PERCENT",
+            "value": 0
+           },
+           "fills": [
+            {
+             "type": "SOLID",
+             "color": "#000000",
+             "opacity": 1
+            }
+           ],
+           "children": []
+          }
+         ]
+        },
+        {
+         "id": "2179:31850",
+         "name": "Provider · Continue with Apple",
+         "type": "INSTANCE",
+         "x": 0,
+         "y": 62,
+         "width": 342,
+         "height": 52,
+         "fill": "#FFFFFF",
+         "layout": {
+          "mode": "HORIZONTAL",
+          "paddingTop": 0,
+          "paddingRight": 0,
+          "paddingBottom": 0,
+          "paddingLeft": 0,
+          "itemSpacing": 4,
+          "primaryAxisAlignItems": "CENTER",
+          "counterAxisAlignItems": "CENTER"
+         },
+         "mainComponent": {
+          "name": "Type=Secondary",
+          "componentSetName": "Button"
+         },
+         "componentProperties": {
+          "Label#309:8": {
+           "type": "TEXT",
+           "value": "Continue with Apple"
+          },
+          "Show Left Icon#309:4": {
+           "type": "BOOLEAN",
+           "value": true
+          },
+          "Show Right Icon#309:7": {
+           "type": "BOOLEAN",
+           "value": false
+          },
+          "Right Icon#309:5": {
+           "type": "INSTANCE_SWAP",
+           "value": "1:129"
+          },
+          "Left Icon#309:6": {
+           "type": "INSTANCE_SWAP",
+           "value": "1:3294"
+          },
+          "Type": {
+           "type": "VARIANT",
+           "value": "Secondary"
+          }
+         },
+         "children": [
+          {
+           "id": "I2179:31850;309:3550",
+           "name": "Apple Icon",
+           "type": "INSTANCE",
+           "x": 88.5,
+           "y": 14,
+           "width": 24,
+           "height": 24,
+           "fill": null,
+           "mainComponent": {
+            "name": "Apple Icon",
+            "componentSetName": null
+           },
+           "componentProperties": {},
+           "children": [
+            {
+             "id": "I2179:31850;309:3550;309:3653",
+             "name": "Apple Weather",
+             "type": "VECTOR",
+             "x": 4,
+             "y": 2,
+             "width": 16.28,
+             "height": 20,
+             "fill": "#1A1A1A",
+             "children": []
+            }
+           ]
+          },
+          {
+           "id": "I2179:31850;309:3551",
+           "name": "Label",
+           "type": "TEXT",
+           "x": 116.5,
+           "y": 16,
+           "width": 137,
+           "height": 20,
+           "fill": "#000000",
+           "characters": "Continue with Apple",
+           "fontSize": 14,
+           "fontName": {
+            "family": "Plus Jakarta Sans",
+            "style": "SemiBold"
+           },
+           "lineHeight": {
+            "unit": "PIXELS",
+            "value": 20
+           },
+           "letterSpacing": {
+            "unit": "PERCENT",
+            "value": 0
+           },
+           "fills": [
+            {
+             "type": "SOLID",
+             "color": "#000000",
+             "opacity": 1
+            }
+           ],
+           "children": []
+          }
+         ]
+        },
+        {
+         "id": "2179:31851",
+         "name": "Provider · Continue with email",
+         "type": "INSTANCE",
+         "x": 0,
+         "y": 124,
+         "width": 342,
+         "height": 52,
+         "fill": "#FFFFFF",
+         "layout": {
+          "mode": "HORIZONTAL",
+          "paddingTop": 0,
+          "paddingRight": 0,
+          "paddingBottom": 0,
+          "paddingLeft": 0,
+          "itemSpacing": 4,
+          "primaryAxisAlignItems": "CENTER",
+          "counterAxisAlignItems": "CENTER"
+         },
+         "mainComponent": {
+          "name": "Type=Secondary",
+          "componentSetName": "Button"
+         },
+         "componentProperties": {
+          "Label#309:8": {
+           "type": "TEXT",
+           "value": "Continue with email"
+          },
+          "Show Left Icon#309:4": {
+           "type": "BOOLEAN",
+           "value": true
+          },
+          "Show Right Icon#309:7": {
+           "type": "BOOLEAN",
+           "value": false
+          },
+          "Right Icon#309:5": {
+           "type": "INSTANCE_SWAP",
+           "value": "1:129"
+          },
+          "Left Icon#309:6": {
+           "type": "INSTANCE_SWAP",
+           "value": "1:3327"
+          },
+          "Type": {
+           "type": "VARIANT",
+           "value": "Secondary"
+          }
+         },
+         "children": [
+          {
+           "id": "I2179:31851;309:3550",
+           "name": "heroicons-outline/envelope",
+           "type": "INSTANCE",
+           "x": 90.5,
+           "y": 14,
+           "width": 24,
+           "height": 24,
+           "fill": null,
+           "mainComponent": {
+            "name": "heroicons-outline/envelope",
+            "componentSetName": null
+           },
+           "componentProperties": {},
+           "children": [
+            {
+             "id": "I2179:31851;309:3550;341:7489",
+             "name": "Icon",
+             "type": "VECTOR",
+             "x": 2.25,
+             "y": 4.5,
+             "width": 19.5,
+             "height": 15,
+             "fill": null,
+             "children": []
+            }
+           ]
+          },
+          {
+           "id": "I2179:31851;309:3551",
+           "name": "Label",
+           "type": "TEXT",
+           "x": 118.5,
+           "y": 16,
+           "width": 133,
+           "height": 20,
+           "fill": "#000000",
+           "characters": "Continue with email",
+           "fontSize": 14,
+           "fontName": {
+            "family": "Plus Jakarta Sans",
+            "style": "SemiBold"
+           },
+           "lineHeight": {
+            "unit": "PIXELS",
+            "value": 20
+           },
+           "letterSpacing": {
+            "unit": "PERCENT",
+            "value": 0
+           },
+           "fills": [
+            {
+             "type": "SOLID",
+             "color": "#000000",
+             "opacity": 1
+            }
+           ],
+           "children": []
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "2179:31852",
+       "name": "Link · Browse without an account",
+       "type": "TEXT",
+       "x": 0,
+       "y": 388,
+       "width": 342,
+       "height": 24,
+       "fill": "#635BE8",
+       "characters": "Browse without an account",
+       "fontSize": 16,
+       "fontName": {
+        "family": "Plus Jakarta Sans",
+        "style": "SemiBold"
+       },
+       "lineHeight": {
+        "unit": "PIXELS",
+        "value": 24
+       },
+       "letterSpacing": {
+        "unit": "PERCENT",
+        "value": 0
+       },
+       "fills": [
+        {
+         "type": "SOLID",
+         "color": "#635BE8",
+         "opacity": 1
+        }
+       ],
+       "children": []
+      },
+      {
+       "id": "2179:31853",
+       "name": "TermsAndPolicy",
+       "type": "FRAME",
+       "x": 0,
+       "y": 428,
+       "width": 342,
+       "height": 34,
+       "fill": null,
+       "layout": {
+        "mode": "VERTICAL",
+        "paddingTop": 0,
+        "paddingRight": 0,
+        "paddingBottom": 0,
+        "paddingLeft": 0,
+        "itemSpacing": 2,
+        "primaryAxisAlignItems": "MIN",
+        "counterAxisAlignItems": "CENTER"
+       },
+       "children": [
+        {
+         "id": "2179:31854",
+         "name": "By continuing you agree to Renit’s",
+         "type": "TEXT",
+         "x": 75.5,
+         "y": 0,
+         "width": 191,
+         "height": 16,
+         "fill": "#000000",
+         "characters": "By continuing you agree to Renit’s",
+         "fontSize": 12,
+         "fontName": {
+          "family": "Plus Jakarta Sans",
+          "style": "Regular"
+         },
+         "lineHeight": {
+          "unit": "PIXELS",
+          "value": 16
+         },
+         "letterSpacing": {
+          "unit": "PERCENT",
+          "value": 0
+         },
+         "fills": [
+          {
+           "type": "SOLID",
+           "color": "#000000",
+           "opacity": 0.6
+          }
+         ],
+         "children": []
+        },
+        {
+         "id": "2179:31855",
+         "name": "Links",
+         "type": "FRAME",
+         "x": 66.5,
+         "y": 18,
+         "width": 209,
+         "height": 16,
+         "fill": null,
+         "layout": {
+          "mode": "HORIZONTAL",
+          "paddingTop": 0,
+          "paddingRight": 0,
+          "paddingBottom": 0,
+          "paddingLeft": 0,
+          "itemSpacing": 4,
+          "primaryAxisAlignItems": "MIN",
+          "counterAxisAlignItems": "MIN"
+         },
+         "children": [
+          {
+           "id": "2179:31856",
+           "name": "Link · Terms & Conditions",
+           "type": "TEXT",
+           "x": 0,
+           "y": 0,
+           "width": 112,
+           "height": 16,
+           "fill": "#000000",
+           "characters": "Terms & Conditions",
+           "fontSize": 12,
+           "fontName": {
+            "family": "Plus Jakarta Sans",
+            "style": "SemiBold"
+           },
+           "lineHeight": {
+            "unit": "PIXELS",
+            "value": 16
+           },
+           "letterSpacing": {
+            "unit": "PERCENT",
+            "value": 0
+           },
+           "fills": [
+            {
+             "type": "SOLID",
+             "color": "#000000",
+             "opacity": 0.7
+            }
+           ],
+           "children": []
+          },
+          {
+           "id": "2179:31857",
+           "name": "&",
+           "type": "TEXT",
+           "x": 116,
+           "y": 0,
+           "width": 9,
+           "height": 16,
+           "fill": "#000000",
+           "characters": "&",
+           "fontSize": 12,
+           "fontName": {
+            "family": "Plus Jakarta Sans",
+            "style": "Regular"
+           },
+           "lineHeight": {
+            "unit": "PIXELS",
+            "value": 16
+           },
+           "letterSpacing": {
+            "unit": "PERCENT",
+            "value": 0
+           },
+           "fills": [
+            {
+             "type": "SOLID",
+             "color": "#000000",
+             "opacity": 0.6
+            }
+           ],
+           "children": []
+          },
+          {
+           "id": "2179:31858",
+           "name": "Link · Privacy Policy",
+           "type": "TEXT",
+           "x": 129,
+           "y": 0,
+           "width": 80,
+           "height": 16,
+           "fill": "#000000",
+           "characters": "Privacy Policy",
+           "fontSize": 12,
+           "fontName": {
+            "family": "Plus Jakarta Sans",
+            "style": "SemiBold"
+           },
+           "lineHeight": {
+            "unit": "PIXELS",
+            "value": 16
+           },
+           "letterSpacing": {
+            "unit": "PERCENT",
+            "value": 0
+           },
+           "fills": [
+            {
+             "type": "SOLID",
+             "color": "#000000",
+             "opacity": 0.7
+            }
+           ],
+           "children": []
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "2179:31859",
+     "name": "Home indicator",
+     "type": "RECTANGLE",
+     "x": 125.5,
+     "y": 831,
+     "width": 139,
+     "height": 5,
+     "fill": "#000000",
+     "children": []
+    }
+   ]
+  }
+ ]
+}

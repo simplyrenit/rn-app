@@ -1,142 +1,161 @@
+import { SignUpError, useAuth } from "@/backend/auth";
 import { LoginOptions, TermsAndPolicy } from "@/components/auth";
-import { StaticContainer, Text } from "@/components/core";
-import { useGlobalContext } from "@/context/global-context";
+import { PhoneField } from "@/components/auth/phone-field";
+import { INDIA, PhoneCountry, toE164 } from "@/lib/phone-number";
+import { Button, NonScrollableContainer, Text, useButtonLabelColor } from "@/components/core";
+import { SCREEN_GUTTER } from "@/lib/design-tokens";
+import { useTheme } from "@/lib/theme";
+import { RouteProps, useTypedNavigation } from "@/lib/types";
+import { useRoute } from "@react-navigation/native";
 import { Image } from "expo-image";
-import { styled } from "nativewind";
-import React, { useState } from "react";
-import { View, useWindowDimensions } from "react-native";
-import { GestureHandlerRootView } from "react-native-gesture-handler";
-import Carousel from "pinar";
-import { CarouselItem } from "../lib/types";
-import { SCREEN_GUTTER, ink } from "@/lib/design-tokens";
-import Animated, {
-  useAnimatedStyle,
-  useSharedValue,
-} from "react-native-reanimated";
+import { LinearGradient } from "expo-linear-gradient";
+import React, { useCallback, useState } from "react";
+import { ScrollView, View } from "react-native";
 
-const StyledView = styled(View);
-const StyledImage = styled(Image);
+// 02b sign-in (2179:31785), in pt under the status bar. One screen for signing up and signing in: the server makes
+// the account on the first confirmed code, so there is nothing to choose between. The art is the "Rent anything"
+// illustration cut to its top 202 (logo and first listing card) with a 48 fade into the canvas; the title block sits
+// 20 above the sign-in block (body ends at 332, the field label starts at 352), which ends 30 above the screen's bottom
+// edge as on the 02 Welcome frame.
+// The art gives up its height first: on a short screen, a large font or with the keyboard up it shrinks to nothing,
+// then the whole screen scrolls, so the number field and Continue are never under the keyboard.
+const ART_TOP = 8;
+const ART_MAX = 202;
+const ART_IMAGE = 326;
+const FADE = 48;
+const TITLE_GAP = 8;
+const TITLE_TO_BLOCK = 20;
+// The frame's Continue is 342x56 (2179:31785 "Continue (phone)"); the kit Button is 52.
+const CONTINUE_HEIGHT = 56;
+const BLOCK_GAP = 16;
+const BOTTOM = 30;
 
-const carouselData: CarouselItem[] = [
-  {
-    title: "Rent Anything",
-    description: "Rent in or rent out just about anything you desire!",
-    lightImage: require("../../assets/auth/rent-anything-light.png"),
-    darkImage: require("../../assets/auth/rent-anything-dark.png"),
-  },
-  {
-    title: "Rent Anywhere",
-    description:
-      "We connect you with what you desire and is right under your nose!",
-    lightImage: require("../../assets/auth/rent-anywhere-light.png"),
-    darkImage: require("../../assets/auth/rent-anywhere-dark.png"),
-  },
-  {
-    title: "Rent Anytime",
-    description:
-      "The chat feature lets you talk to the owner for all things product!",
-    lightImage: require("../../assets/auth/rent-anytime-light.png"),
-    darkImage: require("../../assets/auth/rent-anytime-dark.png"),
-  },
-];
-
-export default function OnboardingScreen(): JSX.Element {
-  const { theme } = useGlobalContext();
-  const isDarkMode = theme === "dark";
-  const progress = useSharedValue(0);
-  const [currentIndex, setCurrentIndex] = useState(0);
-  // Read per render, not once at module load: a frozen launch-time width left
-  // the slides the wrong size after a split-screen or display-size change.
-  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
-  // The carousel is sized to whatever vertical space is left once the login
-  // buttons and terms have taken theirs, rather than a fixed 60% of the screen
-  // that overflowed onto the buttons on shorter devices.
-  const [carouselHeight, setCarouselHeight] = useState(
-    Math.round(windowHeight * 0.55)
+/** The sign-in frames draw Continue 14/21 Bold (2179:31785, 2190:32196), not the kit Primary's 16/24 SemiBold. */
+function ContinueLabel() {
+  const color = useButtonLabelColor();
+  return (
+    <Text fontSize="text-sm" fontWeight="font-bold" lineHeight={21} style={{ color }}>
+      Continue
+    </Text>
   );
+}
 
-  const AnimatedStyledView = Animated.createAnimatedComponent(StyledView);
+/** Dev-only design seed: only DevFixture passes it. `country` draws 2190:32196's US number. */
+type SignInDesign = { phone?: string; error?: string; country?: "US" };
+const US: PhoneCountry = { cca2: "US", callingCode: "1" };
+
+export default function SignInScreen(): JSX.Element {
+  const { color, isDark } = useTheme();
+  const router = useTypedNavigation();
+  const route = useRoute<RouteProps<"Welcome">>();
+  const design = __DEV__ ? (route.params as { design?: SignInDesign } | undefined)?.design : undefined;
+  const { sendPhoneOTP, loading } = useAuth();
+
+  const [country, setCountry] = useState<PhoneCountry>(design?.country === "US" ? US : INDIA);
+  const [phone, setPhone] = useState(design?.phone ?? "");
+  const [error, setError] = useState(design?.error ?? "");
+  const [viewport, setViewport] = useState(0);
+  const [content, setContent] = useState(0);
+  const art = viewport && content ? Math.max(0, Math.min(ART_MAX, viewport - content - ART_TOP)) : ART_MAX;
+
+  const handleContinue = useCallback(async () => {
+    // A design seed never sends an SMS.
+    if (design) return;
+    const e164 = toE164(country, phone);
+    if (!e164) {
+      setError(country.cca2 === "IN" ? "Enter your 10-digit mobile number." : "Enter a valid mobile number.");
+      return;
+    }
+    setError("");
+    try {
+      await sendPhoneOTP(e164);
+      router.navigate("Verify", { phone: e164, verificationType: "phone" });
+    } catch (requestError: any) {
+      setError((requestError as SignUpError).message || "We couldn't send a code. Try again.");
+    }
+  }, [country, design, phone, router, sendPhoneOTP]);
 
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
-      <StaticContainer width={100}>
-        <StyledView
-          className="flex-1"
-          style={{ overflow: "hidden" }}
-          onLayout={(e) => {
-            const h = Math.round(e.nativeEvent.layout.height);
-            if (h > 0 && h !== carouselHeight) setCarouselHeight(h);
-          }}
-        >
-          <Carousel
-            loop
-            autoplay
-            height={carouselHeight}
-            width={windowWidth}
-            showsDots={false}
-            autoplayInterval={3000}
-            renderPrev={() => <></>}
-            renderNext={() => <></>}
-            renderDot={() => (
-              <View className="w-2 h-2 mt-5 rounded-full mx-0.5 -translate-y-8" style={{ backgroundColor: ink.line(isDarkMode) }} />
-            )}
-            renderActiveDot={() => (
-              <View className="w-2 h-2 mt-5 bg-brand rounded-full mx-0.5 -translate-y-8" />
-            )}
-            onIndexChanged={(params) => setCurrentIndex(params.index)}
-          >
-            {carouselData.map((item, index) => (
-              <StyledView
-                key={index}
-                className="items-center justify-center w-full border border-transparent"
-                // The dots below are pulled up over the carousel's bottom edge, so
-                // keep the copy clear of them: on a 360x640 Android the two-line
-                // description ran under the dots.
-                style={{ height: carouselHeight, paddingBottom: 16 }}
-              >
-                <StyledImage
-                  source={isDarkMode ? item.darkImage : item.lightImage}
-                  className="w-full"
-                  // Shrinks rather than overflows: on a 667pt SE (and at a large
-                  // font) the title and copy no longer fit under a 68% picture,
-                  // and the centred slide clipped the art's top and the copy's
-                  // last line. Where there is room it stays at 68%.
-                  style={{ height: carouselHeight * 0.68, flexShrink: 1 }}
-                  contentFit="contain"
-                />
-                <Text
-                  fontSize="text-2xl"
-                  fontWeight="font-bold"
-                  className="mt-4"
-                >
-                  {item.title}
-                </Text>
-                <Text
-                  fontSize="text-base"
-                  className="text-center mt-2 px-2"
-                >
-                  {item.description}
-                </Text>
-              </StyledView>
-            ))}
-          </Carousel>
-        </StyledView>
-          <View className="flex-row justify-center items-center mt-2">
-            {carouselData.map((data, index) => (
-              index === currentIndex ? <View key={index} className="w-2 h-2 mt-5 bg-brand rounded-full mx-0.5 -translate-y-8" />
-                : <View key={index} className="w-2 h-2 mt-5 rounded-full mx-0.5 -translate-y-8" style={{ backgroundColor: ink.line(isDarkMode) }} />
-            ))}
+    <NonScrollableContainer>
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{ flexGrow: 1 }}
+        style={{ backgroundColor: color.canvas }}
+        onLayout={(e) => setViewport(Math.round(e.nativeEvent.layout.height))}
+      >
+        {art > 0 && (
+          <View style={{ marginTop: ART_TOP, height: art, overflow: "hidden" }}>
+            <Image
+              source={
+                isDark
+                  ? require("../../assets/auth/rent-anything-dark.png")
+                  : require("../../assets/auth/rent-anything-light.png")
+              }
+              style={{ width: "100%", height: ART_IMAGE }}
+              contentFit="contain"
+              contentPosition="top"
+            />
+            <LinearGradient
+              pointerEvents="none"
+              colors={[`${color.canvas}00`, color.canvas]}
+              style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: FADE }}
+            />
           </View>
+        )}
 
-          {/* `width={100}` above drops the container's gutter so the carousel can
-              bleed; the actions below are not part of that, and without their own
-              gutter the buttons ran to the screen edges with their corners
-              clipped. */}
-          <View style={{ paddingHorizontal: SCREEN_GUTTER }}>
-            <LoginOptions isDarkMode={isDarkMode} />
-            <TermsAndPolicy />
+        <View
+          style={{ flexGrow: 1, justifyContent: "flex-end", paddingHorizontal: SCREEN_GUTTER, paddingBottom: BOTTOM }}
+        >
+          <View onLayout={(e) => setContent(Math.round(e.nativeEvent.layout.height) + BOTTOM)}>
+            <View style={{ gap: TITLE_GAP, marginBottom: TITLE_TO_BLOCK }}>
+              <Text fontSize="text-lg" fontWeight="font-bold" lineHeight={28} style={{ textAlign: "center" }}>
+                Rent anything nearby
+              </Text>
+              <Text fontSize="text-md" lineHeight={24} tone="body" style={{ textAlign: "center" }}>
+                Sign in or create an account
+              </Text>
+            </View>
+
+            <View style={{ gap: BLOCK_GAP }}>
+              <PhoneField
+                country={country}
+                onCountryChange={(next) => {
+                  setCountry(next);
+                  setError("");
+                }}
+                value={phone}
+                onChangeText={(value) => {
+                  setPhone(value);
+                  setError("");
+                }}
+                error={error || undefined}
+                autoFocus={Boolean(route.params?.focusPhone)}
+                onSubmitEditing={handleContinue}
+              />
+              <Button
+                onPress={handleContinue}
+                loading={loading}
+                disabled={!phone.trim() || loading}
+                style={{ minHeight: CONTINUE_HEIGHT }}
+                accessibilityLabel="Continue"
+              >
+                <ContinueLabel />
+              </Button>
+
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+                <View style={{ flex: 1, height: 1, backgroundColor: color.line }} />
+                <Text fontSize="text-xs" lineHeight={16} tone="dim">
+                  or
+                </Text>
+                <View style={{ flex: 1, height: 1, backgroundColor: color.line }} />
+              </View>
+
+              <LoginOptions />
+              <TermsAndPolicy />
+            </View>
           </View>
-      </StaticContainer>
-    </GestureHandlerRootView>
+        </View>
+      </ScrollView>
+    </NonScrollableContainer>
   );
 }

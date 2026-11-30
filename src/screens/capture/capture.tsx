@@ -1,11 +1,12 @@
 import { captureQueue, useCaptureDraft } from "@/backend/capture-jobs";
 import { capturesQueryKey, confirmPhoneFallback, readKeptShotList, startPhoneFallback, useShotList } from "@/backend/captures";
 import { GetHelp } from "@/components/booking/get-help";
-import { BookingLoading, BottomBar, Notice, Panel, TextButton } from "@/components/booking/parts";
+import { BookingLoading, BottomBar, Notice, Panel, TextButton, TickRow } from "@/components/booking/parts";
 import { placeNow, recordVideo, recoverLostShot, takePhoto } from "@/components/capture/camera";
 import { CameraOffNotice } from "@/components/capture/camera-off";
 import { CODE_LENGTH, CodeInput } from "@/components/capture/code";
 import { UploadBar } from "@/components/capture/record-card";
+import { BottomBar as KitBottomBar } from "@/components/core/bottom-bar";
 import { Button, SubpageHeader, Text, TextField } from "@/components/core";
 import { NonScrollableContainer } from "@/components/core/non-scrollable-container";
 import { useGlobalContext } from "@/context/global-context";
@@ -54,6 +55,8 @@ import {
   setVideo,
   shotChip,
   listFor,
+  USED_UP_HEADING,
+  videoRequired,
   startDraft,
   tick,
   uploadProgress,
@@ -61,8 +64,8 @@ import {
   withList,
   withShooting,
 } from "@/lib/capture";
-import { MIN_TOUCH_TARGET, SCREEN_GUTTER, darkColors, radius, space } from "@/lib/design-tokens";
-import { commitFeedback, tapFeedback } from "@/lib/haptics";
+import { MIN_TOUCH_TARGET, SCREEN_GUTTER, darkColors, density, radius, space } from "@/lib/design-tokens";
+import { commitFeedback } from "@/lib/haptics";
 import { pluralize } from "@/lib/pluralize";
 import { useTheme } from "@/lib/theme";
 import { toast } from "@/lib/toast";
@@ -70,21 +73,78 @@ import { RouteProps, useTypedNavigation } from "@/lib/types";
 import { useRoute } from "@react-navigation/native";
 import { Image } from "expo-image";
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { ScrollView, TouchableOpacity, View } from "react-native";
-import { ArrowUturnLeftIcon, CameraIcon, CheckCircleIcon, ClockIcon, EyeIcon } from "react-native-heroicons/outline";
-import { CheckIcon } from "react-native-heroicons/solid";
+import { ScrollView, TouchableOpacity, View, useWindowDimensions } from "react-native";
+import { ArrowUturnLeftIcon, CameraIcon, CheckCircleIcon, CheckIcon as TickIcon, ClockIcon, EyeIcon } from "react-native-heroicons/outline";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useQueryClient } from "react-query";
 
 const NOTICE_ICON = { camera: CameraIcon, eye: EyeIcon, clock: ClockIcon } as const;
 
-/** BK-15, "Before you record": what is recorded, who can see it, how long it is kept, and what will be shot. */
-function Intro({ list, side, lead }: { list: ShotList; side: CaptureDraft["side"]; lead: string | null }) {
+/** The viewfinder is dark in both themes, as 07 2089:26022 draws it: #1C1C1E, a #8E8E93 guide, pills black at 55%. */
+const CAMERA_DARK = "#1C1C1E";
+const CAMERA_GUIDE = "#8E8E93";
+const CAMERA_PILL = "#0000008C";
+
+// Dev only (ENG-434): a design fixture's seeded record (design-fixtures/drafts.ts). The release bundle drops the require.
+const isDesignDraft: ((id: string) => boolean) | null = __DEV__ ? require("@/dev/design-fixtures/drafts").isDesignDraft : null;
+
+/**
+ * BK-15, "Before you record": what is recorded, who can see it, how long it is kept, and what will be shot.
+ *
+ * `shop`: the shop's look (09 2095:23972, 2168:30679): no Panels, rows on the body's full 342 (p16/0, gap 16), shot rows
+ * 48 (p12/0, gap 16) under their heading 8 apart. The customer's (07 2089:25925, 2168:30597): two Panels padded 0/16, the
+ * privacy rows p16/0 gap 12 with a SemiBold title, shot rows 48 (p12/0, gap 12) under their heading 12 apart.
+ */
+function Intro({ list, side, lead, shop }: { list: ShotList; side: CaptureDraft["side"]; lead: string | null; shop: boolean }) {
   const { color } = useTheme();
+  const Box = shop ? View : Panel;
+  const box = shop ? undefined : { paddingHorizontal: 16 };
+  const rowGap = shop ? 16 : 12;
+  const shots = (
+    <Box style={box}>
+      {[...list.shots.map((shot) => shot.label), ...(videoRequired(list) ? [`A ${VIDEO_SECONDS}-second video`] : [])].map((label, index) => (
+        <View
+          key={`${index}-${label}`}
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            gap: rowGap,
+            minHeight: 48,
+            paddingVertical: 12,
+            borderTopWidth: index === 0 ? 0 : 1,
+            borderTopColor: color.line,
+          }}
+        >
+          <View
+            style={{
+              width: 24,
+              height: 24,
+              borderRadius: radius.full,
+              backgroundColor: color.brandPanel,
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <Text fontSize="text-xs" fontWeight="font-bold" tone="brand">
+              {index + 1}
+            </Text>
+          </View>
+          <Text fontSize="text-md" style={{ flex: 1 }}>
+            {label}
+          </Text>
+        </View>
+      ))}
+    </Box>
+  );
+  const heading = (
+    <Text role="sectionTitle" accessibilityRole="header">
+      What you'll shoot
+    </Text>
+  );
   return (
     <>
       {lead ? <Notice tone="brand">{lead}</Notice> : null}
-      <Panel style={{ paddingHorizontal: space.md }}>
+      <Box style={box}>
         {noticeRows(list, side).map((row, index) => {
           const Icon = NOTICE_ICON[row.icon];
           return (
@@ -94,8 +154,8 @@ function Intro({ list, side, lead }: { list: ShotList; side: CaptureDraft["side"
               accessibilityLabel={`${row.title}: ${row.body}`}
               style={{
                 flexDirection: "row",
-                gap: space.md,
-                paddingVertical: space.md,
+                gap: rowGap,
+                paddingVertical: 16,
                 borderTopWidth: index === 0 ? 0 : 1,
                 borderTopColor: color.line,
               }}
@@ -113,7 +173,7 @@ function Intro({ list, side, lead }: { list: ShotList; side: CaptureDraft["side"
                 <Icon size={20} color={color.brandText} />
               </View>
               <View style={{ flex: 1, gap: 2 }}>
-                <Text fontSize="text-md" fontWeight="font-bold">
+                <Text fontSize="text-md" fontWeight={shop ? "font-bold" : "font-semibold"}>
                   {row.title}
                 </Text>
                 <Text fontSize="text-sm" tone="body">
@@ -123,44 +183,12 @@ function Intro({ list, side, lead }: { list: ShotList; side: CaptureDraft["side"
             </View>
           );
         })}
-      </Panel>
+      </Box>
       <Notice icon="info">{FRAME_NOTE}</Notice>
-      <Text role="sectionTitle" accessibilityRole="header">
-        What you'll shoot
-      </Text>
-      <Panel style={{ paddingHorizontal: space.md }}>
-        {[...list.shots.map((shot) => shot.label), `A ${VIDEO_SECONDS}-second video`].map((label, index) => (
-          <View
-            key={`${index}-${label}`}
-            style={{
-              flexDirection: "row",
-              alignItems: "center",
-              gap: space.md,
-              minHeight: MIN_TOUCH_TARGET,
-              borderTopWidth: index === 0 ? 0 : 1,
-              borderTopColor: color.line,
-            }}
-          >
-            <View
-              style={{
-                width: 24,
-                height: 24,
-                borderRadius: radius.full,
-                backgroundColor: color.brandPanel,
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <Text fontSize="text-xs" fontWeight="font-bold" tone="brand">
-                {index + 1}
-              </Text>
-            </View>
-            <Text fontSize="text-md" style={{ flex: 1 }}>
-              {label}
-            </Text>
-          </View>
-        ))}
-      </Panel>
+      <View style={{ gap: shop ? space.sm : 12 }}>
+        {heading}
+        {shots}
+      </View>
     </>
   );
 }
@@ -168,6 +196,9 @@ function Intro({ list, side, lead }: { list: ShotList; side: CaptureDraft["side"
 /**
  * BK-16 and BK-17's viewfinder. The system camera opens on a tap, so this holds
  * the chip, the hint and the dashed frame, and shows the photo once it is taken.
+ *
+ * 07 2089:26022 / 26079: 342×430, r12; the guide 260×216 (76% × 50%), r12, dashed 1.5; the pills p6/12, SemiBold 14/20,
+ * the chip 16 in from the top left, the hint 24 in from each side and 16 up from the bottom.
  */
 function Viewfinder({
   chip,
@@ -185,10 +216,10 @@ function Viewfinder({
   onPress: () => void;
 }) {
   const pill = {
-    paddingHorizontal: space.md,
-    paddingVertical: space.xs + 2,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
     borderRadius: radius.full,
-    backgroundColor: darkColors.photoScrim,
+    backgroundColor: CAMERA_PILL,
   } as const;
   return (
     <TouchableOpacity
@@ -199,13 +230,13 @@ function Viewfinder({
       activeOpacity={0.9}
       onPress={onPress}
       style={{
-        flex: 1,
-        // The frame fills what is left; the floor gives way on a 640dp Android phone, where a
-        // notice above it would push the shutter off the screen.
+        // The frame's 430, shrinking to what is left on a smaller screen; the floor gives way on a 640dp Android phone,
+        // where a notice above it would push the shutter off the screen.
+        height: 430,
+        flexShrink: 1,
         minHeight: 200,
-        borderRadius: radius.card,
-        // A camera is dark in both themes, as the frames draw it.
-        backgroundColor: darkColors.surface,
+        borderRadius: 12,
+        backgroundColor: CAMERA_DARK,
         alignItems: "center",
         justifyContent: "center",
         overflow: "hidden",
@@ -217,22 +248,22 @@ function Viewfinder({
         <View
           style={{
             width: "76%",
-            height: "46%",
-            borderRadius: radius.card,
+            height: "50%",
+            borderRadius: 12,
             borderWidth: 1.5,
             borderStyle: "dashed",
-            borderColor: darkColors.textDim,
+            borderColor: CAMERA_GUIDE,
           }}
         />
       )}
-      <View style={[pill, { position: "absolute", top: space.md, left: space.md, maxWidth: "88%" }]}>
-        <Text fontSize="text-sm" fontWeight="font-bold" numberOfLines={1} style={{ color: darkColors.text }}>
+      <View style={[pill, { position: "absolute", top: 16, left: 16, maxWidth: "88%" }]}>
+        <Text fontSize="text-sm" fontWeight="font-semibold" numberOfLines={1} style={{ color: darkColors.text }}>
           {chip}
         </Text>
       </View>
       {hint ? (
-        <View style={[pill, { position: "absolute", bottom: space.md, maxWidth: "88%" }]}>
-          <Text fontSize="text-sm" fontWeight="font-bold" style={{ color: darkColors.text, textAlign: "center" }}>
+        <View style={[pill, { position: "absolute", bottom: 16, left: 24, right: 24 }]}>
+          <Text fontSize="text-sm" fontWeight="font-semibold" style={{ color: darkColors.text, textAlign: "center" }}>
             {hint}
           </Text>
         </View>
@@ -241,9 +272,27 @@ function Viewfinder({
   );
 }
 
-/** The row of numbered tiles: a tick for a shot taken, the one being shot outlined. A tap picks a shot to take again. */
-function ShotTiles({ draft, current, onPick }: { draft: CaptureDraft; current: number | null; onPick: (index: number) => void }) {
+/**
+ * The row of numbered tiles: a tick for a shot taken, the one being shot outlined. A tap picks a shot to take again.
+ * `shop` (09 2095:24071): the tiles share the body's width (50.33 for six, never under 48), r8, an outline tick 18. The
+ * customer's (07 2089:26022, 26132): 48, r12, an outline tick 20 at stroke 2.
+ * Fewer than six shots keep the six-up width, so one or three tiles never stretch across the screen.
+ */
+function ShotTiles({
+  draft,
+  current,
+  onPick,
+  shop = false,
+}: {
+  draft: CaptureDraft;
+  current: number | null;
+  onPick: (index: number) => void;
+  shop?: boolean;
+}) {
   const { color } = useTheme();
+  const { width } = useWindowDimensions();
+  const across = Math.max(draft.list.shots.length, 6);
+  const tile = shop ? Math.max(48, (width - 2 * SCREEN_GUTTER - space.sm * (across - 1)) / across) : 48;
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.sm }} style={{ flexGrow: 0 }}>
       {draft.list.shots.map((shot, index) => {
@@ -258,9 +307,9 @@ function ShotTiles({ draft, current, onPick }: { draft: CaptureDraft; current: n
             activeOpacity={0.7}
             onPress={() => onPick(index)}
             style={{
-              width: 48,
+              width: tile,
               height: 48,
-              borderRadius: radius.button,
+              borderRadius: shop ? 8 : radius.button,
               borderWidth: active ? 2 : 1,
               borderColor: active ? color.brand : taken ? "transparent" : color.line,
               backgroundColor: active ? color.brandPanel : taken ? color.successWash : color.surface,
@@ -269,7 +318,11 @@ function ShotTiles({ draft, current, onPick }: { draft: CaptureDraft; current: n
             }}
           >
             {taken && !active ? (
-              <CheckIcon size={20} color={color.success} />
+              shop ? (
+                <TickIcon size={18} color={color.success} />
+              ) : (
+                <TickIcon size={20} strokeWidth={2} color={color.success} />
+              )
             ) : (
               <Text fontSize="text-md" fontWeight="font-bold" tone={active ? "brand" : "body"}>
                 {index + 1}
@@ -309,59 +362,9 @@ function Shutter({ kind, disabled, onPress, label }: { kind: "photo" | "video"; 
         style={
           kind === "photo"
             ? { width: 56, height: 56, borderRadius: radius.full, backgroundColor: color.brand }
-            : { width: 28, height: 28, borderRadius: 8, backgroundColor: color.danger }
+            : { width: 28, height: 28, borderRadius: 8, backgroundColor: color.dangerStrong }
         }
       />
-    </TouchableOpacity>
-  );
-}
-
-/** A row that is ticked by tapping anywhere on it. */
-function TickRow({ label, sub, ticked, first, onPress }: { label: string; sub?: string; ticked: boolean; first: boolean; onPress: () => void }) {
-  const { color } = useTheme();
-  return (
-    <TouchableOpacity
-      accessibilityRole="checkbox"
-      accessibilityState={{ checked: ticked }}
-      accessibilityLabel={sub ? `${label}. ${sub}` : label}
-      activeOpacity={0.7}
-      onPress={() => {
-        tapFeedback();
-        onPress();
-      }}
-      style={{
-        flexDirection: "row",
-        alignItems: "center",
-        gap: space.md,
-        minHeight: MIN_TOUCH_TARGET + 8,
-        paddingHorizontal: space.md,
-        paddingVertical: space.sm,
-        borderTopWidth: first ? 0 : 1,
-        borderTopColor: color.line,
-      }}
-    >
-      <View
-        style={{
-          width: 24,
-          height: 24,
-          borderRadius: radius.full,
-          borderWidth: ticked ? 0 : 1.5,
-          borderColor: color.inputLine,
-          backgroundColor: ticked ? color.brand : "transparent",
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-      >
-        {ticked ? <CheckIcon size={14} color={color.onBrand} /> : null}
-      </View>
-      <View style={{ flex: 1, gap: 2 }}>
-        <Text fontSize="text-md">{label}</Text>
-        {sub ? (
-          <Text fontSize="text-sm" tone="body">
-            {sub}
-          </Text>
-        ) : null}
-      </View>
     </TouchableOpacity>
   );
 }
@@ -369,8 +372,8 @@ function TickRow({ label, sub, ticked, first, onPress }: { label: string; sub?: 
 /**
  * The capture: one person's record of the item's condition, at the handover or
  * at the return (BK-15 to BK-17; ENG-221). The notice first, then the shots the
- * server's list asks for one by one, the short video, and the ticks for what is
- * included. Camera only. Each file starts uploading as soon as it is taken and
+ * server's list asks for one by one, the short video (only where the list asks for one, ENG-451), and the ticks for
+ * what is included. Camera only. Each file starts uploading as soon as it is taken and
  * the record is finished only when the server has every file; until then it is
  * kept on the phone, so the walk works with no signal and survives a closed app.
  *
@@ -383,6 +386,20 @@ export default function CaptureScreen() {
   const forOther = Boolean(params.forOther);
   const side = forOther ? otherSide(role) : role;
   const otherName = params.other || (role === "customer" ? "the shop" : "the customer");
+  // The shop's phone draws the 09 look (2095:23972, 2095:24071); the customer's draws 07 (2089:25925, 26022, 26132).
+  const shop = role === "owner";
+  // Dev only (ENG-434, the route-param seed): a design fixture's scroll offset, for the crops of the full-scroll frames.
+  // ENG-432 adds the code step's seeds (07 2089:26263): `code`, the digits typed, and `sentTo`, where the code went (the
+  // real path is `startPhoneFallback`, a write a fixture refuses).
+  // Applied on the content's size and again on the scroll's own layout: the first content size can arrive while the
+  // scroll is still taller than it ends up (the bar not laid out yet), and iOS clamps the offset to that.
+  const design = __DEV__
+    ? (params as { design?: { scrollY?: number; code?: string; sentTo?: string } }).design
+    : undefined;
+  const scrollRef = useRef<ScrollView>(null);
+  const seedScroll = design?.scrollY
+    ? () => requestAnimationFrame(() => scrollRef.current?.scrollTo({ y: design.scrollY, animated: false }))
+    : undefined;
   const navigation = useTypedNavigation();
   const { color } = useTheme();
   // The walk's shutter and caption are pinned to the foot, and NonScrollableContainer leaves
@@ -446,8 +463,10 @@ export default function CaptureScreen() {
   const [launching, setLaunching] = useState(false);
   const opening = useRef(false);
   // The phone-fallback code: where it went, the digits typed, and the call in flight.
-  const [fallback, setFallback] = useState<PhoneFallback | null>(null);
-  const [code, setCode] = useState("");
+  const [fallback, setFallback] = useState<PhoneFallback | null>(() =>
+    design?.sentTo ? { moment, absent_side: otherSide(role), expires_at: "", sent_to: design.sentTo } : null
+  );
+  const [code, setCode] = useState(() => design?.code ?? "");
   const [round, setRound] = useState(0);
   const [codeError, setCodeError] = useState<string | null>(null);
   const [working, setWorking] = useState(false);
@@ -465,9 +484,11 @@ export default function CaptureScreen() {
 
   // The place is asked for as the walk begins, so its permission prompt never lands on top of the camera.
   const walking = Boolean(draft) && !draft?.sealed;
+  // A design fixture's seeded record is only drawn, never walked: no location prompt over the frame.
+  const seeded = Boolean(draft && isDesignDraft?.(draft.id));
   useEffect(() => {
-    if (walking) void placeNow();
-  }, [walking]);
+    if (walking && !seeded) void placeNow();
+  }, [walking, seeded]);
 
   const heading = captureHeading(moment, forOther, otherName);
   const leave = () => (navigation.canGoBack() ? navigation.goBack() : navigation.navigate("MainTabs"));
@@ -477,15 +498,19 @@ export default function CaptureScreen() {
   // success, not a record that stopped being wanted (a retried upload can keep the Done screen up that long).
   const had = useRef(false);
   const hadDone = useRef(false);
+  // Dev only: a design fixture's seeded record goes when the next fixture turns on. That is not a record the booking
+  // stopped taking, so it says nothing (the toast landed on the next frame's diff).
+  const hadSeeded = useRef(false);
   if (draft) {
     had.current = true;
+    hadSeeded.current = seeded;
     // Still waiting for its code, it is not finished: a booking that ended then is worth saying.
     hadDone.current = draft.done && !draft.awaitingCode;
   }
   const dropped = had.current && !draft;
   useEffect(() => {
     if (!dropped) return;
-    if (!hadDone.current) {
+    if (!hadDone.current && !hadSeeded.current) {
       toast.info("This record is no longer needed", { message: "Renit already has it, or the booking has moved on." });
     }
     leave();
@@ -620,15 +645,19 @@ export default function CaptureScreen() {
         ) : (
           <>
             <ScrollView
+              ref={scrollRef}
+              onContentSizeChange={seedScroll}
+              onLayout={seedScroll}
               showsVerticalScrollIndicator={false}
-              contentContainerStyle={{ paddingHorizontal: SCREEN_GUTTER, paddingVertical: space.md, gap: space.md }}
+              // 07 and 09 both pad the body 8 over and 32 under; the shop's blocks are 24 apart, the customer's 16 (2089:25925).
+              contentContainerStyle={{ paddingHorizontal: SCREEN_GUTTER, paddingTop: 8, paddingBottom: 32, gap: shop ? 24 : 16 }}
             >
-              <View style={{ gap: 2 }}>
+              <View style={{ gap: 4 }}>
                 <Text role="screenTitle" accessibilityRole="header">
                   {heading.title}
                 </Text>
                 {params.title ? (
-                  <Text fontSize="text-md" tone="body">
+                  <Text fontSize="text-sm" tone="dim">
                     {params.title}
                   </Text>
                 ) : null}
@@ -638,8 +667,10 @@ export default function CaptureScreen() {
                   {listSourceNote(chosen.source)}
                 </Notice>
               ) : null}
-              <CameraOffNotice>Camera access is off for Renit, so the photos and video can't be taken. Allow it in Settings.</CameraOffNotice>
-              {params.courier ? (
+              <CameraOffNotice>
+                {`Camera access is off for Renit, so the ${videoRequired(list) ? "photos and video" : "photos"} can't be taken. Allow it in Settings.`}
+              </CameraOffNotice>
+              {params.courier && videoRequired(list) ? (
                 // B1: a clip whose camera saved the place is refused (`keepVideo`); say so before it is shot, not after.
                 <Notice tone="warning" icon="warning">
                   Turn off location tags in your camera app's settings before you start. A video that saves where you are
@@ -649,6 +680,7 @@ export default function CaptureScreen() {
               <Intro
                 list={list}
                 side={role}
+                shop={shop}
                 lead={
                   forOther
                     ? `Use this when ${otherName}'s phone can't record. We text a code to their phone; they read it out to you at the end to confirm this set.`
@@ -680,15 +712,20 @@ export default function CaptureScreen() {
   if (target === null && step.kind === "upload") {
     const progress = uploadProgress(draft);
     const up = state === "done" || state === "code";
+    // ENG-451: a record whose list asks for no video is whole without one; a video taken anyway is still named.
+    const withVideo = Boolean(draft.video) || videoRequired(draft.list);
+    // The code can never be confirmed from this phone: Renit's desk finishes the record.
+    const deskOnly = state === "code" && (draft.desk === "dead" || draft.desk === "files");
     return (
       <NonScrollableContainer>
         <SubpageHeader title={heading.header} />
         <ScrollView
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{ paddingHorizontal: SCREEN_GUTTER, paddingVertical: space.lg, gap: space.lg }}
+          // 07 2089:26215 / 26263: 8 over, 32 under, the blocks 16 apart.
+          contentContainerStyle={{ paddingHorizontal: SCREEN_GUTTER, paddingTop: 8, paddingBottom: 32, gap: 16 }}
         >
-          <View style={{ alignItems: "center", gap: space.sm }}>
+          <View style={{ alignItems: "center", paddingTop: 16, gap: space.sm }}>
             <View
               style={{
                 width: 72,
@@ -704,20 +741,22 @@ export default function CaptureScreen() {
             <Text role="screenTitle" accessibilityRole="header" style={{ textAlign: "center" }}>
               {up ? "Recorded and uploaded" : "Recorded"}
             </Text>
-            <Text fontSize="text-md" tone="body" style={{ textAlign: "center" }} accessibilityLiveRegion="polite">
+            <Text fontSize="text-sm" tone="body" style={{ textAlign: "center" }} accessibilityLiveRegion="polite">
               {up
-                ? "Renit has every photo and the video."
+                ? withVideo
+                  ? "Renit has every photo and the video."
+                  : "Renit has every photo."
                 : state === "waiting" || state === "stuck"
                   ? draft.error?.text
-                  : "Your photos and video are uploading. You can carry on; they keep going in the background."}
+                  : `Your photos${withVideo ? " and video" : ""} are uploading. You can carry on; they keep going in the background.`}
             </Text>
           </View>
 
           <View style={{ gap: space.sm }}>
-            <UploadBar fraction={progress.fraction} />
+            <UploadBar fraction={progress.fraction} height={8} />
             <Text fontSize="text-sm" tone="body" style={{ textAlign: "center" }}>
               {/* The video's own size, so nobody is surprised by what a slow connection has to carry. */}
-              {up ? progress.text : `${progress.text} · ${videoLabel(draft.video)}`}
+              {up || !draft.video ? progress.text : `${progress.text} · ${videoLabel(draft.video)}`}
             </Text>
           </View>
 
@@ -736,7 +775,7 @@ export default function CaptureScreen() {
             />
           ) : null}
 
-          {(state === "code" && (draft.desk === "dead" || draft.desk === "files")) || (state === "stuck" && needsDesk(draft)) ? (
+          {deskOnly || (state === "stuck" && needsDesk(draft)) ? (
             <Panel style={{ padding: space.md, gap: space.md }}>
               <Text fontSize="text-md" fontWeight="font-bold">
                 Renit's desk has to finish this record
@@ -747,26 +786,29 @@ export default function CaptureScreen() {
               <GetHelp booking={{ number, can: ["get_help"] }} />
             </Panel>
           ) : state === "code" ? (
-            <Panel style={{ padding: space.md, gap: space.md }}>
+            // 2089:26263: no box, the blocks 12 apart; "Confirm their set" is the bar's primary.
+            <View style={{ gap: 12 }}>
               <View style={{ gap: 2 }}>
-                <Text fontSize="text-md" fontWeight="font-bold">
+                <Text fontSize="text-md" fontWeight="font-semibold">
                   {`Ask ${otherName} for the code`}
                 </Text>
                 <Text fontSize="text-sm" tone="body">
                   {`We sent a ${CODE_LENGTH}-digit code to their phone${fallback?.sent_to ? ` (${fallback.sent_to})` : ""}. They read it out and you type it here.`}
                 </Text>
               </View>
-              <CodeInput round={round} onChange={(value) => (setCode(value), setCodeError(null))} disabled={working} />
+              <CodeInput
+                round={round}
+                onChange={(value) => (setCode(value), setCodeError(null))}
+                disabled={working}
+                initialValue={design?.code}
+              />
               {codeError ? (
                 <Text fontSize="text-sm" tone="danger" accessibilityRole="alert" style={{ textAlign: "center" }}>
                   {codeError}
                 </Text>
               ) : null}
-              <Button onPress={() => void confirmCode()} loading={working} disabled={working || code.length !== CODE_LENGTH}>
-                Confirm their set
-              </Button>
               {draft.desk === "codes" ? (
-                // The last code sent may still work, so the box above stays; if it does not, the desk finishes the record.
+                // The last code sent may still work, so the box above stays; if it does not, the desk finishes it.
                 <>
                   <Text fontSize="text-sm" tone="body">
                     {NO_MORE_CODES}
@@ -774,9 +816,9 @@ export default function CaptureScreen() {
                   <GetHelp booking={{ number, can: ["get_help"] }} />
                 </>
               ) : (
-                <TextButton label="Send a new code" disabled={working} onPress={() => void sendCode()} />
+                <TextButton label="Send a new code" align="start" disabled={working} onPress={() => void sendCode()} />
               )}
-            </Panel>
+            </View>
           ) : null}
 
           {!up ? (
@@ -785,11 +827,24 @@ export default function CaptureScreen() {
             </Notice>
           ) : null}
         </ScrollView>
-        <BottomBar>
-          <Button onPress={leave} variant={state === "code" ? "outline" : "primary"}>
-            {state === "code" ? "Back" : "Continue"}
-          </Button>
-        </BottomBar>
+        {state === "code" && !deskOnly ? (
+          <KitBottomBar
+            layout="secondary-primary"
+            secondary={{ label: "Back", onPress: leave }}
+            primary={{
+              label: "Confirm their set",
+              onPress: () => void confirmCode(),
+              loading: working,
+              disabled: working || code.length !== CODE_LENGTH,
+            }}
+          />
+        ) : (
+          <BottomBar>
+            <Button onPress={leave} variant={state === "code" ? "outline" : "primary"}>
+              {state === "code" ? "Back" : "Continue"}
+            </Button>
+          </BottomBar>
+        )}
       </NonScrollableContainer>
     );
   }
@@ -829,12 +884,31 @@ export default function CaptureScreen() {
 
   const lastTaken = draft.list.shots.reduce((last, s, i) => (draft.shots[s.key] ? i : last), -1);
   const stuckNote = draft.error && !draft.error.retry ? draft.error.text : null;
+  // ENG-451: the used-up items are ticked at the handover under their own sub-heading; the return's checklist never has them.
+  const usedUpItems = new Set(draft.moment === "handover" ? draft.list.handover_only_items ?? [] : []);
+  const keptRows = draft.checklist.filter((row) => !usedUpItems.has(row.item));
+  const usedUpRows = draft.checklist.filter((row) => usedUpItems.has(row.item));
+  const withVideo = Boolean(draft.video) || videoRequired(draft.list);
+  const finishNote = canSeal(draft)
+    ? null
+    : needsSealNumber(draft) && !sealNumberOf(draft.sealNumber)
+      ? "Type the seal's number (letters, digits and dashes) to finish."
+      : needsReceived(draft) && !allReceived(draft)
+        ? "Tick each item Received to finish."
+        : "Tick the ID check to finish.";
+  // The shop's checklist has no Panels: each list is a body block (09 2095:24071); the customer's keeps them (07).
+  const Group = shop ? View : Panel;
+  const Wrap = shop ? React.Fragment : View;
+  const wrapProps = shop ? {} : { style: { gap: space.xs } };
+  const Photos = shop ? React.Fragment : View;
+  const photosProps = shop ? {} : { style: { gap: space.sm } };
+  const tickVariant = shop ? ("shop" as const) : undefined;
 
   return (
     <NonScrollableContainer>
       <SubpageHeader title="Record condition" />
       {shot && shotIndex !== null ? (
-        <View style={{ flex: 1, paddingHorizontal: SCREEN_GUTTER, paddingBottom: space.md + insets.bottom, gap: space.md }}>
+        <View style={{ flex: 1, paddingHorizontal: SCREEN_GUTTER, paddingTop: 8, paddingBottom: space.md + insets.bottom, gap: 16 }}>
           {stuckNote ? (
             <Notice tone="warning" icon="warning">
               {stuckNote}
@@ -849,7 +923,8 @@ export default function CaptureScreen() {
             onPress={() => void shoot()}
           />
           <ShotTiles draft={draft} current={shotIndex} onPick={setTarget} />
-          <View style={{ flexDirection: "row", alignItems: "center" }}>
+          {/* The Controls row is 100 high, the shutter centred in it (2089:26022). */}
+          <View style={{ flexDirection: "row", alignItems: "center", minHeight: 100 }}>
             <View style={{ flex: 1, alignItems: "flex-start" }}>
               {lastTaken >= 0 && lastTaken !== shotIndex ? (
                 <TouchableOpacity
@@ -860,7 +935,7 @@ export default function CaptureScreen() {
                   style={{ minHeight: MIN_TOUCH_TARGET, flexDirection: "row", alignItems: "center", gap: space.xs }}
                 >
                   <ArrowUturnLeftIcon size={18} color={color.brandText} />
-                  <Text fontSize="text-md" fontWeight="font-bold" tone="brand">
+                  <Text fontSize="text-md" fontWeight="font-semibold" tone="brand">
                     Retake
                   </Text>
                 </TouchableOpacity>
@@ -884,7 +959,7 @@ export default function CaptureScreen() {
           </View>
         </View>
       ) : step.kind === "video" ? (
-        <View style={{ flex: 1, paddingHorizontal: SCREEN_GUTTER, paddingBottom: space.md + insets.bottom, gap: space.md }}>
+        <View style={{ flex: 1, paddingHorizontal: SCREEN_GUTTER, paddingTop: 8, paddingBottom: space.md + insets.bottom, gap: 16 }}>
           <Viewfinder
             chip={`Video · up to ${durationLabel(VIDEO_SECONDS)}`}
             hint={videoHintText(draft.list.video_hint)}
@@ -894,7 +969,7 @@ export default function CaptureScreen() {
             onPress={() => void record()}
           />
           <ShotTiles draft={draft} current={null} onPick={setTarget} />
-          <View style={{ alignItems: "center" }}>
+          <View style={{ alignItems: "center", justifyContent: "center", minHeight: 100 }}>
             <Shutter kind="video" disabled={launching} onPress={() => void record()} label="Record the video" />
           </View>
           <Text fontSize="text-xs" tone="body" style={{ textAlign: "center" }}>
@@ -904,41 +979,67 @@ export default function CaptureScreen() {
       ) : (
         <>
           <ScrollView
+            ref={scrollRef}
+            onContentSizeChange={seedScroll}
+            onLayout={seedScroll}
             showsVerticalScrollIndicator={false}
-            contentContainerStyle={{ paddingHorizontal: SCREEN_GUTTER, paddingVertical: space.md, gap: space.md }}
+            // As the intro: 8 over and 32 under in 07 and 09; the shop's blocks 24 apart (2095:24071), the customer's 16 (2089:26132).
+            contentContainerStyle={{ paddingHorizontal: SCREEN_GUTTER, paddingTop: 8, paddingBottom: 32, gap: shop ? 24 : 16 }}
           >
             {stuckNote ? (
               <Notice tone="warning" icon="warning">
                 {stuckNote}
               </Notice>
             ) : null}
-            <View style={{ gap: 2 }}>
+            <View style={{ gap: 4 }}>
               <Text role="screenTitle" accessibilityRole="header">
                 What's included
               </Text>
-              <Text fontSize="text-md" tone="body">
+              <Text fontSize="text-sm" tone="dim">
                 {draft.checklist.length > 0
                   ? "Tick what is here with the item. Leave anything that is missing unticked."
                   : "Nothing is listed with this item."}
               </Text>
             </View>
-            {draft.checklist.length > 0 ? (
-              <Panel>
-                {draft.checklist.map((row, index) => (
+            {keptRows.length > 0 ? (
+              <Group>
+                {keptRows.map((row, index) => (
                   <TickRow
                     key={row.item}
                     label={row.item}
                     ticked={row.ticked}
                     first={index === 0}
+                    variant={tickVariant}
                     onPress={() => update((d) => tick(d, row.item))}
                   />
                 ))}
-              </Panel>
+              </Group>
+            ) : null}
+            {usedUpRows.length > 0 ? (
+              // The shop's heading is a body block of its own, 24 from the kept list and from its own (2168:30910).
+              <Wrap {...wrapProps}>
+                <Text role="groupHeader" tone="default" accessibilityRole="header">
+                  {USED_UP_HEADING}
+                </Text>
+                <Group>
+                  {usedUpRows.map((row, index) => (
+                    <TickRow
+                      key={row.item}
+                      label={row.item}
+                      ticked={row.ticked}
+                      first={index === 0}
+                      variant={tickVariant}
+                      onPress={() => update((d) => tick(d, row.item))}
+                    />
+                  ))}
+                </Group>
+              </Wrap>
             ) : null}
             {needsIdMatch(draft) ? (
-              <Panel>
+              <Group>
                 <TickRow
                   first
+                  variant={tickVariant}
                   label={idMatchWords("", params.id_match_name, null, role === "customer").label}
                   sub={
                     idMatchWords(otherName, params.id_match_name, otherName, role === "customer", params.id_verified === true)
@@ -947,7 +1048,7 @@ export default function CaptureScreen() {
                   ticked={draft.idMatch}
                   onPress={() => update((d) => setIdMatch(d, !d.idMatch))}
                 />
-              </Panel>
+              </Group>
             ) : null}
             {needsReceived(draft) ? (
               // A basket's shop return (D51): each item is ticked Received here too, so Done is never out of reach.
@@ -973,41 +1074,49 @@ export default function CaptureScreen() {
               </View>
             ) : null}
             {needsSealNumber(draft) ? (
-              <View style={{ gap: space.xs }}>
-                <Text fontSize="text-sm" fontWeight="font-bold">
-                  The seal's number
-                </Text>
-                <Text fontSize="text-sm" tone="body">
-                  Close the bag with the spare seal, then type the number printed on it. The shop checks it is unbroken.
-                </Text>
+              // The kit Form field (2089:26167): label, input, then the helper under it. The field's own form gap is
+              // outside the frame's box, so it is taken back.
+              <View style={{ marginBottom: -density.fieldGap }}>
                 <TextField
+                  label="The seal's number"
+                  hint="Close the bag with the spare seal, then type the number printed on it. The shop checks it is unbroken."
                   value={draft.sealNumber ?? ""}
                   onChangeText={(typed) => update((d) => setSealNumber(d, typed))}
                   autoCapitalize="characters"
                   autoCorrect={false}
                   maxLength={20}
                   placeholder="R-1042"
-                  accessibilityLabel="The seal's number"
                 />
               </View>
             ) : null}
-            <Text fontSize="text-sm" fontWeight="font-bold">
-              Your photos and video
-            </Text>
-            <ShotTiles draft={draft} current={null} onPick={setTarget} />
-            <Text fontSize="text-sm" tone="body">
-              {videoLabel(draft.video)}
-            </Text>
-            <TextButton label="Record the video again" disabled={launching} onPress={() => void record()} />
+            {/* SemiBold 14/20 in 07 (2089:26132) and 09 (2095:24071) alike; the customer's four lines are one block 8 apart
+                (07), the shop's are body blocks (09). */}
+            <Photos {...photosProps}>
+              <Text fontSize="text-sm" fontWeight="font-semibold">
+                {withVideo ? "Your photos and video" : "Your photos"}
+              </Text>
+              <ShotTiles draft={draft} current={null} onPick={setTarget} shop={shop} />
+              {withVideo ? (
+                <>
+                  <Text fontSize="text-sm" tone="body">
+                    {videoLabel(draft.video)}
+                  </Text>
+                  {/* Left-aligned in 07 and 09. */}
+                  <TextButton label="Record the video again" align="start" disabled={launching} onPress={() => void record()} />
+                </>
+              ) : null}
+            </Photos>
+            {/* The shop's "what is left" line ends the body, centred (2095:24071); the customer's stays over Done. */}
+            {shop && finishNote ? (
+              <Text fontSize="text-sm" tone="body" style={{ textAlign: "center" }}>
+                {finishNote}
+              </Text>
+            ) : null}
           </ScrollView>
           <BottomBar>
-            {!canSeal(draft) ? (
+            {!shop && finishNote ? (
               <Text fontSize="text-sm" tone="body">
-                {needsSealNumber(draft) && !sealNumberOf(draft.sealNumber)
-                  ? "Type the seal's number (letters, digits and dashes) to finish."
-                  : needsReceived(draft) && !allReceived(draft)
-                    ? "Tick each item Received to finish."
-                    : "Tick the ID check to finish."}
+                {finishNote}
               </Text>
             ) : null}
             <Button disabled={!canSeal(draft)} onPress={() => (commitFeedback(), update(seal))}>

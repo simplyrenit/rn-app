@@ -16,7 +16,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { ChevronLeftIcon, MagnifyingGlassIcon } from "react-native-heroicons/outline";
+import { ChevronLeftIcon, MagnifyingGlassIcon, XMarkIcon } from "react-native-heroicons/outline";
 // The frames draw the row's chevron at the mini weight (20pt box, a 6×10pt
 // glyph); the outline one this used draws half as tall again.
 import { ChevronRightIcon, XCircleIcon } from "react-native-heroicons/mini";
@@ -34,8 +34,8 @@ import { BottomSheetFlatList, BottomSheetTextInput } from "@gorhom/bottom-sheet"
  * display name and one printed the raw API string, and only two of them drew a
  * chevron on a row that pushes a screen.
  *
- * Row geometry follows the Figma frame (56pt minimum, an 8pt icon gap) rather
- * than the spacing scale; every category picker renders from here — the
+ * Row geometry follows the 2.1 kit List row (56pt, a 24pt glyph, 12 to the
+ * label) rather than the spacing scale; every category picker renders from here — the
  * listing flow's sheet, the edit flow, the request form and the search filter
  * sheet — so it is one edit if the design changes.
  *
@@ -66,28 +66,39 @@ export function taxonomyPathKey(parentTitle: string, childTitle: string) {
 }
 
 /**
- * Row geometry, measured off the Figma frames `1:13231` (category) and
- * `1:13333` (sub-category): a 56pt row on the 24pt gutter, a 20pt glyph, 8pt
- * to a 16pt label, and a 20pt chevron right-aligned to the gutter. The glyph
- * was 22pt with 20pt of space after it, which put every label 12pt right of
- * the frame.
+ * Row geometry: the 2.1 kit List row numbers (2073:14364), as the category
+ * sheet draws them (2096:24835, 2096:25059): a 56pt row (16 above and below a
+ * 24pt line) on the 24pt gutter, a 24pt glyph, 12 to a 16/24 label, and a 24pt
+ * mini chevron right-aligned to the gutter. The row is not rebuilt on `ListRow`:
+ * it keeps a busy spinner, a disabled state, the API's own artwork and the
+ * search result's "child, in parent" label, which `ListRow` has no room for.
  */
-const ICON = 20;
+const ICON = 24;
 /** Space between the glyph and its label. */
-const ICON_GAP = 8;
-/** The branch row above the list: a 24pt back chevron, then a 14pt bold name. */
-const CONTEXT_ICON = 24;
+const ICON_GAP = 12;
+/** The search field's magnifier and clear glyphs (2096:24835: 20pt). */
+const FIELD_ICON = 20;
 /**
- * 4, not the 8 the list rows use: the branch chevron is a 24pt glyph where a
- * row's is 20, and the frame lines the branch name up with the row labels
- * below it rather than with the glyph's own trailing edge.
+ * The branch link above a child list (2096:25059 "Back to parents"): a 20pt
+ * back chevron, 8, then the parent's name in 14/20 SemiBold, 12 above and 4
+ * below, so the row is 36 high, then 8 to the list. No hairline.
  */
-const CONTEXT_GAP = 4;
+const CONTEXT_ICON = 20;
+const CONTEXT_GAP = 8;
+const CONTEXT_PAD = { paddingTop: 12, paddingBottom: 4 } as const;
+const CONTEXT_TO_LIST = 8;
+/** Search field to the list under it (2096:24835: 12). */
+const SEARCH_TO_LIST = 12;
+
 /**
- * The frames set every row in this list at 56pt — the list rows reach it as
- * `py-4` around a 24pt line, the branch row has to be told.
+ * `variant="screen"`: the kit List row as the full-screen pickers draw it (14 2097:32382, 32557, 32606; 11 2095:23112,
+ * 23240): 16 from the glyph to a Medium 16/24 label, a 20 mini chevron at 60%, 8 from the search field to the list,
+ * and the branch link as a 56 row with a full-bleed hairline under it (14/20 Bold). Search results drop the parent's
+ * glyph (2097:32557) and the clear glyph is the outline x-mark at 60%.
  */
-const ROW_HEIGHT = 56;
+const SCREEN = { iconGap: 16, chevron: 20, searchToList: 8, contextHeight: 56 } as const;
+
+export type TaxonomyListVariant = "sheet" | "screen";
 
 interface RowProps<T extends TaxonomyItem> {
   item: T;
@@ -99,6 +110,9 @@ interface RowProps<T extends TaxonomyItem> {
   preferRemoteIcon: boolean;
   /** Set for a search result, which reads "Parent › Child" by the parent's glyph. */
   parent?: TaxonomyItem;
+  /** No leading glyph: the label starts on the gutter. */
+  hideIcon?: boolean;
+  variant: TaxonomyListVariant;
 }
 
 function TaxonomyRow<T extends TaxonomyItem>({
@@ -108,8 +122,12 @@ function TaxonomyRow<T extends TaxonomyItem>({
   disabled,
   preferRemoteIcon,
   parent,
+  hideIcon = false,
+  variant,
 }: RowProps<T>) {
   const { color, isDark } = useTheme();
+  const screen = variant === "screen";
+  const chevronSize = screen ? SCREEN.chevron : ICON;
   const feedback = usePressFeedback({ disabled });
 
   const remoteIcon = preferRemoteIcon
@@ -123,8 +141,16 @@ function TaxonomyRow<T extends TaxonomyItem>({
 
   return (
     <TouchableOpacity
-      className="flex-row justify-between items-center py-4"
-      style={[{ minHeight: density.row }, feedback.pressStyle]}
+      style={[
+        {
+          minHeight: density.row,
+          paddingVertical: 16,
+          flexDirection: "row",
+          alignItems: "center",
+          gap: screen ? SCREEN.iconGap : ICON_GAP,
+        },
+        feedback.pressStyle,
+      ]}
       onPressIn={feedback.onPressIn}
       onPressOut={feedback.onPressOut}
       // The dip comes from the shared press treatment; TouchableOpacity's own
@@ -137,12 +163,9 @@ function TaxonomyRow<T extends TaxonomyItem>({
       accessibilityState={{ disabled, busy }}
       onPress={() => onSelect(item)}
     >
-      <View
-        className="flex-row items-center"
-        style={{ flex: 1, gap: ICON_GAP }}
-      >
-        {/* A fixed box, so a wide glyph (the car) and a narrow one (the phone)
-            start their labels on the same pixel, as the frames do. */}
+      {hideIcon ? null : (
+        // A fixed box, so a wide glyph (the car) and a narrow one (the phone)
+        // start their labels on the same pixel, as the frames do.
         <View style={{ width: ICON, alignItems: "center" }}>
           {remoteIcon ? (
             isSvg ? (
@@ -158,22 +181,23 @@ function TaxonomyRow<T extends TaxonomyItem>({
               name={(parent ?? item).title}
               slug={(parent ?? item).slug}
               size={ICON}
-              color={color.textBody}
+              color={color.text}
             />
           )}
         </View>
-        {/* 16pt, not 18: the label measures 12pt cap on the frames, which is
-            where the 56pt row height comes from (py-4 around a 24pt line). */}
-        <Text fontSize="text-md" style={{ flex: 1 }}>
-          {parentName ? `${parentName} › ${name}` : name}
-        </Text>
-      </View>
-
-      {busy ? (
-        <ActivityIndicator size="small" color={color.brandText} />
-      ) : (
-        <ChevronRightIcon size={ICON} color={color.text} />
       )}
+      <Text fontSize="text-md" fontWeight={screen ? "font-medium" : undefined} lineHeight={24} style={{ flex: 1 }}>
+        {parentName ? `${parentName} › ${name}` : name}
+      </Text>
+
+      {/* The spinner sits in the chevron's box, so the label does not move when it appears. */}
+      <View style={{ width: chevronSize, alignItems: "center" }}>
+        {busy ? (
+          <ActivityIndicator size="small" color={color.brandText} />
+        ) : (
+          <ChevronRightIcon size={chevronSize} color={screen ? color.textDim : color.text} />
+        )}
+      </View>
     </TouchableOpacity>
   );
 }
@@ -216,6 +240,15 @@ interface Props<T extends TaxonomyItem> {
    * saves, `busyTitle` is `taxonomyPathKey(parent.title, child.title)`.
    */
   onSearchSelect?: (parent: T, child: Subcategory) => void;
+  /** Draw the rows without their glyph: a child list, whose parent's glyph would only repeat (REVIEW b1-01). */
+  hideIcon?: boolean;
+  /** `sheet` (default): the listing flow's category sheet (10). `screen`: the full-screen pickers (11, 14), see SCREEN. */
+  variant?: TaxonomyListVariant;
+  /**
+   * The search field's magnifier. 20 (default) in a field padded 16 (10, 11 2095:23112); 24 in a field padded 12, as
+   * the request form draws it (14 2097:32382, 32557). The text starts at the same x either way.
+   */
+  searchGlyph?: 20 | 24;
 }
 
 export function TaxonomyList<T extends TaxonomyItem>({
@@ -227,7 +260,11 @@ export function TaxonomyList<T extends TaxonomyItem>({
   preferRemoteIcon = true,
   inBottomSheet = false,
   onSearchSelect,
+  hideIcon = false,
+  variant = "sheet",
+  searchGlyph = FIELD_ICON,
 }: Props<T>) {
+  const screen = variant === "screen";
   const insets = useSafeAreaInsets();
   const { color } = useTheme();
   const [query, setQuery] = useState("");
@@ -259,29 +296,40 @@ export function TaxonomyList<T extends TaxonomyItem>({
 
   const contextRow = contextLabel ? (
     <View
-      style={{
-        flexDirection: "row",
-        alignItems: "center",
-        gap: CONTEXT_GAP,
-        minHeight: ROW_HEIGHT,
-        paddingHorizontal: SCREEN_GUTTER,
-        borderBottomWidth: 1,
-        borderBottomColor: color.line,
-      }}
+      style={[
+        {
+          flexDirection: "row",
+          alignItems: "center",
+          gap: CONTEXT_GAP,
+          paddingHorizontal: SCREEN_GUTTER,
+        },
+        screen
+          ? { height: SCREEN.contextHeight, borderBottomWidth: 1, borderBottomColor: color.line }
+          : { ...CONTEXT_PAD, marginBottom: CONTEXT_TO_LIST },
+      ]}
     >
       {onContextPress ? (
-        <ChevronLeftIcon size={CONTEXT_ICON} color={color.text} />
+        <ChevronLeftIcon size={CONTEXT_ICON} color={color.text} strokeWidth={1.5} />
       ) : null}
-      <Text fontSize="text-sm" fontWeight="font-bold" numberOfLines={1}>
+      <Text
+        fontSize="text-sm"
+        fontWeight={screen ? "font-bold" : "font-semibold"}
+        lineHeight={20}
+        numberOfLines={1}
+      >
         {contextLabel}
       </Text>
     </View>
   ) : null;
 
   const searchField = onSearchSelect ? (
-    <View style={{ paddingHorizontal: SCREEN_GUTTER, paddingBottom: space.sm }}>
-      <FieldShell focused={searchFocused}>
-        <MagnifyingGlassIcon size={ICON} color={color.textBody} />
+    <View style={{ paddingHorizontal: SCREEN_GUTTER, paddingBottom: screen ? SCREEN.searchToList : SEARCH_TO_LIST }}>
+      <FieldShell
+        focused={searchFocused}
+        // The focus edge is 0.5 thicker; the shell takes it out of the padding, as its own 16 does.
+        style={searchGlyph === 24 ? { paddingHorizontal: searchFocused ? 11.5 : 12 } : undefined}
+      >
+        <MagnifyingGlassIcon size={searchGlyph} color={color.textBody} strokeWidth={1.5} />
         <SearchInput
           value={query}
           onChangeText={setQuery}
@@ -303,9 +351,13 @@ export function TaxonomyList<T extends TaxonomyItem>({
             accessibilityRole="button"
             accessibilityLabel="Clear search"
             // A 20pt glyph; the slop brings the target to the 44pt minimum.
-            hitSlop={(MIN_TOUCH_TARGET - ICON) / 2}
+            hitSlop={(MIN_TOUCH_TARGET - FIELD_ICON) / 2}
           >
-            <XCircleIcon size={ICON} color={color.textBody} />
+            {screen ? (
+              <XMarkIcon size={FIELD_ICON} color={color.textDim} strokeWidth={1.5} />
+            ) : (
+              <XCircleIcon size={FIELD_ICON} color={color.textBody} />
+            )}
           </TouchableOpacity>
         ) : null}
       </FieldShell>
@@ -336,6 +388,8 @@ export function TaxonomyList<T extends TaxonomyItem>({
                 busy={busyTitle === key}
                 disabled={busyTitle !== null}
                 preferRemoteIcon={false}
+                hideIcon={screen}
+                variant={variant}
               />
             );
           }}
@@ -378,6 +432,8 @@ export function TaxonomyList<T extends TaxonomyItem>({
             busy={busyTitle === item.title}
             disabled={busyTitle !== null}
             preferRemoteIcon={preferRemoteIcon}
+            hideIcon={hideIcon}
+            variant={variant}
           />
         )}
         keyExtractor={(item) => item.title}

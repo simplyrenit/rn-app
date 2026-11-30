@@ -37,6 +37,7 @@ import {
   hoursRows,
   istDay,
   istWhen,
+  istWhenDay,
   kmText,
   noticeLabel,
   noticeOptions,
@@ -91,21 +92,25 @@ describe("times and days", () => {
     expect(istWhen("2026-10-15T04:30:00Z", NOW)).toBe("Thu 10 am");
     expect(istWhen("2026-10-24T04:30:00Z", NOW)).toBe("24 Oct 10 am");
     expect(istWhen("nope", NOW)).toBe("");
+    expect(istWhenDay("2026-10-12T10:00:00Z", NOW)).toBe("today");
+    expect(istWhenDay("2026-10-15T04:30:00Z", NOW)).toBe("Thu");
+    expect(istWhenDay("2026-10-24T04:30:00Z", NOW)).toBe("24 Oct");
+    expect(istWhenDay("nope", NOW)).toBe("");
   });
 });
 
 describe("hours rows", () => {
   it("groups a run of equal days, as SH-13 draws it", () => {
     expect(hoursRows(week)).toEqual([
-      { label: "Mon – Fri", value: "10 am – 8 pm", days: ["mon", "tue", "wed", "thu", "fri"] },
-      { label: "Sat", value: "10 am – 9 pm", days: ["sat"] },
+      { label: "Mon – Fri", value: "10\u00A0am\u00A0– 8\u00A0pm", days: ["mon", "tue", "wed", "thu", "fri"] },
+      { label: "Sat", value: "10\u00A0am\u00A0– 9\u00A0pm", days: ["sat"] },
       { label: "Sun", value: "Closed", days: ["sun"] },
     ]);
   });
 
   it("names a pair with an ampersand", () => {
     const rows = hoursRows({ mon: { open: "09:00", close: "17:00" }, tue: { open: "09:00", close: "17:00" } });
-    expect(rows[0]).toMatchObject({ label: "Mon & Tue", value: "9 am – 5 pm" });
+    expect(rows[0]).toMatchObject({ label: "Mon & Tue", value: "9\u00A0am\u00A0– 5\u00A0pm" });
   });
 
   it("splits a day that is different in the middle", () => {
@@ -399,7 +404,7 @@ describe("hours that cover the whole day (test run D-13)", () => {
     expect(coversWholeDay({ open: "06:00", close: "23:59" })).toBe(false);
   });
 
-  it("the rows of an all-day week read All day, not 12 am – 11:59 pm", () => {
+  it("the rows of an all-day week read All day, not 12\u00A0am\u00A0– 11:59\u00A0pm", () => {
     const allDay = { open: "00:00", close: "23:59" };
     expect(hoursRows({ mon: allDay, tue: allDay, wed: allDay, thu: allDay, fri: allDay, sat: allDay, sun: allDay })).toEqual([
       { label: "Mon – Sun", value: "All day", days: ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] },

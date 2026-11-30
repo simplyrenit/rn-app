@@ -9,7 +9,7 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { BackHandler, Keyboard, StyleSheet, useWindowDimensions } from "react-native";
+import { BackHandler, Keyboard, Platform, StyleSheet, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ScrollView } from "react-native-gesture-handler";
 
@@ -19,9 +19,10 @@ interface CustomBottomSheetModalProps {
   children: React.ReactNode;
   scrollView?: boolean;
   /**
-   * Opt-in. The grabber and scrim as the Figma sheets draw them: a 44x5 grabber in
-   * the hairline tone on a 37pt row (24 above, 8 below) and a 60% scrim. Every
-   * other sheet keeps the default 40x4 grabber and 50% scrim.
+   * Dark mode only: the 60% scrim (every other dark sheet keeps 50%). In light
+   * mode every sheet draws the 2.1 frames' 40% (#00000066), with or without it.
+   * (It used to opt into the Figma grabber too; every sheet has the 2.1 kit
+   * grabber now.)
    */
   frame?: boolean;
   /** Opt-in: runs when the sheet has closed, however it was closed. */
@@ -43,27 +44,30 @@ const CustomBottomSheetModal = forwardRef<
     },
     ref
   ) => {
-    const [isKeyboardVisible, setKeyboardVisible] = useState(false);
+    const [keyboardHeight, setKeyboardHeight] = useState(0);
     const [isOpen, setIsOpen] = useState(false);
     const modalRef = useRef<BottomSheetModal>(null);
     const { theme } = useGlobalContext();
-    const { color } = themeFor(theme);
+    const { color, isDark: darkTheme } = themeFor(theme);
     const { height: windowHeight } = useWindowDimensions();
     const insets = useSafeAreaInsets();
 
     useImperativeHandle(ref, () => modalRef.current as BottomSheetModal);
 
     useEffect(() => {
+      // iOS announces the keyboard before it moves, so the sheet makes room alongside it rather than after it has
+      // covered the footer; Android only has the did-events.
+      const ios = Platform.OS === "ios";
       const keyboardDidShowListener = Keyboard.addListener(
-        "keyboardDidShow",
-        () => {
-          setKeyboardVisible(true);
+        ios ? "keyboardWillShow" : "keyboardDidShow",
+        (event) => {
+          setKeyboardHeight(event.endCoordinates.height);
         }
       );
       const keyboardDidHideListener = Keyboard.addListener(
-        "keyboardDidHide",
+        ios ? "keyboardWillHide" : "keyboardDidHide",
         () => {
-          setKeyboardVisible(false);
+          setKeyboardHeight(0);
         }
       );
 
@@ -98,11 +102,34 @@ const CustomBottomSheetModal = forwardRef<
     const fittedSnapPoints = snapPoints.map((point) =>
       typeof point === "number" ? Math.min(point, maxSheetHeight) : point
     );
-    const adjustedSnapPoints = isKeyboardVisible
-      ? fittedSnapPoints.map((point) =>
-          typeof point === "string" ? "90%" : point * 0.9
-        )
-      : fittedSnapPoints;
+    // With the keyboard up, a percentage sheet goes to 90% (its fields sit high enough to clear the keyboard).
+    // A numeric sheet is sized to its content, so it keeps its height and makes room for the keyboard instead; it
+    // used to be scaled by 0.9, which made it shorter just when it needed more room (ENG-438: the name, email and
+    // phone sheets went behind the keyboard on iOS and lost half their Save button on Android).
+    // - iOS: gorhom 4 lifts a sheet over the keyboard only for its own BottomSheetTextInput (useKeyboard's
+    //   shouldHandleKeyboardEvents); our fields are plain TextInputs, so the sheet stays on the screen's bottom
+    //   edge. It grows by the keyboard less the home-indicator inset (the footer already pads that, and the
+    //   keyboard covers it), and the content is padded by the same amount, so the footer ends on the keyboard.
+    // - Android: adjustResize already puts the sheet's bottom on the keyboard; only the room above it shrinks.
+    // - scrollView={false} sheets keep the old x0.9 path: their content may hold a gorhom BottomSheetTextInput
+    //   (the search-results filter sheet's taxonomy search), which gorhom already lifts over the keyboard, and
+    //   adding our lift on top pushed that sheet under the status bar with its footer behind the keyboard.
+    const keyboardLift =
+      keyboardHeight > 0 && scrollView && Platform.OS === "ios" ? Math.max(0, keyboardHeight - insets.bottom) : 0;
+    const roomWithKeyboard =
+      Platform.OS === "ios" ? maxSheetHeight : maxSheetHeight - keyboardHeight;
+    const numericSnaps = fittedSnapPoints.some((point) => typeof point === "number");
+    const adjustedSnapPoints =
+      keyboardHeight > 0
+        ? fittedSnapPoints.map((point) =>
+            typeof point === "string"
+              ? "90%"
+              : scrollView
+                ? Math.min(point + keyboardLift, roomWithKeyboard)
+                : point * 0.9
+          )
+        : fittedSnapPoints;
+    const contentLift = numericSnaps ? keyboardLift : 0;
 
     const renderBackdrop = (props: any) => (
       <BottomSheetBackdrop
@@ -113,7 +140,7 @@ const CustomBottomSheetModal = forwardRef<
         // modal at all.
         appearsOnIndex={0}
         disappearsOnIndex={-1}
-        opacity={frame ? 0.6 : 0.5}
+        opacity={sheetScrimOpacity(darkTheme, frame)}
         pressBehavior="close"
       />
     );
@@ -131,10 +158,13 @@ const CustomBottomSheetModal = forwardRef<
           borderTopLeftRadius: radius.sheet,
           borderTopRightRadius: radius.sheet,
         }}
+        // The 2.1 kit's grabber (Sheet header, figma/00 2071:14471) on every
+        // sheet: 44x5 in the hairline tone on a 21pt row, 8 above and below.
+        // `SheetHeader` is drawn with `grabber={false}` under it.
         handleIndicatorStyle={{
-          backgroundColor: frame ? color.line : color.inputLine,
-          width: frame ? 44 : 40,
-          height: frame ? 5 : 4,
+          backgroundColor: color.line,
+          width: 44,
+          height: 5,
           borderRadius: radius.full,
         }}
         ref={modalRef}
@@ -145,8 +175,8 @@ const CustomBottomSheetModal = forwardRef<
         enablePanDownToClose
         enableOverDrag={false}
         handleStyle={{
-          paddingTop: frame ? 24 : 10,
-          paddingBottom: frame ? 8 : 6,
+          paddingTop: 8,
+          paddingBottom: 8,
           borderTopLeftRadius: radius.sheet,
           borderTopRightRadius: radius.sheet,
         }}
@@ -154,7 +184,7 @@ const CustomBottomSheetModal = forwardRef<
         {scrollView ? (
           <ScrollView
             style={{ flex: 1 }}
-            contentContainerStyle={styles.contentContainer}
+            contentContainerStyle={[styles.contentContainer, { paddingBottom: contentLift }]}
             keyboardShouldPersistTaps="handled"
             nestedScrollEnabled={true}
           >
@@ -167,6 +197,15 @@ const CustomBottomSheetModal = forwardRef<
     );
   }
 );
+
+/**
+ * The scrim behind a sheet. Light: 40% black on every sheet, as every 2.1 flow frame draws it (#00000066, ENG-427
+ * D1; it was 50%, or 60% with `frame`). Dark is unchanged: 60% with `frame`, else 50%.
+ */
+export function sheetScrimOpacity(dark: boolean, frame: boolean) {
+  if (!dark) return 0.4;
+  return frame ? 0.6 : 0.5;
+}
 
 const styles = StyleSheet.create({
   contentContainer: {

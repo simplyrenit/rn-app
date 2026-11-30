@@ -1,0 +1,3209 @@
+{
+ "nodes": [
+  {
+   "id": "2094:24240",
+   "name": "untick-sheet · Manfrotto tripod",
+   "type": "FRAME",
+   "x": 9480,
+   "y": 120,
+   "width": 390,
+   "height": 844,
+   "fill": "#FFFFFF",
+   "children": [
+    {
+     "id": "2094:24241",
+     "name": "Status Bar",
+     "type": "FRAME",
+     "x": 0,
+     "y": 0,
+     "width": 390,
+     "height": 54,
+     "fill": null,
+     "children": [
+      {
+       "id": "2094:24242",
+       "name": "Time",
+       "type": "FRAME",
+       "x": 0,
+       "y": 0,
+       "width": 136.95,
+       "height": 54,
+       "fill": null,
+       "children": [
+        {
+         "id": "2094:24243",
+         "name": "Time",
+         "type": "TEXT",
+         "x": 50.61,
+         "y": 18.34,
+         "width": 37,
+         "height": 22,
+         "fill": "#000000",
+         "characters": "9:41",
+         "fontSize": 17,
+         "fontName": "mixed",
+         "lineHeight": {
+          "unit": "PIXELS",
+          "value": 22
+         },
+         "letterSpacing": {
+          "unit": "PIXELS",
+          "value": 0
+         },
+         "fills": [
+          {
+           "type": "SOLID",
+           "color": "#000000",
+           "opacity": 1
+          }
+         ],
+         "children": []
+        }
+       ]
+      },
+      {
+       "id": "2094:24244",
+       "name": "Levels",
+       "type": "FRAME",
+       "x": 248.09,
+       "y": 0,
+       "width": 141.91,
+       "height": 54,
+       "fill": null,
+       "children": [
+        {
+         "id": "2094:24245",
+         "name": "Battery",
+         "type": "GROUP",
+         "x": 82,
+         "y": 23,
+         "width": 27.33,
+         "height": 13,
+         "fill": null,
+         "children": [
+          {
+           "id": "2094:24246",
+           "name": "Border",
+           "type": "RECTANGLE",
+           "x": 82,
+           "y": 23,
+           "width": 25,
+           "height": 13,
+           "fill": null,
+           "children": []
+          },
+          {
+           "id": "2094:24247",
+           "name": "Cap",
+           "type": "VECTOR",
+           "x": 108,
+           "y": 27.78,
+           "width": 1.33,
+           "height": 4.08,
+           "fill": "#000000",
+           "children": []
+          },
+          {
+           "id": "2094:24248",
+           "name": "Capacity",
+           "type": "RECTANGLE",
+           "x": 84,
+           "y": 25,
+           "width": 21,
+           "height": 9,
+           "fill": "#000000",
+           "children": []
+          }
+         ]
+        },
+        {
+         "id": "2094:24249",
+         "name": "Wifi",
+         "type": "VECTOR",
+         "x": 57.7,
+         "y": 23.64,
+         "width": 17.14,
+         "height": 12.33,
+         "fill": "#000000",
+         "children": []
+        },
+        {
+         "id": "2094:24250",
+         "name": "Cellular Connection",
+         "type": "VECTOR",
+         "x": 31,
+         "y": 23.54,
+         "width": 19.2,
+         "height": 12.23,
+         "fill": "#000000",
+         "children": []
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "2094:24251",
+     "name": "Content (scrolls)",
+     "type": "FRAME",
+     "x": 0,
+     "y": 54,
+     "width": 390,
+     "height": 962,
+     "fill": null,
+     "layout": {
+      "mode": "VERTICAL",
+      "paddingTop": 12,
+      "paddingRight": 24,
+      "paddingBottom": 24,
+      "paddingLeft": 24,
+      "itemSpacing": 16,
+      "primaryAxisAlignItems": "MIN",
+      "counterAxisAlignItems": "MIN"
+     },
+     "children": [
+      {
+       "id": "2094:24252",
+       "name": "Header",
+       "type": "FRAME",
+       "x": 24,
+       "y": 12,
+       "width": 342,
+       "height": 124,
+       "fill": null,
+       "layout": {
+        "mode": "VERTICAL",
+        "paddingTop": 0,
+        "paddingRight": 0,
+        "paddingBottom": 0,
+        "paddingLeft": 0,
+        "itemSpacing": 2,
+        "primaryAxisAlignItems": "MIN",
+        "counterAxisAlignItems": "MIN"
+       },
+       "children": [
+        {
+         "id": "2094:24253",
+         "name": "New booking · 3 items",
+         "type": "TEXT",
+         "x": 0,
+         "y": 0,
+         "width": 342,
+         "height": 20,
+         "fill": "#000000",
+         "characters": "New booking · 3 items",
+         "fontSize": 14,
+         "fontName": {
+          "family": "Plus Jakarta Sans",
+          "style": "SemiBold"
+         },
+         "lineHeight": {
+          "unit": "PIXELS",
+          "value": 20
+         },
+         "letterSpacing": {
+          "unit": "PERCENT",
+          "value": 0
+         },
+         "fills": [
+          {
+           "type": "SOLID",
+           "color": "#000000",
+           "opacity": 1
+          }
+         ],
+         "children": []
+        },
+        {
+         "id": "2094:24254",
+         "name": "Sony A7 IV + 2 more",
+         "type": "TEXT",
+         "x": 0,
+         "y": 22,
+         "width": 342,
+         "height": 28,
+         "fill": "#000000",
+         "characters": "Sony A7 IV + 2 more",
+         "fontSize": 20,
+         "fontName": {
+          "family": "Plus Jakarta Sans",
+          "style": "Bold"
+         },
+         "lineHeight": {
+          "unit": "PIXELS",
+          "value": 28
+         },
+         "letterSpacing": {
+          "unit": "PERCENT",
+          "value": 0
+         },
+         "fills": [
+          {
+           "type": "SOLID",
+           "color": "#000000",
+           "opacity": 1
+          }
+         ],
+         "children": []
+        },
+        {
+         "id": "2094:24255",
+         "name": "Tue 24 – Thu 26 Nov · 3 days",
+         "type": "TEXT",
+         "x": 0,
+         "y": 52,
+         "width": 342,
+         "height": 20,
+         "fill": "#000000",
+         "characters": "Tue 24 – Thu 26 Nov · 3 days",
+         "fontSize": 14,
+         "fontName": {
+          "family": "Plus Jakarta Sans",
+          "style": "Regular"
+         },
+         "lineHeight": {
+          "unit": "PIXELS",
+          "value": 20
+         },
+         "letterSpacing": {
+          "unit": "PERCENT",
+          "value": 0
+         },
+         "fills": [
+          {
+           "type": "SOLID",
+           "color": "#000000",
+           "opacity": 0.7
+          }
+         ],
+         "children": []
+        },
+        {
+         "id": "2094:24256",
+         "name": "Delivery · Andheri East · 3.2 km",
+         "type": "TEXT",
+         "x": 0,
+         "y": 74,
+         "width": 342,
+         "height": 20,
+         "fill": "#000000",
+         "characters": "Delivery · Andheri East · 3.2 km",
+         "fontSize": 14,
+         "fontName": {
+          "family": "Plus Jakarta Sans",
+          "style": "Regular"
+         },
+         "lineHeight": {
+          "unit": "PIXELS",
+          "value": 20
+         },
+         "letterSpacing": {
+          "unit": "PERCENT",
+          "value": 0
+         },
+         "fills": [
+          {
+           "type": "SOLID",
+           "color": "#000000",
+           "opacity": 0.7
+          }
+         ],
+         "children": []
+        },
+        {
+         "id": "2094:24257",
+         "name": "Deadline",
+         "type": "FRAME",
+         "x": 0,
+         "y": 96,
+         "width": 137,
+         "height": 28,
+         "fill": null,
+         "layout": {
+          "mode": "HORIZONTAL",
+          "paddingTop": 4,
+          "paddingRight": 0,
+          "paddingBottom": 0,
+          "paddingLeft": 0,
+          "itemSpacing": 0,
+          "primaryAxisAlignItems": "MIN",
+          "counterAxisAlignItems": "MIN"
+         },
+         "children": [
+          {
+           "id": "2094:24258",
+           "name": "Status pill · Answer by 10:40 am",
+           "type": "INSTANCE",
+           "x": 0,
+           "y": 4,
+           "width": 137,
+           "height": 24,
+           "fill": "#F2F2F2",
+           "layout": {
+            "mode": "HORIZONTAL",
+            "paddingTop": 0,
+            "paddingRight": 10,
+            "paddingBottom": 0,
+            "paddingLeft": 10,
+            "itemSpacing": 0,
+            "primaryAxisAlignItems": "MIN",
+            "counterAxisAlignItems": "CENTER"
+           },
+           "mainComponent": {
+            "name": "Tone=Neutral",
+            "componentSetName": "Status pill"
+           },
+           "componentProperties": {
+            "Tone": {
+             "type": "VARIANT",
+             "value": "Neutral"
+            }
+           },
+           "children": [
+            {
+             "id": "I2094:24258;2073:14369",
+             "name": "Label",
+             "type": "TEXT",
+             "x": 10,
+             "y": 4,
+             "width": 117,
+             "height": 16,
+             "fill": "#000000",
+             "characters": "Answer by 10:40 am",
+             "fontSize": 12,
+             "fontName": {
+              "family": "Plus Jakarta Sans",
+              "style": "SemiBold"
+             },
+             "lineHeight": {
+              "unit": "PIXELS",
+              "value": 16
+             },
+             "letterSpacing": {
+              "unit": "PERCENT",
+              "value": 0
+             },
+             "fills": [
+              {
+               "type": "SOLID",
+               "color": "#000000",
+               "opacity": 0.7
+              }
+             ],
+             "children": []
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "2094:24259",
+       "name": "Customer",
+       "type": "FRAME",
+       "x": 24,
+       "y": 152,
+       "width": 342,
+       "height": 80,
+       "fill": "#FFFFFF",
+       "layout": {
+        "mode": "VERTICAL",
+        "paddingTop": 0,
+        "paddingRight": 0,
+        "paddingBottom": 0,
+        "paddingLeft": 0,
+        "itemSpacing": 0,
+        "primaryAxisAlignItems": "MIN",
+        "counterAxisAlignItems": "MIN"
+       },
+       "children": [
+        {
+         "id": "2094:24260",
+         "name": "Customer",
+         "type": "FRAME",
+         "x": 1,
+         "y": 1,
+         "width": 340,
+         "height": 78,
+         "fill": null,
+         "layout": {
+          "mode": "HORIZONTAL",
+          "paddingTop": 16,
+          "paddingRight": 16,
+          "paddingBottom": 16,
+          "paddingLeft": 16,
+          "itemSpacing": 16,
+          "primaryAxisAlignItems": "MIN",
+          "counterAxisAlignItems": "CENTER"
+         },
+         "children": [
+          {
+           "id": "2094:24261",
+           "name": "Circle 40",
+           "type": "FRAME",
+           "x": 16,
+           "y": 19,
+           "width": 40,
+           "height": 40,
+           "fill": "#EDEDFC",
+           "layout": {
+            "mode": "HORIZONTAL",
+            "paddingTop": 0,
+            "paddingRight": 0,
+            "paddingBottom": 0,
+            "paddingLeft": 0,
+            "itemSpacing": 0,
+            "primaryAxisAlignItems": "CENTER",
+            "counterAxisAlignItems": "CENTER"
+           },
+           "children": [
+            {
+             "id": "2094:24262",
+             "name": "A",
+             "type": "TEXT",
+             "x": 14,
+             "y": 8,
+             "width": 12,
+             "height": 24,
+             "fill": "#635BE8",
+             "characters": "A",
+             "fontSize": 16,
+             "fontName": {
+              "family": "Plus Jakarta Sans",
+              "style": "SemiBold"
+             },
+             "lineHeight": {
+              "unit": "PIXELS",
+              "value": 24
+             },
+             "letterSpacing": {
+              "unit": "PERCENT",
+              "value": 0
+             },
+             "fills": [
+              {
+               "type": "SOLID",
+               "color": "#635BE8",
+               "opacity": 1
+              }
+             ],
+             "children": []
+            }
+           ]
+          },
+          {
+           "id": "2094:24263",
+           "name": "Text",
+           "type": "FRAME",
+           "x": 72,
+           "y": 16,
+           "width": 252,
+           "height": 46,
+           "fill": null,
+           "layout": {
+            "mode": "VERTICAL",
+            "paddingTop": 0,
+            "paddingRight": 0,
+            "paddingBottom": 0,
+            "paddingLeft": 0,
+            "itemSpacing": 2,
+            "primaryAxisAlignItems": "MIN",
+            "counterAxisAlignItems": "MIN"
+           },
+           "children": [
+            {
+             "id": "2094:24264",
+             "name": "Aarav M.",
+             "type": "TEXT",
+             "x": 0,
+             "y": 0,
+             "width": 252,
+             "height": 24,
+             "fill": "#000000",
+             "characters": "Aarav M.",
+             "fontSize": 16,
+             "fontName": {
+              "family": "Plus Jakarta Sans",
+              "style": "SemiBold"
+             },
+             "lineHeight": {
+              "unit": "PIXELS",
+              "value": 24
+             },
+             "letterSpacing": {
+              "unit": "PERCENT",
+              "value": 0
+             },
+             "fills": [
+              {
+               "type": "SOLID",
+               "color": "#000000",
+               "opacity": 1
+              }
+             ],
+             "children": []
+            },
+            {
+             "id": "2094:24265",
+             "name": "ID line",
+             "type": "FRAME",
+             "x": 0,
+             "y": 26,
+             "width": 252,
+             "height": 20,
+             "fill": null,
+             "layout": {
+              "mode": "HORIZONTAL",
+              "paddingTop": 0,
+              "paddingRight": 0,
+              "paddingBottom": 0,
+              "paddingLeft": 0,
+              "itemSpacing": 4,
+              "primaryAxisAlignItems": "MIN",
+              "counterAxisAlignItems": "CENTER"
+             },
+             "children": [
+              {
+               "id": "2094:24266",
+               "name": "icon/checkMini",
+               "type": "INSTANCE",
+               "x": 0,
+               "y": 2,
+               "width": 16,
+               "height": 16,
+               "fill": null,
+               "mainComponent": {
+                "name": "heroicons-mini/check-circle",
+                "componentSetName": null
+               },
+               "componentProperties": {},
+               "children": [
+                {
+                 "id": "I2094:24266;341:6975",
+                 "name": "Icon",
+                 "type": "VECTOR",
+                 "x": 1.6,
+                 "y": 1.6,
+                 "width": 12.8,
+                 "height": 12.8,
+                 "fill": "#067647",
+                 "children": []
+                }
+               ]
+              },
+              {
+               "id": "2094:24267",
+               "name": "KYC verified · 3 rentals completed",
+               "type": "TEXT",
+               "x": 20,
+               "y": 0,
+               "width": 232,
+               "height": 20,
+               "fill": "#000000",
+               "characters": "KYC verified · 3 rentals completed",
+               "fontSize": 14,
+               "fontName": {
+                "family": "Plus Jakarta Sans",
+                "style": "Regular"
+               },
+               "lineHeight": {
+                "unit": "PIXELS",
+                "value": 20
+               },
+               "letterSpacing": {
+                "unit": "PERCENT",
+                "value": 0
+               },
+               "fills": [
+                {
+                 "type": "SOLID",
+                 "color": "#000000",
+                 "opacity": 0.7
+                }
+               ],
+               "children": []
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "2094:24268",
+       "name": "Items",
+       "type": "FRAME",
+       "x": 24,
+       "y": 248,
+       "width": 342,
+       "height": 495,
+       "fill": "#FFFFFF",
+       "layout": {
+        "mode": "VERTICAL",
+        "paddingTop": 0,
+        "paddingRight": 0,
+        "paddingBottom": 0,
+        "paddingLeft": 0,
+        "itemSpacing": 0,
+        "primaryAxisAlignItems": "MIN",
+        "counterAxisAlignItems": "MIN"
+       },
+       "children": [
+        {
+         "id": "2094:24269",
+         "name": "Items header",
+         "type": "FRAME",
+         "x": 1,
+         "y": 1,
+         "width": 340,
+         "height": 94,
+         "fill": null,
+         "layout": {
+          "mode": "VERTICAL",
+          "paddingTop": 16,
+          "paddingRight": 16,
+          "paddingBottom": 12,
+          "paddingLeft": 16,
+          "itemSpacing": 2,
+          "primaryAxisAlignItems": "MIN",
+          "counterAxisAlignItems": "MIN"
+         },
+         "children": [
+          {
+           "id": "2094:24270",
+           "name": "Row",
+           "type": "FRAME",
+           "x": 16,
+           "y": 16,
+           "width": 308,
+           "height": 24,
+           "fill": null,
+           "layout": {
+            "mode": "HORIZONTAL",
+            "paddingTop": 0,
+            "paddingRight": 0,
+            "paddingBottom": 0,
+            "paddingLeft": 0,
+            "itemSpacing": 8,
+            "primaryAxisAlignItems": "MIN",
+            "counterAxisAlignItems": "CENTER"
+           },
+           "children": [
+            {
+             "id": "2094:24271",
+             "name": "Tick what you can give",
+             "type": "TEXT",
+             "x": 0,
+             "y": 0,
+             "width": 219,
+             "height": 24,
+             "fill": "#000000",
+             "characters": "Tick what you can give",
+             "fontSize": 16,
+             "fontName": {
+              "family": "Plus Jakarta Sans",
+              "style": "SemiBold"
+             },
+             "lineHeight": {
+              "unit": "PIXELS",
+              "value": 24
+             },
+             "letterSpacing": {
+              "unit": "PERCENT",
+              "value": 0
+             },
+             "fills": [
+              {
+               "type": "SOLID",
+               "color": "#000000",
+               "opacity": 1
+              }
+             ],
+             "children": []
+            },
+            {
+             "id": "2094:24272",
+             "name": "2 of 3 ticked",
+             "type": "TEXT",
+             "x": 227,
+             "y": 2,
+             "width": 81,
+             "height": 20,
+             "fill": "#000000",
+             "characters": "2 of 3 ticked",
+             "fontSize": 14,
+             "fontName": {
+              "family": "Plus Jakarta Sans",
+              "style": "Regular"
+             },
+             "lineHeight": {
+              "unit": "PIXELS",
+              "value": 20
+             },
+             "letterSpacing": {
+              "unit": "PERCENT",
+              "value": 0
+             },
+             "fills": [
+              {
+               "type": "SOLID",
+               "color": "#000000",
+               "opacity": 0.7
+              }
+             ],
+             "children": []
+            }
+           ]
+          },
+          {
+           "id": "2094:24273",
+           "name": "Untick what you can't give. We'll block ",
+           "type": "TEXT",
+           "x": 16,
+           "y": 42,
+           "width": 308,
+           "height": 40,
+           "fill": "#000000",
+           "characters": "Untick what you can't give. We'll block it for these dates.",
+           "fontSize": 14,
+           "fontName": {
+            "family": "Plus Jakarta Sans",
+            "style": "Regular"
+           },
+           "lineHeight": {
+            "unit": "PIXELS",
+            "value": 20
+           },
+           "letterSpacing": {
+            "unit": "PERCENT",
+            "value": 0
+           },
+           "fills": [
+            {
+             "type": "SOLID",
+             "color": "#000000",
+             "opacity": 0.7
+            }
+           ],
+           "children": []
+          }
+         ]
+        },
+        {
+         "id": "2094:24274",
+         "name": "Divider",
+         "type": "RECTANGLE",
+         "x": 1,
+         "y": 95,
+         "width": 340,
+         "height": 1,
+         "fill": "#E6E6E6",
+         "children": []
+        },
+        {
+         "id": "2094:24275",
+         "name": "Line · Sony A7 IV mirrorless camera",
+         "type": "FRAME",
+         "x": 1,
+         "y": 96,
+         "width": 340,
+         "height": 124,
+         "fill": null,
+         "layout": {
+          "mode": "HORIZONTAL",
+          "paddingTop": 14,
+          "paddingRight": 16,
+          "paddingBottom": 14,
+          "paddingLeft": 16,
+          "itemSpacing": 12,
+          "primaryAxisAlignItems": "MIN",
+          "counterAxisAlignItems": "MIN"
+         },
+         "children": [
+          {
+           "id": "2094:24276",
+           "name": "Thumb (product photo)",
+           "type": "FRAME",
+           "x": 16,
+           "y": 14,
+           "width": 48,
+           "height": 48,
+           "fill": "#F2F2F2",
+           "children": []
+          },
+          {
+           "id": "2094:24277",
+           "name": "Text",
+           "type": "FRAME",
+           "x": 76,
+           "y": 14,
+           "width": 212,
+           "height": 96,
+           "fill": null,
+           "layout": {
+            "mode": "VERTICAL",
+            "paddingTop": 0,
+            "paddingRight": 0,
+            "paddingBottom": 0,
+            "paddingLeft": 0,
+            "itemSpacing": 2,
+            "primaryAxisAlignItems": "MIN",
+            "counterAxisAlignItems": "MIN"
+           },
+           "children": [
+            {
+             "id": "2094:24278",
+             "name": "Sony A7 IV mirrorless camera",
+             "type": "TEXT",
+             "x": 0,
+             "y": 0,
+             "width": 212,
+             "height": 48,
+             "fill": "#000000",
+             "characters": "Sony A7 IV mirrorless camera",
+             "fontSize": 16,
+             "fontName": {
+              "family": "Plus Jakarta Sans",
+              "style": "SemiBold"
+             },
+             "lineHeight": {
+              "unit": "PIXELS",
+              "value": 24
+             },
+             "letterSpacing": {
+              "unit": "PERCENT",
+              "value": 0
+             },
+             "fills": [
+              {
+               "type": "SOLID",
+               "color": "#000000",
+               "opacity": 1
+              }
+             ],
+             "children": []
+            },
+            {
+             "id": "2094:24279",
+             "name": "SNY-A7 · 1 of 3 free",
+             "type": "TEXT",
+             "x": 0,
+             "y": 50,
+             "width": 212,
+             "height": 20,
+             "fill": "#000000",
+             "characters": "SNY-A7 · 1 of 3 free",
+             "fontSize": 14,
+             "fontName": {
+              "family": "Plus Jakarta Sans",
+              "style": "Regular"
+             },
+             "lineHeight": {
+              "unit": "PIXELS",
+              "value": 20
+             },
+             "letterSpacing": {
+              "unit": "PERCENT",
+              "value": 0
+             },
+             "fills": [
+              {
+               "type": "SOLID",
+               "color": "#000000",
+               "opacity": 0.7
+              }
+             ],
+             "children": []
+            },
+            {
+             "id": "2094:24280",
+             "name": "Money",
+             "type": "FRAME",
+             "x": 0,
+             "y": 72,
+             "width": 180,
+             "height": 24,
+             "fill": null,
+             "layout": {
+              "mode": "HORIZONTAL",
+              "paddingTop": 0,
+              "paddingRight": 0,
+              "paddingBottom": 0,
+              "paddingLeft": 0,
+              "itemSpacing": 8,
+              "primaryAxisAlignItems": "MIN",
+              "counterAxisAlignItems": "BASELINE"
+             },
+             "children": [
+              {
+               "id": "2094:24281",
+               "name": "₹2,700",
+               "type": "TEXT",
+               "x": 0,
+               "y": 0,
+               "width": 58,
+               "height": 24,
+               "fill": "#000000",
+               "characters": "₹2,700",
+               "fontSize": 16,
+               "fontName": {
+                "family": "Plus Jakarta Sans",
+                "style": "Bold"
+               },
+               "lineHeight": {
+                "unit": "PIXELS",
+                "value": 24
+               },
+               "letterSpacing": {
+                "unit": "PERCENT",
+                "value": 0
+               },
+               "fills": [
+                {
+                 "type": "SOLID",
+                 "color": "#000000",
+                 "opacity": 1
+                }
+               ],
+               "children": []
+              },
+              {
+               "id": "2094:24282",
+               "name": "Deposit ₹15,000",
+               "type": "TEXT",
+               "x": 66,
+               "y": 3,
+               "width": 114,
+               "height": 20,
+               "fill": "#000000",
+               "characters": "Deposit ₹15,000",
+               "fontSize": 14,
+               "fontName": {
+                "family": "Plus Jakarta Sans",
+                "style": "Regular"
+               },
+               "lineHeight": {
+                "unit": "PIXELS",
+                "value": 20
+               },
+               "letterSpacing": {
+                "unit": "PERCENT",
+                "value": 0
+               },
+               "fills": [
+                {
+                 "type": "SOLID",
+                 "color": "#000000",
+                 "opacity": 0.7
+                }
+               ],
+               "children": []
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "id": "2094:24283",
+           "name": "Checkbox (ticked)",
+           "type": "FRAME",
+           "x": 300,
+           "y": 14,
+           "width": 24,
+           "height": 24,
+           "fill": "#635BE8",
+           "layout": {
+            "mode": "HORIZONTAL",
+            "paddingTop": 0,
+            "paddingRight": 0,
+            "paddingBottom": 0,
+            "paddingLeft": 0,
+            "itemSpacing": 0,
+            "primaryAxisAlignItems": "CENTER",
+            "counterAxisAlignItems": "CENTER"
+           },
+           "children": [
+            {
+             "id": "2094:24284",
+             "name": "icon/check",
+             "type": "INSTANCE",
+             "x": 4,
+             "y": 4,
+             "width": 16,
+             "height": 16,
+             "fill": null,
+             "mainComponent": {
+              "name": "heroicons-solid/check",
+              "componentSetName": null
+             },
+             "componentProperties": {},
+             "children": [
+              {
+               "id": "I2094:24284;341:6961",
+               "name": "Icon",
+               "type": "VECTOR",
+               "x": 2.5,
+               "y": 3,
+               "width": 11,
+               "height": 10,
+               "fill": "#FFFFFF",
+               "children": []
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "id": "2094:24285",
+         "name": "Divider",
+         "type": "RECTANGLE",
+         "x": 1,
+         "y": 220,
+         "width": 340,
+         "height": 1,
+         "fill": "#E6E6E6",
+         "children": []
+        },
+        {
+         "id": "2094:24286",
+         "name": "Line · Sigma 24-70 mm f/2.8 lens",
+         "type": "FRAME",
+         "x": 1,
+         "y": 221,
+         "width": 340,
+         "height": 100,
+         "fill": null,
+         "layout": {
+          "mode": "HORIZONTAL",
+          "paddingTop": 14,
+          "paddingRight": 16,
+          "paddingBottom": 14,
+          "paddingLeft": 16,
+          "itemSpacing": 12,
+          "primaryAxisAlignItems": "MIN",
+          "counterAxisAlignItems": "MIN"
+         },
+         "children": [
+          {
+           "id": "2094:24287",
+           "name": "Thumb (product photo)",
+           "type": "FRAME",
+           "x": 16,
+           "y": 14,
+           "width": 48,
+           "height": 48,
+           "fill": "#F2F2F2",
+           "children": []
+          },
+          {
+           "id": "2094:24288",
+           "name": "Text",
+           "type": "FRAME",
+           "x": 76,
+           "y": 14,
+           "width": 212,
+           "height": 72,
+           "fill": null,
+           "layout": {
+            "mode": "VERTICAL",
+            "paddingTop": 0,
+            "paddingRight": 0,
+            "paddingBottom": 0,
+            "paddingLeft": 0,
+            "itemSpacing": 2,
+            "primaryAxisAlignItems": "MIN",
+            "counterAxisAlignItems": "MIN"
+           },
+           "children": [
+            {
+             "id": "2094:24289",
+             "name": "Sigma 24-70 mm f/2.8 lens",
+             "type": "TEXT",
+             "x": 0,
+             "y": 0,
+             "width": 212,
+             "height": 24,
+             "fill": "#000000",
+             "characters": "Sigma 24-70 mm f/2.8 lens",
+             "fontSize": 16,
+             "fontName": {
+              "family": "Plus Jakarta Sans",
+              "style": "SemiBold"
+             },
+             "lineHeight": {
+              "unit": "PIXELS",
+              "value": 24
+             },
+             "letterSpacing": {
+              "unit": "PERCENT",
+              "value": 0
+             },
+             "fills": [
+              {
+               "type": "SOLID",
+               "color": "#000000",
+               "opacity": 1
+              }
+             ],
+             "children": []
+            },
+            {
+             "id": "2094:24290",
+             "name": "SIG-2470 · 2 of 2 free",
+             "type": "TEXT",
+             "x": 0,
+             "y": 26,
+             "width": 212,
+             "height": 20,
+             "fill": "#000000",
+             "characters": "SIG-2470 · 2 of 2 free",
+             "fontSize": 14,
+             "fontName": {
+              "family": "Plus Jakarta Sans",
+              "style": "Regular"
+             },
+             "lineHeight": {
+              "unit": "PIXELS",
+              "value": 20
+             },
+             "letterSpacing": {
+              "unit": "PERCENT",
+              "value": 0
+             },
+             "fills": [
+              {
+               "type": "SOLID",
+               "color": "#000000",
+               "opacity": 0.7
+              }
+             ],
+             "children": []
+            },
+            {
+             "id": "2094:24291",
+             "name": "Money",
+             "type": "FRAME",
+             "x": 0,
+             "y": 48,
+             "width": 173,
+             "height": 24,
+             "fill": null,
+             "layout": {
+              "mode": "HORIZONTAL",
+              "paddingTop": 0,
+              "paddingRight": 0,
+              "paddingBottom": 0,
+              "paddingLeft": 0,
+              "itemSpacing": 8,
+              "primaryAxisAlignItems": "MIN",
+              "counterAxisAlignItems": "BASELINE"
+             },
+             "children": [
+              {
+               "id": "2094:24292",
+               "name": "₹1,080",
+               "type": "TEXT",
+               "x": 0,
+               "y": 0,
+               "width": 56,
+               "height": 24,
+               "fill": "#000000",
+               "characters": "₹1,080",
+               "fontSize": 16,
+               "fontName": {
+                "family": "Plus Jakarta Sans",
+                "style": "Bold"
+               },
+               "lineHeight": {
+                "unit": "PIXELS",
+                "value": 24
+               },
+               "letterSpacing": {
+                "unit": "PERCENT",
+                "value": 0
+               },
+               "fills": [
+                {
+                 "type": "SOLID",
+                 "color": "#000000",
+                 "opacity": 1
+                }
+               ],
+               "children": []
+              },
+              {
+               "id": "2094:24293",
+               "name": "Deposit ₹8,000",
+               "type": "TEXT",
+               "x": 64,
+               "y": 3,
+               "width": 109,
+               "height": 20,
+               "fill": "#000000",
+               "characters": "Deposit ₹8,000",
+               "fontSize": 14,
+               "fontName": {
+                "family": "Plus Jakarta Sans",
+                "style": "Regular"
+               },
+               "lineHeight": {
+                "unit": "PIXELS",
+                "value": 20
+               },
+               "letterSpacing": {
+                "unit": "PERCENT",
+                "value": 0
+               },
+               "fills": [
+                {
+                 "type": "SOLID",
+                 "color": "#000000",
+                 "opacity": 0.7
+                }
+               ],
+               "children": []
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "id": "2094:24294",
+           "name": "Checkbox (ticked)",
+           "type": "FRAME",
+           "x": 300,
+           "y": 14,
+           "width": 24,
+           "height": 24,
+           "fill": "#635BE8",
+           "layout": {
+            "mode": "HORIZONTAL",
+            "paddingTop": 0,
+            "paddingRight": 0,
+            "paddingBottom": 0,
+            "paddingLeft": 0,
+            "itemSpacing": 0,
+            "primaryAxisAlignItems": "CENTER",
+            "counterAxisAlignItems": "CENTER"
+           },
+           "children": [
+            {
+             "id": "2094:24295",
+             "name": "icon/check",
+             "type": "INSTANCE",
+             "x": 4,
+             "y": 4,
+             "width": 16,
+             "height": 16,
+             "fill": null,
+             "mainComponent": {
+              "name": "heroicons-solid/check",
+              "componentSetName": null
+             },
+             "componentProperties": {},
+             "children": [
+              {
+               "id": "I2094:24295;341:6961",
+               "name": "Icon",
+               "type": "VECTOR",
+               "x": 2.5,
+               "y": 3,
+               "width": 11,
+               "height": 10,
+               "fill": "#FFFFFF",
+               "children": []
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "id": "2094:24296",
+         "name": "Divider",
+         "type": "RECTANGLE",
+         "x": 1,
+         "y": 321,
+         "width": 340,
+         "height": 1,
+         "fill": "#E6E6E6",
+         "children": []
+        },
+        {
+         "id": "2094:24297",
+         "name": "Line · Manfrotto tripod",
+         "type": "FRAME",
+         "x": 1,
+         "y": 322,
+         "width": 340,
+         "height": 172,
+         "fill": null,
+         "layout": {
+          "mode": "HORIZONTAL",
+          "paddingTop": 14,
+          "paddingRight": 16,
+          "paddingBottom": 14,
+          "paddingLeft": 16,
+          "itemSpacing": 12,
+          "primaryAxisAlignItems": "MIN",
+          "counterAxisAlignItems": "MIN"
+         },
+         "children": [
+          {
+           "id": "2094:24298",
+           "name": "Thumb (product photo)",
+           "type": "FRAME",
+           "x": 16,
+           "y": 14,
+           "width": 48,
+           "height": 48,
+           "fill": "#F2F2F2",
+           "children": []
+          },
+          {
+           "id": "2094:24299",
+           "name": "Text",
+           "type": "FRAME",
+           "x": 76,
+           "y": 14,
+           "width": 212,
+           "height": 144,
+           "fill": null,
+           "layout": {
+            "mode": "VERTICAL",
+            "paddingTop": 0,
+            "paddingRight": 0,
+            "paddingBottom": 0,
+            "paddingLeft": 0,
+            "itemSpacing": 2,
+            "primaryAxisAlignItems": "MIN",
+            "counterAxisAlignItems": "MIN"
+           },
+           "children": [
+            {
+             "id": "2094:24300",
+             "name": "Manfrotto tripod",
+             "type": "TEXT",
+             "x": 0,
+             "y": 0,
+             "width": 212,
+             "height": 24,
+             "fill": "#000000",
+             "characters": "Manfrotto tripod",
+             "fontSize": 16,
+             "fontName": {
+              "family": "Plus Jakarta Sans",
+              "style": "SemiBold"
+             },
+             "lineHeight": {
+              "unit": "PIXELS",
+              "value": 24
+             },
+             "letterSpacing": {
+              "unit": "PERCENT",
+              "value": 0
+             },
+             "fills": [
+              {
+               "type": "SOLID",
+               "color": "#000000",
+               "opacity": 0.6
+              }
+             ],
+             "children": []
+            },
+            {
+             "id": "2094:24301",
+             "name": "MFT-190 · 1 of 1 free",
+             "type": "TEXT",
+             "x": 0,
+             "y": 26,
+             "width": 212,
+             "height": 20,
+             "fill": "#000000",
+             "characters": "MFT-190 · 1 of 1 free",
+             "fontSize": 14,
+             "fontName": {
+              "family": "Plus Jakarta Sans",
+              "style": "Regular"
+             },
+             "lineHeight": {
+              "unit": "PIXELS",
+              "value": 20
+             },
+             "letterSpacing": {
+              "unit": "PERCENT",
+              "value": 0
+             },
+             "fills": [
+              {
+               "type": "SOLID",
+               "color": "#000000",
+               "opacity": 0.7
+              }
+             ],
+             "children": []
+            },
+            {
+             "id": "2094:24302",
+             "name": "Rented outside Renit · blocked Tue 24 – ",
+             "type": "TEXT",
+             "x": 0,
+             "y": 48,
+             "width": 212,
+             "height": 40,
+             "fill": "#000000",
+             "characters": "Rented outside Renit · blocked Tue 24 – Thu 26",
+             "fontSize": 14,
+             "fontName": {
+              "family": "Plus Jakarta Sans",
+              "style": "Regular"
+             },
+             "lineHeight": {
+              "unit": "PIXELS",
+              "value": 20
+             },
+             "letterSpacing": {
+              "unit": "PERCENT",
+              "value": 0
+             },
+             "fills": [
+              {
+               "type": "SOLID",
+               "color": "#000000",
+               "opacity": 0.7
+              }
+             ],
+             "children": []
+            },
+            {
+             "id": "2094:24303",
+             "name": "Money",
+             "type": "FRAME",
+             "x": 0,
+             "y": 90,
+             "width": 159,
+             "height": 24,
+             "fill": null,
+             "layout": {
+              "mode": "HORIZONTAL",
+              "paddingTop": 0,
+              "paddingRight": 0,
+              "paddingBottom": 0,
+              "paddingLeft": 0,
+              "itemSpacing": 8,
+              "primaryAxisAlignItems": "MIN",
+              "counterAxisAlignItems": "BASELINE"
+             },
+             "children": [
+              {
+               "id": "2094:24304",
+               "name": "₹360",
+               "type": "TEXT",
+               "x": 0,
+               "y": 0,
+               "width": 42,
+               "height": 24,
+               "fill": "#000000",
+               "characters": "₹360",
+               "fontSize": 16,
+               "fontName": {
+                "family": "Plus Jakarta Sans",
+                "style": "Bold"
+               },
+               "lineHeight": {
+                "unit": "PIXELS",
+                "value": 24
+               },
+               "letterSpacing": {
+                "unit": "PERCENT",
+                "value": 0
+               },
+               "fills": [
+                {
+                 "type": "SOLID",
+                 "color": "#000000",
+                 "opacity": 0.6
+                }
+               ],
+               "children": []
+              },
+              {
+               "id": "2094:24305",
+               "name": "Deposit ₹2,000",
+               "type": "TEXT",
+               "x": 50,
+               "y": 3,
+               "width": 109,
+               "height": 20,
+               "fill": "#000000",
+               "characters": "Deposit ₹2,000",
+               "fontSize": 14,
+               "fontName": {
+                "family": "Plus Jakarta Sans",
+                "style": "Regular"
+               },
+               "lineHeight": {
+                "unit": "PIXELS",
+                "value": 20
+               },
+               "letterSpacing": {
+                "unit": "PERCENT",
+                "value": 0
+               },
+               "fills": [
+                {
+                 "type": "SOLID",
+                 "color": "#000000",
+                 "opacity": 0.7
+                }
+               ],
+               "children": []
+              }
+             ]
+            },
+            {
+             "id": "2094:24306",
+             "name": "Chip",
+             "type": "FRAME",
+             "x": 0,
+             "y": 116,
+             "width": 187,
+             "height": 28,
+             "fill": null,
+             "layout": {
+              "mode": "HORIZONTAL",
+              "paddingTop": 4,
+              "paddingRight": 0,
+              "paddingBottom": 0,
+              "paddingLeft": 0,
+              "itemSpacing": 0,
+              "primaryAxisAlignItems": "MIN",
+              "counterAxisAlignItems": "MIN"
+             },
+             "children": [
+              {
+               "id": "2094:24307",
+               "name": "Status pill · Not available · dates blocked",
+               "type": "INSTANCE",
+               "x": 0,
+               "y": 4,
+               "width": 187,
+               "height": 24,
+               "fill": "#F2F2F2",
+               "layout": {
+                "mode": "HORIZONTAL",
+                "paddingTop": 0,
+                "paddingRight": 10,
+                "paddingBottom": 0,
+                "paddingLeft": 10,
+                "itemSpacing": 0,
+                "primaryAxisAlignItems": "MIN",
+                "counterAxisAlignItems": "CENTER"
+               },
+               "mainComponent": {
+                "name": "Tone=Neutral",
+                "componentSetName": "Status pill"
+               },
+               "componentProperties": {
+                "Tone": {
+                 "type": "VARIANT",
+                 "value": "Neutral"
+                }
+               },
+               "children": [
+                {
+                 "id": "I2094:24307;2073:14369",
+                 "name": "Label",
+                 "type": "TEXT",
+                 "x": 10,
+                 "y": 4,
+                 "width": 167,
+                 "height": 16,
+                 "fill": "#000000",
+                 "characters": "Not available · dates blocked",
+                 "fontSize": 12,
+                 "fontName": {
+                  "family": "Plus Jakarta Sans",
+                  "style": "SemiBold"
+                 },
+                 "lineHeight": {
+                  "unit": "PIXELS",
+                  "value": 16
+                 },
+                 "letterSpacing": {
+                  "unit": "PERCENT",
+                  "value": 0
+                 },
+                 "fills": [
+                  {
+                   "type": "SOLID",
+                   "color": "#000000",
+                   "opacity": 0.7
+                  }
+                 ],
+                 "children": []
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "id": "2094:24308",
+           "name": "Checkbox (unticked)",
+           "type": "FRAME",
+           "x": 300,
+           "y": 14,
+           "width": 24,
+           "height": 24,
+           "fill": "#FFFFFF",
+           "layout": {
+            "mode": "HORIZONTAL",
+            "paddingTop": 0,
+            "paddingRight": 0,
+            "paddingBottom": 0,
+            "paddingLeft": 0,
+            "itemSpacing": 0,
+            "primaryAxisAlignItems": "CENTER",
+            "counterAxisAlignItems": "CENTER"
+           },
+           "children": []
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "2094:24309",
+       "name": "Totals",
+       "type": "FRAME",
+       "x": 24,
+       "y": 759,
+       "width": 342,
+       "height": 179,
+       "fill": "#FFFFFF",
+       "layout": {
+        "mode": "VERTICAL",
+        "paddingTop": 16,
+        "paddingRight": 16,
+        "paddingBottom": 16,
+        "paddingLeft": 16,
+        "itemSpacing": 12,
+        "primaryAxisAlignItems": "MIN",
+        "counterAxisAlignItems": "MIN"
+       },
+       "children": [
+        {
+         "id": "2094:24310",
+         "name": "Money line · Rent (2 items)",
+         "type": "FRAME",
+         "x": 17,
+         "y": 17,
+         "width": 308,
+         "height": 20,
+         "fill": null,
+         "layout": {
+          "mode": "HORIZONTAL",
+          "paddingTop": 0,
+          "paddingRight": 0,
+          "paddingBottom": 0,
+          "paddingLeft": 0,
+          "itemSpacing": 0,
+          "primaryAxisAlignItems": "SPACE_BETWEEN",
+          "counterAxisAlignItems": "MIN"
+         },
+         "children": [
+          {
+           "id": "2094:24311",
+           "name": "Rent (2 items)",
+           "type": "TEXT",
+           "x": 0,
+           "y": 0,
+           "width": 89,
+           "height": 20,
+           "fill": "#000000",
+           "characters": "Rent (2 items)",
+           "fontSize": 14,
+           "fontName": {
+            "family": "Plus Jakarta Sans",
+            "style": "Regular"
+           },
+           "lineHeight": {
+            "unit": "PIXELS",
+            "value": 20
+           },
+           "letterSpacing": {
+            "unit": "PERCENT",
+            "value": 0
+           },
+           "fills": [
+            {
+             "type": "SOLID",
+             "color": "#000000",
+             "opacity": 0.7
+            }
+           ],
+           "children": []
+          },
+          {
+           "id": "2094:24312",
+           "name": "₹3,780",
+           "type": "TEXT",
+           "x": 258,
+           "y": 0,
+           "width": 50,
+           "height": 20,
+           "fill": "#000000",
+           "characters": "₹3,780",
+           "fontSize": 14,
+           "fontName": {
+            "family": "Plus Jakarta Sans",
+            "style": "SemiBold"
+           },
+           "lineHeight": {
+            "unit": "PIXELS",
+            "value": 20
+           },
+           "letterSpacing": {
+            "unit": "PERCENT",
+            "value": 0
+           },
+           "fills": [
+            {
+             "type": "SOLID",
+             "color": "#000000",
+             "opacity": 1
+            }
+           ],
+           "children": []
+          }
+         ]
+        },
+        {
+         "id": "2094:24313",
+         "name": "Money line · Delivery",
+         "type": "FRAME",
+         "x": 17,
+         "y": 49,
+         "width": 308,
+         "height": 20,
+         "fill": null,
+         "layout": {
+          "mode": "HORIZONTAL",
+          "paddingTop": 0,
+          "paddingRight": 0,
+          "paddingBottom": 0,
+          "paddingLeft": 0,
+          "itemSpacing": 0,
+          "primaryAxisAlignItems": "SPACE_BETWEEN",
+          "counterAxisAlignItems": "MIN"
+         },
+         "children": [
+          {
+           "id": "2094:24314",
+           "name": "Delivery",
+           "type": "TEXT",
+           "x": 0,
+           "y": 0,
+           "width": 54,
+           "height": 20,
+           "fill": "#000000",
+           "characters": "Delivery",
+           "fontSize": 14,
+           "fontName": {
+            "family": "Plus Jakarta Sans",
+            "style": "Regular"
+           },
+           "lineHeight": {
+            "unit": "PIXELS",
+            "value": 20
+           },
+           "letterSpacing": {
+            "unit": "PERCENT",
+            "value": 0
+           },
+           "fills": [
+            {
+             "type": "SOLID",
+             "color": "#000000",
+             "opacity": 0.7
+            }
+           ],
+           "children": []
+          },
+          {
+           "id": "2094:24315",
+           "name": "₹150",
+           "type": "TEXT",
+           "x": 274,
+           "y": 0,
+           "width": 34,
+           "height": 20,
+           "fill": "#000000",
+           "characters": "₹150",
+           "fontSize": 14,
+           "fontName": {
+            "family": "Plus Jakarta Sans",
+            "style": "SemiBold"
+           },
+           "lineHeight": {
+            "unit": "PIXELS",
+            "value": 20
+           },
+           "letterSpacing": {
+            "unit": "PERCENT",
+            "value": 0
+           },
+           "fills": [
+            {
+             "type": "SOLID",
+             "color": "#000000",
+             "opacity": 1
+            }
+           ],
+           "children": []
+          }
+         ]
+        },
+        {
+         "id": "2094:24316",
+         "name": "Divider",
+         "type": "RECTANGLE",
+         "x": 17,
+         "y": 81,
+         "width": 308,
+         "height": 1,
+         "fill": "#E6E6E6",
+         "children": []
+        },
+        {
+         "id": "2094:24317",
+         "name": "Money line · You earn",
+         "type": "FRAME",
+         "x": 17,
+         "y": 94,
+         "width": 308,
+         "height": 24,
+         "fill": null,
+         "layout": {
+          "mode": "HORIZONTAL",
+          "paddingTop": 0,
+          "paddingRight": 0,
+          "paddingBottom": 0,
+          "paddingLeft": 0,
+          "itemSpacing": 0,
+          "primaryAxisAlignItems": "SPACE_BETWEEN",
+          "counterAxisAlignItems": "MIN"
+         },
+         "children": [
+          {
+           "id": "2094:24318",
+           "name": "You earn",
+           "type": "TEXT",
+           "x": 0,
+           "y": 0,
+           "width": 67,
+           "height": 24,
+           "fill": "#000000",
+           "characters": "You earn",
+           "fontSize": 16,
+           "fontName": {
+            "family": "Plus Jakarta Sans",
+            "style": "Bold"
+           },
+           "lineHeight": {
+            "unit": "PIXELS",
+            "value": 24
+           },
+           "letterSpacing": {
+            "unit": "PERCENT",
+            "value": 0
+           },
+           "fills": [
+            {
+             "type": "SOLID",
+             "color": "#000000",
+             "opacity": 1
+            }
+           ],
+           "children": []
+          },
+          {
+           "id": "2094:24319",
+           "name": "₹3,930",
+           "type": "TEXT",
+           "x": 250,
+           "y": 0,
+           "width": 58,
+           "height": 24,
+           "fill": "#000000",
+           "characters": "₹3,930",
+           "fontSize": 16,
+           "fontName": {
+            "family": "Plus Jakarta Sans",
+            "style": "Bold"
+           },
+           "lineHeight": {
+            "unit": "PIXELS",
+            "value": 24
+           },
+           "letterSpacing": {
+            "unit": "PERCENT",
+            "value": 0
+           },
+           "fills": [
+            {
+             "type": "SOLID",
+             "color": "#000000",
+             "opacity": 1
+            }
+           ],
+           "children": []
+          }
+         ]
+        },
+        {
+         "id": "2094:24320",
+         "name": "Amounts as Renit sends them for each ite",
+         "type": "TEXT",
+         "x": 17,
+         "y": 130,
+         "width": 308,
+         "height": 32,
+         "fill": "#000000",
+         "characters": "Amounts as Renit sends them for each item. They change as you tick.",
+         "fontSize": 12,
+         "fontName": {
+          "family": "Plus Jakarta Sans",
+          "style": "Regular"
+         },
+         "lineHeight": {
+          "unit": "PIXELS",
+          "value": 16
+         },
+         "letterSpacing": {
+          "unit": "PERCENT",
+          "value": 0
+         },
+         "fills": [
+          {
+           "type": "SOLID",
+           "color": "#000000",
+           "opacity": 0.6
+          }
+         ],
+         "children": []
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "2094:24321",
+     "name": "Sticky footer",
+     "type": "FRAME",
+     "x": 0,
+     "y": 641,
+     "width": 390,
+     "height": 198,
+     "fill": "#FFFFFF",
+     "layout": {
+      "mode": "VERTICAL",
+      "paddingTop": 12,
+      "paddingRight": 24,
+      "paddingBottom": 8,
+      "paddingLeft": 24,
+      "itemSpacing": 4,
+      "primaryAxisAlignItems": "MIN",
+      "counterAxisAlignItems": "MIN"
+     },
+     "children": [
+      {
+       "id": "2094:24322",
+       "name": "Summary",
+       "type": "FRAME",
+       "x": 24,
+       "y": 13,
+       "width": 342,
+       "height": 28,
+       "fill": null,
+       "layout": {
+        "mode": "HORIZONTAL",
+        "paddingTop": 0,
+        "paddingRight": 0,
+        "paddingBottom": 0,
+        "paddingLeft": 0,
+        "itemSpacing": 4,
+        "primaryAxisAlignItems": "MIN",
+        "counterAxisAlignItems": "BASELINE"
+       },
+       "children": [
+        {
+         "id": "2094:24323",
+         "name": "₹3,930",
+         "type": "TEXT",
+         "x": 0,
+         "y": 0,
+         "width": 72,
+         "height": 28,
+         "fill": "#000000",
+         "characters": "₹3,930",
+         "fontSize": 20,
+         "fontName": {
+          "family": "Plus Jakarta Sans",
+          "style": "Bold"
+         },
+         "lineHeight": {
+          "unit": "PIXELS",
+          "value": 28
+         },
+         "letterSpacing": {
+          "unit": "PERCENT",
+          "value": 0
+         },
+         "fills": [
+          {
+           "type": "SOLID",
+           "color": "#000000",
+           "opacity": 1
+          }
+         ],
+         "children": []
+        },
+        {
+         "id": "2094:24324",
+         "name": "· You earn",
+         "type": "TEXT",
+         "x": 76,
+         "y": 6,
+         "width": 63,
+         "height": 20,
+         "fill": "#000000",
+         "characters": "· You earn",
+         "fontSize": 14,
+         "fontName": {
+          "family": "Plus Jakarta Sans",
+          "style": "Regular"
+         },
+         "lineHeight": {
+          "unit": "PIXELS",
+          "value": 20
+         },
+         "letterSpacing": {
+          "unit": "PERCENT",
+          "value": 0
+         },
+         "fills": [
+          {
+           "type": "SOLID",
+           "color": "#000000",
+           "opacity": 0.7
+          }
+         ],
+         "children": []
+        }
+       ]
+      },
+      {
+       "id": "2094:24325",
+       "name": "Aarav sees what you can give and pays fo",
+       "type": "TEXT",
+       "x": 24,
+       "y": 45,
+       "width": 342,
+       "height": 32,
+       "fill": "#000000",
+       "characters": "Aarav sees what you can give and pays for 2 items, or cancels.",
+       "fontSize": 12,
+       "fontName": {
+        "family": "Plus Jakarta Sans",
+        "style": "Regular"
+       },
+       "lineHeight": {
+        "unit": "PIXELS",
+        "value": 16
+       },
+       "letterSpacing": {
+        "unit": "PERCENT",
+        "value": 0
+       },
+       "fills": [
+        {
+         "type": "SOLID",
+         "color": "#000000",
+         "opacity": 0.6
+        }
+       ],
+       "children": []
+      },
+      {
+       "id": "2094:24326",
+       "name": "Spacer",
+       "type": "FRAME",
+       "x": 24,
+       "y": 81,
+       "width": 342,
+       "height": 4,
+       "fill": null,
+       "layout": {
+        "mode": "VERTICAL",
+        "paddingTop": 0,
+        "paddingRight": 0,
+        "paddingBottom": 0,
+        "paddingLeft": 0,
+        "itemSpacing": 0,
+        "primaryAxisAlignItems": "MIN",
+        "counterAxisAlignItems": "MIN"
+       },
+       "children": []
+      },
+      {
+       "id": "2094:24327",
+       "name": "Button · Accept 2 of 3",
+       "type": "INSTANCE",
+       "x": 24,
+       "y": 89,
+       "width": 342,
+       "height": 52,
+       "fill": "#635BE8",
+       "layout": {
+        "mode": "HORIZONTAL",
+        "paddingTop": 0,
+        "paddingRight": 0,
+        "paddingBottom": 0,
+        "paddingLeft": 0,
+        "itemSpacing": 4,
+        "primaryAxisAlignItems": "CENTER",
+        "counterAxisAlignItems": "CENTER"
+       },
+       "mainComponent": {
+        "name": "Type=Primary",
+        "componentSetName": "Button"
+       },
+       "componentProperties": {
+        "Left Icon#309:6": {
+         "type": "INSTANCE_SWAP",
+         "value": "1:131"
+        },
+        "Right Icon#309:5": {
+         "type": "INSTANCE_SWAP",
+         "value": "1:129"
+        },
+        "Label#309:8": {
+         "type": "TEXT",
+         "value": "Accept 2 of 3"
+        },
+        "Show Left Icon#309:4": {
+         "type": "BOOLEAN",
+         "value": false
+        },
+        "Show Right Icon#309:7": {
+         "type": "BOOLEAN",
+         "value": false
+        },
+        "Type": {
+         "type": "VARIANT",
+         "value": "Primary"
+        }
+       },
+       "children": [
+        {
+         "id": "I2094:24327;309:676",
+         "name": "Label",
+         "type": "TEXT",
+         "x": 120,
+         "y": 14,
+         "width": 102,
+         "height": 24,
+         "fill": "#FFFFFF",
+         "characters": "Accept 2 of 3",
+         "fontSize": 16,
+         "fontName": {
+          "family": "Plus Jakarta Sans",
+          "style": "SemiBold"
+         },
+         "lineHeight": {
+          "unit": "PIXELS",
+          "value": 24
+         },
+         "letterSpacing": {
+          "unit": "PERCENT",
+          "value": 0
+         },
+         "fills": [
+          {
+           "type": "SOLID",
+           "color": "#FFFFFF",
+           "opacity": 1
+          }
+         ],
+         "children": []
+        }
+       ]
+      },
+      {
+       "id": "2094:24328",
+       "name": "Button · Can't do any",
+       "type": "INSTANCE",
+       "x": 24,
+       "y": 145,
+       "width": 342,
+       "height": 20,
+       "fill": null,
+       "layout": {
+        "mode": "HORIZONTAL",
+        "paddingTop": 0,
+        "paddingRight": 0,
+        "paddingBottom": 0,
+        "paddingLeft": 0,
+        "itemSpacing": 4,
+        "primaryAxisAlignItems": "CENTER",
+        "counterAxisAlignItems": "CENTER"
+       },
+       "mainComponent": {
+        "name": "Type=Text",
+        "componentSetName": "Button"
+       },
+       "componentProperties": {
+        "Left Icon#309:6": {
+         "type": "INSTANCE_SWAP",
+         "value": "1:131"
+        },
+        "Right Icon#309:5": {
+         "type": "INSTANCE_SWAP",
+         "value": "1:129"
+        },
+        "Label#309:8": {
+         "type": "TEXT",
+         "value": "Can't do any"
+        },
+        "Show Left Icon#309:4": {
+         "type": "BOOLEAN",
+         "value": false
+        },
+        "Show Right Icon#309:7": {
+         "type": "BOOLEAN",
+         "value": false
+        },
+        "Type": {
+         "type": "VARIANT",
+         "value": "Text"
+        }
+       },
+       "children": [
+        {
+         "id": "I2094:24328;331:5411",
+         "name": "Label",
+         "type": "TEXT",
+         "x": 128.5,
+         "y": 0,
+         "width": 85,
+         "height": 20,
+         "fill": "#635BE8",
+         "characters": "Can't do any",
+         "fontSize": 14,
+         "fontName": {
+          "family": "Plus Jakarta Sans",
+          "style": "SemiBold"
+         },
+         "lineHeight": {
+          "unit": "PIXELS",
+          "value": 20
+         },
+         "letterSpacing": {
+          "unit": "PERCENT",
+          "value": 0
+         },
+         "fills": [
+          {
+           "type": "SOLID",
+           "color": "#635BE8",
+           "opacity": 1
+          }
+         ],
+         "children": []
+        }
+       ]
+      },
+      {
+       "id": "2094:24329",
+       "name": "Home Indicator",
+       "type": "FRAME",
+       "x": 24,
+       "y": 169,
+       "width": 342,
+       "height": 21,
+       "fill": null,
+       "layout": {
+        "mode": "HORIZONTAL",
+        "paddingTop": 8,
+        "paddingRight": 0,
+        "paddingBottom": 8,
+        "paddingLeft": 0,
+        "itemSpacing": 0,
+        "primaryAxisAlignItems": "CENTER",
+        "counterAxisAlignItems": "MIN"
+       },
+       "children": [
+        {
+         "id": "2094:24330",
+         "name": "Rectangle",
+         "type": "RECTANGLE",
+         "x": 104,
+         "y": 8,
+         "width": 134,
+         "height": 5,
+         "fill": "#000000",
+         "children": []
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "2094:24351",
+     "name": "Scrim",
+     "type": "RECTANGLE",
+     "x": 0,
+     "y": 0,
+     "width": 390,
+     "height": 844,
+     "fill": "#000000",
+     "children": []
+    },
+    {
+     "id": "2094:24352",
+     "name": "Sheet · Why can't you give Manfrotto tripod?",
+     "type": "FRAME",
+     "x": 0,
+     "y": 328,
+     "width": 390,
+     "height": 515,
+     "fill": "#FFFFFF",
+     "layout": {
+      "mode": "VERTICAL",
+      "paddingTop": 0,
+      "paddingRight": 0,
+      "paddingBottom": 0,
+      "paddingLeft": 0,
+      "itemSpacing": 0,
+      "primaryAxisAlignItems": "MIN",
+      "counterAxisAlignItems": "MIN"
+     },
+     "children": [
+      {
+       "id": "2094:24353",
+       "name": "Sheet header",
+       "type": "INSTANCE",
+       "x": 0,
+       "y": 0,
+       "width": 390,
+       "height": 73,
+       "fill": "#FFFFFF",
+       "layout": {
+        "mode": "VERTICAL",
+        "paddingTop": 0,
+        "paddingRight": 0,
+        "paddingBottom": 8,
+        "paddingLeft": 0,
+        "itemSpacing": 0,
+        "primaryAxisAlignItems": "MIN",
+        "counterAxisAlignItems": "MIN"
+       },
+       "mainComponent": {
+        "name": "Sheet header",
+        "componentSetName": null
+       },
+       "componentProperties": {
+        "Show close#2071:25": {
+         "type": "BOOLEAN",
+         "value": false
+        },
+        "Title#2071:24": {
+         "type": "TEXT",
+         "value": "Why can't you give Manfrotto tripod?"
+        }
+       },
+       "children": [
+        {
+         "id": "I2094:24353;2071:14472",
+         "name": "Grabber",
+         "type": "FRAME",
+         "x": 0,
+         "y": 0,
+         "width": 390,
+         "height": 21,
+         "fill": null,
+         "layout": {
+          "mode": "VERTICAL",
+          "paddingTop": 8,
+          "paddingRight": 0,
+          "paddingBottom": 8,
+          "paddingLeft": 0,
+          "itemSpacing": 0,
+          "primaryAxisAlignItems": "MIN",
+          "counterAxisAlignItems": "CENTER"
+         },
+         "children": [
+          {
+           "id": "I2094:24353;2071:14473",
+           "name": "Bar",
+           "type": "RECTANGLE",
+           "x": 173,
+           "y": 8,
+           "width": 44,
+           "height": 5,
+           "fill": "#E6E6E6",
+           "children": []
+          }
+         ]
+        },
+        {
+         "id": "I2094:24353;2071:14474",
+         "name": "Header",
+         "type": "FRAME",
+         "x": 0,
+         "y": 21,
+         "width": 390,
+         "height": 44,
+         "fill": null,
+         "layout": {
+          "mode": "HORIZONTAL",
+          "paddingTop": 0,
+          "paddingRight": 24,
+          "paddingBottom": 0,
+          "paddingLeft": 24,
+          "itemSpacing": 12,
+          "primaryAxisAlignItems": "MIN",
+          "counterAxisAlignItems": "CENTER"
+         },
+         "children": [
+          {
+           "id": "I2094:24353;2071:14475",
+           "name": "Title",
+           "type": "TEXT",
+           "x": 24,
+           "y": 10,
+           "width": 342,
+           "height": 24,
+           "fill": "#000000",
+           "characters": "Why can't you give Manfrotto tripod?",
+           "fontSize": 18,
+           "fontName": {
+            "family": "Plus Jakarta Sans",
+            "style": "Bold"
+           },
+           "lineHeight": {
+            "unit": "PIXELS",
+            "value": 24
+           },
+           "letterSpacing": {
+            "unit": "PERCENT",
+            "value": 0
+           },
+           "fills": [
+            {
+             "type": "SOLID",
+             "color": "#000000",
+             "opacity": 1
+            }
+           ],
+           "children": []
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "2094:24360",
+       "name": "Content",
+       "type": "FRAME",
+       "x": 0,
+       "y": 73,
+       "width": 390,
+       "height": 308,
+       "fill": null,
+       "layout": {
+        "mode": "VERTICAL",
+        "paddingTop": 8,
+        "paddingRight": 24,
+        "paddingBottom": 24,
+        "paddingLeft": 24,
+        "itemSpacing": 16,
+        "primaryAxisAlignItems": "MIN",
+        "counterAxisAlignItems": "MIN"
+       },
+       "children": [
+        {
+         "id": "2094:24343",
+         "name": "MFT-190 · Tue 24 – Thu 26 Nov",
+         "type": "TEXT",
+         "x": 24,
+         "y": 8,
+         "width": 342,
+         "height": 20,
+         "fill": "#000000",
+         "characters": "MFT-190 · Tue 24 – Thu 26 Nov",
+         "fontSize": 14,
+         "fontName": {
+          "family": "Plus Jakarta Sans",
+          "style": "Regular"
+         },
+         "lineHeight": {
+          "unit": "PIXELS",
+          "value": 20
+         },
+         "letterSpacing": {
+          "unit": "PERCENT",
+          "value": 0
+         },
+         "fills": [
+          {
+           "type": "SOLID",
+           "color": "#000000",
+           "opacity": 0.7
+          }
+         ],
+         "children": []
+        },
+        {
+         "id": "2094:24336",
+         "name": "Reasons",
+         "type": "FRAME",
+         "x": 24,
+         "y": 44,
+         "width": 342,
+         "height": 88,
+         "fill": null,
+         "layout": {
+          "mode": "HORIZONTAL",
+          "paddingTop": 0,
+          "paddingRight": 0,
+          "paddingBottom": 0,
+          "paddingLeft": 0,
+          "itemSpacing": 8,
+          "primaryAxisAlignItems": "MIN",
+          "counterAxisAlignItems": "MIN"
+         },
+         "children": [
+          {
+           "id": "2094:24337",
+           "name": "Chip · Rented outside Renit",
+           "type": "INSTANCE",
+           "x": 0,
+           "y": 0,
+           "width": 175,
+           "height": 40,
+           "fill": "#EDEDFC",
+           "layout": {
+            "mode": "HORIZONTAL",
+            "paddingTop": 0,
+            "paddingRight": 16,
+            "paddingBottom": 0,
+            "paddingLeft": 16,
+            "itemSpacing": 6,
+            "primaryAxisAlignItems": "MIN",
+            "counterAxisAlignItems": "CENTER"
+           },
+           "mainComponent": {
+            "name": "State=Selected",
+            "componentSetName": "Chip"
+           },
+           "componentProperties": {
+            "Label#2073:38": {
+             "type": "TEXT",
+             "value": "Rented outside Renit"
+            },
+            "State": {
+             "type": "VARIANT",
+             "value": "Selected"
+            }
+           },
+           "children": [
+            {
+             "id": "I2094:24337;2073:14387",
+             "name": "Label",
+             "type": "TEXT",
+             "x": 17,
+             "y": 10,
+             "width": 141,
+             "height": 20,
+             "fill": "#635BE8",
+             "characters": "Rented outside Renit",
+             "fontSize": 14,
+             "fontName": {
+              "family": "Plus Jakarta Sans",
+              "style": "SemiBold"
+             },
+             "lineHeight": {
+              "unit": "PIXELS",
+              "value": 20
+             },
+             "letterSpacing": {
+              "unit": "PERCENT",
+              "value": 0
+             },
+             "fills": [
+              {
+               "type": "SOLID",
+               "color": "#635BE8",
+               "opacity": 1
+              }
+             ],
+             "children": []
+            }
+           ]
+          },
+          {
+           "id": "2094:24339",
+           "name": "Chip · In repair or service",
+           "type": "INSTANCE",
+           "x": 183,
+           "y": 0,
+           "width": 155,
+           "height": 40,
+           "fill": "#FFFFFF",
+           "layout": {
+            "mode": "HORIZONTAL",
+            "paddingTop": 0,
+            "paddingRight": 16,
+            "paddingBottom": 0,
+            "paddingLeft": 16,
+            "itemSpacing": 6,
+            "primaryAxisAlignItems": "MIN",
+            "counterAxisAlignItems": "CENTER"
+           },
+           "mainComponent": {
+            "name": "State=Default",
+            "componentSetName": "Chip"
+           },
+           "componentProperties": {
+            "Label#2073:38": {
+             "type": "TEXT",
+             "value": "In repair or service"
+            },
+            "State": {
+             "type": "VARIANT",
+             "value": "Default"
+            }
+           },
+           "children": [
+            {
+             "id": "I2094:24339;2073:14385",
+             "name": "Label",
+             "type": "TEXT",
+             "x": 17,
+             "y": 10,
+             "width": 121,
+             "height": 20,
+             "fill": "#000000",
+             "characters": "In repair or service",
+             "fontSize": 14,
+             "fontName": {
+              "family": "Plus Jakarta Sans",
+              "style": "Medium"
+             },
+             "lineHeight": {
+              "unit": "PIXELS",
+              "value": 20
+             },
+             "letterSpacing": {
+              "unit": "PERCENT",
+              "value": 0
+             },
+             "fills": [
+              {
+               "type": "SOLID",
+               "color": "#000000",
+               "opacity": 1
+              }
+             ],
+             "children": []
+            }
+           ]
+          },
+          {
+           "id": "2094:24341",
+           "name": "Chip · Other",
+           "type": "INSTANCE",
+           "x": 0,
+           "y": 48,
+           "width": 74,
+           "height": 40,
+           "fill": "#FFFFFF",
+           "layout": {
+            "mode": "HORIZONTAL",
+            "paddingTop": 0,
+            "paddingRight": 16,
+            "paddingBottom": 0,
+            "paddingLeft": 16,
+            "itemSpacing": 6,
+            "primaryAxisAlignItems": "MIN",
+            "counterAxisAlignItems": "CENTER"
+           },
+           "mainComponent": {
+            "name": "State=Default",
+            "componentSetName": "Chip"
+           },
+           "componentProperties": {
+            "Label#2073:38": {
+             "type": "TEXT",
+             "value": "Other"
+            },
+            "State": {
+             "type": "VARIANT",
+             "value": "Default"
+            }
+           },
+           "children": [
+            {
+             "id": "I2094:24341;2073:14385",
+             "name": "Label",
+             "type": "TEXT",
+             "x": 17,
+             "y": 10,
+             "width": 40,
+             "height": 20,
+             "fill": "#000000",
+             "characters": "Other",
+             "fontSize": 14,
+             "fontName": {
+              "family": "Plus Jakarta Sans",
+              "style": "Medium"
+             },
+             "lineHeight": {
+              "unit": "PIXELS",
+              "value": 20
+             },
+             "letterSpacing": {
+              "unit": "PERCENT",
+              "value": 0
+             },
+             "fills": [
+              {
+               "type": "SOLID",
+               "color": "#000000",
+               "opacity": 1
+              }
+             ],
+             "children": []
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "id": "2094:24344",
+         "name": "Notice · We'll block Manfrotto tripod f",
+         "type": "INSTANCE",
+         "x": 24,
+         "y": 148,
+         "width": 342,
+         "height": 136,
+         "fill": "#EFF8FF",
+         "layout": {
+          "mode": "HORIZONTAL",
+          "paddingTop": 16,
+          "paddingRight": 16,
+          "paddingBottom": 16,
+          "paddingLeft": 16,
+          "itemSpacing": 12,
+          "primaryAxisAlignItems": "MIN",
+          "counterAxisAlignItems": "MIN"
+         },
+         "mainComponent": {
+          "name": "Tone=Info",
+          "componentSetName": "Notice card"
+         },
+         "componentProperties": {
+          "Show link#2074:40": {
+           "type": "BOOLEAN",
+           "value": false
+          },
+          "Show title#2074:37": {
+           "type": "BOOLEAN",
+           "value": true
+          },
+          "Tone": {
+           "type": "VARIANT",
+           "value": "Info"
+          }
+         },
+         "children": [
+          {
+           "id": "I2094:24344;2074:14361",
+           "name": "Icon",
+           "type": "INSTANCE",
+           "x": 16,
+           "y": 16,
+           "width": 20,
+           "height": 20,
+           "fill": null,
+           "mainComponent": {
+            "name": "heroicons-outline/information-circle",
+            "componentSetName": null
+           },
+           "componentProperties": {},
+           "children": [
+            {
+             "id": "I2094:24344;2074:14361;341:7868",
+             "name": "Icon",
+             "type": "VECTOR",
+             "x": 2.5,
+             "y": 2.5,
+             "width": 15,
+             "height": 15,
+             "fill": null,
+             "children": []
+            }
+           ]
+          },
+          {
+           "id": "I2094:24344;2074:14363",
+           "name": "Text",
+           "type": "FRAME",
+           "x": 48,
+           "y": 16,
+           "width": 278,
+           "height": 104,
+           "fill": null,
+           "layout": {
+            "mode": "VERTICAL",
+            "paddingTop": 0,
+            "paddingRight": 0,
+            "paddingBottom": 0,
+            "paddingLeft": 0,
+            "itemSpacing": 4,
+            "primaryAxisAlignItems": "MIN",
+            "counterAxisAlignItems": "MIN"
+           },
+           "children": [
+            {
+             "id": "I2094:24344;2074:14364",
+             "name": "Title",
+             "type": "TEXT",
+             "x": 0,
+             "y": 0,
+             "width": 278,
+             "height": 40,
+             "fill": "#000000",
+             "characters": "We'll block Manfrotto tripod for these dates",
+             "fontSize": 14,
+             "fontName": {
+              "family": "Plus Jakarta Sans",
+              "style": "SemiBold"
+             },
+             "lineHeight": {
+              "unit": "PIXELS",
+              "value": 20
+             },
+             "letterSpacing": {
+              "unit": "PERCENT",
+              "value": 0
+             },
+             "fills": [
+              {
+               "type": "SOLID",
+               "color": "#000000",
+               "opacity": 1
+              }
+             ],
+             "children": []
+            },
+            {
+             "id": "I2094:24344;2074:14365",
+             "name": "Body",
+             "type": "TEXT",
+             "x": 0,
+             "y": 44,
+             "width": 278,
+             "height": 60,
+             "fill": "#000000",
+             "characters": "One stays blocked Tue 24 – Thu 26 Nov, so no one books it on Renit then. Unticking is free: nothing is marked on your shop.",
+             "fontSize": 14,
+             "fontName": {
+              "family": "Plus Jakarta Sans",
+              "style": "Regular"
+             },
+             "lineHeight": {
+              "unit": "PIXELS",
+              "value": 20
+             },
+             "letterSpacing": {
+              "unit": "PERCENT",
+              "value": 0
+             },
+             "fills": [
+              {
+               "type": "SOLID",
+               "color": "#000000",
+               "opacity": 0.7
+              }
+             ],
+             "children": []
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "2094:24361",
+       "name": "Sheet footer",
+       "type": "INSTANCE",
+       "x": 0,
+       "y": 381,
+       "width": 390,
+       "height": 134,
+       "fill": "#FFFFFF",
+       "layout": {
+        "mode": "VERTICAL",
+        "paddingTop": 0,
+        "paddingRight": 0,
+        "paddingBottom": 0,
+        "paddingLeft": 0,
+        "itemSpacing": 0,
+        "primaryAxisAlignItems": "MIN",
+        "counterAxisAlignItems": "MIN"
+       },
+       "mainComponent": {
+        "name": "Sheet footer",
+        "componentSetName": null
+       },
+       "componentProperties": {
+        "Show secondary link#2071:26": {
+         "type": "BOOLEAN",
+         "value": true
+        }
+       },
+       "children": [
+        {
+         "id": "I2094:24361;2071:14482",
+         "name": "Actions",
+         "type": "FRAME",
+         "x": 0,
+         "y": 1,
+         "width": 390,
+         "height": 112,
+         "fill": null,
+         "layout": {
+          "mode": "VERTICAL",
+          "paddingTop": 16,
+          "paddingRight": 24,
+          "paddingBottom": 16,
+          "paddingLeft": 24,
+          "itemSpacing": 8,
+          "primaryAxisAlignItems": "MIN",
+          "counterAxisAlignItems": "CENTER"
+         },
+         "children": [
+          {
+           "id": "I2094:24361;2071:14490",
+           "name": "Primary button",
+           "type": "INSTANCE",
+           "x": 24,
+           "y": 16,
+           "width": 342,
+           "height": 52,
+           "fill": "#635BE8",
+           "layout": {
+            "mode": "HORIZONTAL",
+            "paddingTop": 0,
+            "paddingRight": 0,
+            "paddingBottom": 0,
+            "paddingLeft": 0,
+            "itemSpacing": 4,
+            "primaryAxisAlignItems": "CENTER",
+            "counterAxisAlignItems": "CENTER"
+           },
+           "mainComponent": {
+            "name": "Type=Primary",
+            "componentSetName": "Button"
+           },
+           "componentProperties": {
+            "Left Icon#309:6": {
+             "type": "INSTANCE_SWAP",
+             "value": "1:131"
+            },
+            "Right Icon#309:5": {
+             "type": "INSTANCE_SWAP",
+             "value": "1:129"
+            },
+            "Label#309:8": {
+             "type": "TEXT",
+             "value": "Untick this item"
+            },
+            "Show Left Icon#309:4": {
+             "type": "BOOLEAN",
+             "value": false
+            },
+            "Show Right Icon#309:7": {
+             "type": "BOOLEAN",
+             "value": false
+            },
+            "Type": {
+             "type": "VARIANT",
+             "value": "Primary"
+            }
+           },
+           "children": [
+            {
+             "id": "I2094:24361;2071:14490;309:676",
+             "name": "Label",
+             "type": "TEXT",
+             "x": 111.5,
+             "y": 14,
+             "width": 119,
+             "height": 24,
+             "fill": "#FFFFFF",
+             "characters": "Untick this item",
+             "fontSize": 16,
+             "fontName": {
+              "family": "Plus Jakarta Sans",
+              "style": "SemiBold"
+             },
+             "lineHeight": {
+              "unit": "PIXELS",
+              "value": 24
+             },
+             "letterSpacing": {
+              "unit": "PERCENT",
+              "value": 0
+             },
+             "fills": [
+              {
+               "type": "SOLID",
+               "color": "#FFFFFF",
+               "opacity": 1
+              }
+             ],
+             "children": []
+            }
+           ]
+          },
+          {
+           "id": "I2094:24361;2071:14483",
+           "name": "Secondary link",
+           "type": "INSTANCE",
+           "x": 148,
+           "y": 76,
+           "width": 94,
+           "height": 20,
+           "fill": null,
+           "layout": {
+            "mode": "HORIZONTAL",
+            "paddingTop": 0,
+            "paddingRight": 0,
+            "paddingBottom": 0,
+            "paddingLeft": 0,
+            "itemSpacing": 4,
+            "primaryAxisAlignItems": "CENTER",
+            "counterAxisAlignItems": "CENTER"
+           },
+           "mainComponent": {
+            "name": "Type=Text",
+            "componentSetName": "Button"
+           },
+           "componentProperties": {
+            "Left Icon#309:6": {
+             "type": "INSTANCE_SWAP",
+             "value": "1:131"
+            },
+            "Right Icon#309:5": {
+             "type": "INSTANCE_SWAP",
+             "value": "1:129"
+            },
+            "Label#309:8": {
+             "type": "TEXT",
+             "value": "Keep it ticked"
+            },
+            "Show Left Icon#309:4": {
+             "type": "BOOLEAN",
+             "value": false
+            },
+            "Show Right Icon#309:7": {
+             "type": "BOOLEAN",
+             "value": false
+            },
+            "Type": {
+             "type": "VARIANT",
+             "value": "Text"
+            }
+           },
+           "children": [
+            {
+             "id": "I2094:24361;2071:14483;331:5411",
+             "name": "Label",
+             "type": "TEXT",
+             "x": 0,
+             "y": 0,
+             "width": 94,
+             "height": 20,
+             "fill": "#635BE8",
+             "characters": "Keep it ticked",
+             "fontSize": 14,
+             "fontName": {
+              "family": "Plus Jakarta Sans",
+              "style": "SemiBold"
+             },
+             "lineHeight": {
+              "unit": "PIXELS",
+              "value": 20
+             },
+             "letterSpacing": {
+              "unit": "PERCENT",
+              "value": 0
+             },
+             "fills": [
+              {
+               "type": "SOLID",
+               "color": "#635BE8",
+               "opacity": 1
+              }
+             ],
+             "children": []
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "id": "I2094:24361;2071:14496",
+         "name": "Home Indicator",
+         "type": "FRAME",
+         "x": 0,
+         "y": 113,
+         "width": 390,
+         "height": 21,
+         "fill": null,
+         "children": [
+          {
+           "id": "I2094:24361;2071:14497",
+           "name": "Home Indicator",
+           "type": "RECTANGLE",
+           "x": 128,
+           "y": 8,
+           "width": 134,
+           "height": 5,
+           "fill": "#000000",
+           "children": []
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

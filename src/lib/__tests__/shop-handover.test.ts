@@ -129,7 +129,7 @@ describe("SH-08, the handover", () => {
     expect(handoverCopy(booking(), NOW)).toEqual({
       title: "Hand over the Sony PS5",
       sub: "Today · RN-24831 · Self pickup",
-      who: "Aarav M. · collecting 10:00 – 11:00 am",
+      who: "Aarav M. · collecting 10:00\u00A0– 11:00\u00A0am",
       pills: [
         { label: "Aarav is on the way", tone: "success" },
         { label: "Deposit paid", tone: "success" },
@@ -152,7 +152,7 @@ describe("SH-08, the handover", () => {
     );
     expect(copy.title).toBe("Deliver the Sony PS5");
     expect(copy.sub).toBe("Sat 24 Oct · RN-24831 · Delivery · 3.2 km");
-    expect(copy.who).toBe("Aarav M. · expecting you 10:00 – 11:00 am");
+    expect(copy.who).toBe("Aarav M. · expecting you 10:00\u00A0– 11:00\u00A0am");
     expect(copy.address).toBe("Flat 12B, Lodha Bellissimo, Mahalaxmi, Mumbai");
     // The customer waits on a delivery: their "I am here" is "ready for you".
     expect(copy.pills[0].label).toBe("Aarav is ready for you");
@@ -211,7 +211,7 @@ describe("SH-09, after the code", () => {
   it("the payout waits for the owner's own record", () => {
     expect(payoutWaits(out())).toBeNull();
     expect(payoutWaits(out({ captures: flags(false, true) }))).toBe(
-      "You are paid once your photos and video of the handover have uploaded."
+      "You are paid once your handover record has uploaded."
     );
     // Before the code there is no payout to wait for.
     expect(payoutWaits(booking())).toBeNull();

@@ -1,4 +1,3 @@
-import { radius } from "@/lib/design-tokens";
 import { useTheme } from "@/lib/theme";
 import React, { useState } from "react";
 import {
@@ -20,10 +19,12 @@ import { Text } from "./text";
 interface AccordionProps {
   question: string;
   answer: string;
+  /** Opens on mount (the FAQ design fixture, 2097:31549, opens the first answer). */
+  initiallyOpen?: boolean;
 }
 
-// The frame's plus is heroicons' mini glyph (14.4pt) in a 24pt box.
-const GLYPH = 24;
+// FAQ 2097:31549: the plus/minus is heroicons' mini glyph (12pt) in a 20pt box.
+const GLYPH = 20;
 
 if (
   Platform.OS === "android" &&
@@ -32,11 +33,12 @@ if (
   UIManager.setLayoutAnimationEnabledExperimental(true);
 }
 
-const Accordion: React.FC<AccordionProps> = ({ question, answer }) => {
-  const [isOpen, setIsOpen] = useState(false);
+const Accordion: React.FC<AccordionProps> = ({ question, answer, initiallyOpen = false }) => {
+  const [isOpen, setIsOpen] = useState(initiallyOpen);
   const { color } = useTheme();
 
-  const rotation = useSharedValue(0);
+  // Starts at 180 when open, so an open row draws its open pose on the first frame.
+  const rotation = useSharedValue(initiallyOpen ? 180 : 0);
 
   const toggleAccordion = () => {
     LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
@@ -55,44 +57,25 @@ const Accordion: React.FC<AccordionProps> = ({ question, answer }) => {
   });
 
   return (
-    <View
-      style={[
-        {
-          // The frame draws these cards at radius 12 with a hairline and no
-          // shadow, 8 apart (the list owns the gap, so there is no margin here).
-          borderRadius: radius.button,
-          borderWidth: 1,
-          backgroundColor: color.surface,
-          borderColor: color.line,
-          overflow: "hidden",
-        },
-      ]}
-    >
+    // FAQ 2097:31549 (fix pass b3-02): a flat row, no card. The hairline is the row's own bottom stroke, so an open
+    // row draws it under the answer and nothing sits between question and answer.
+    <View style={{ borderBottomWidth: 1, borderBottomColor: color.line }}>
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ expanded: isOpen }}
         accessibilityLabel={question}
-        // The divider used to be an interpolated arbitrary class, which
-        // NativeWind cannot resolve at build time, so it silently never drew.
+        // Question 15/0, gap 12: a one-line question is 51 high, 52 with the hairline.
         style={{
           flexDirection: "row",
-          justifyContent: "space-between",
           alignItems: "center",
-          // 16 from the card's outer edge: the 1pt border is part of it.
-          padding: 15,
-          // 56 outside edge to outside edge: the card's own 1pt borders make up
-          // the other 2.
-          minHeight: 54,
-          borderBottomWidth: isOpen ? 1 : 0,
-          borderBottomColor: color.line,
+          gap: 12,
+          paddingVertical: 15,
         }}
         onPress={toggleAccordion}
       >
-        <View className=" flex-1 pr-3">
-          <Text fontSize="text-sm" fontWeight="font-bold">
-            {question}
-          </Text>
-        </View>
+        <Text fontSize="text-sm" fontWeight="font-bold" lineHeight={21} style={{ flex: 1 }}>
+          {question}
+        </Text>
         <Animated.View style={animatedIconStyle}>
           {isOpen ? (
             <MinusIcon size={GLYPH} color={color.textDim} />
@@ -102,7 +85,8 @@ const Accordion: React.FC<AccordionProps> = ({ question, answer }) => {
         </Animated.View>
       </Pressable>
       {isOpen && (
-        <View style={{ padding: 15 }}>
+        // Answer 15/0, 16/24 at 70%: larger than its question, as the frame draws it (REVIEW still open).
+        <View style={{ paddingVertical: 15 }}>
           <Text fontSize="text-md" tone="body">
             {answer}
           </Text>

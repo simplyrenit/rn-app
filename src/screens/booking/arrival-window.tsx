@@ -6,29 +6,26 @@ import {
   useBooking,
 } from "@/backend/bookings";
 import { BookingLoadError, BookingLoading, BottomBar, Notice } from "@/components/booking/parts";
-import { Button, SubpageHeader, Text } from "@/components/core";
+import { Button, Chip, SubpageHeader, Text } from "@/components/core";
 import { CheckBox } from "@/components/core/checkbox";
 import { NonScrollableContainer } from "@/components/core/non-scrollable-container";
 import { apiError } from "@/lib/api-error";
 import {
   bookingLabel,
   clock,
-  nightOf,
   TimeWindow,
   windowErrorText,
   windowHeading,
+  nightOf,
   windowLabel,
-  windowTime,
 } from "@/lib/booking";
 import { byRenit } from "@/lib/delivery";
-import { MIN_TOUCH_TARGET, SCREEN_GUTTER, radius, space } from "@/lib/design-tokens";
-import { useTheme } from "@/lib/theme";
+import { SCREEN_GUTTER } from "@/lib/design-tokens";
 import { toast } from "@/lib/toast";
 import { RouteProps, useTypedNavigation } from "@/lib/types";
 import { useRoute } from "@react-navigation/native";
 import React, { useRef, useState } from "react";
-import { ScrollView, TouchableOpacity, View } from "react-native";
-import { CheckIcon } from "react-native-heroicons/mini";
+import { ScrollView, View, useWindowDimensions } from "react-native";
 import { useQuery, useQueryClient } from "react-query";
 
 /**
@@ -42,7 +39,6 @@ import { useQuery, useQueryClient } from "react-query";
 export default function ArrivalWindowScreen() {
   const { params } = useRoute<RouteProps<"BookingWindow">>();
   const navigation = useTypedNavigation();
-  const { color } = useTheme();
   const queryClient = useQueryClient();
   const bookingQuery = useBooking(params.number);
   const booking = bookingQuery.data;
@@ -50,7 +46,13 @@ export default function ArrivalWindowScreen() {
     staleTime: 0,
   });
 
-  const [picked, setPicked] = useState<string | null>(null);
+  // ENG-430 design seed (dev builds only; a release build folds `__DEV__` to false and never reads it): `picked` starts
+  // the pick at that window's `start`, as a tap would (2089:34317, 34379). Without it nothing changes.
+  const design = __DEV__ ? (params as { design?: { picked?: string } } | undefined)?.design : undefined;
+  const [picked, setPicked] = useState<string | null>(design?.picked ?? null);
+  // 2089:34317 "Time windows (radio)": two columns 12 apart across the body's width.
+  const { width } = useWindowDimensions();
+  const column = (width - 2 * SCREEN_GUTTER - 12) / 2;
   const [earlyOk, setEarlyOk] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -127,78 +129,52 @@ export default function ArrivalWindowScreen() {
       {header}
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingHorizontal: SCREEN_GUTTER, paddingBottom: space.md, gap: space.md }}
+        // The frames' body: 16 over the heading, 24 under the last block, 24 between blocks.
+        contentContainerStyle={{ paddingHorizontal: SCREEN_GUTTER, paddingTop: 16, paddingBottom: 24, gap: 24 }}
       >
-        <View style={{ gap: space.xs }}>
+        <View style={{ gap: 8 }}>
           <Text role="screenTitle" accessibilityRole="header">
             {changing ? "Change your arrival time" : heading.title}
           </Text>
-          <Text fontSize="text-md" tone="body">
+          <Text fontSize="text-sm" tone="body">
             {heading.sub}
           </Text>
         </View>
 
         {windows.length === 0 ? (
-          <Notice icon="warning">
+          // 2089:34444: a warning notice, with the kit warning glyph.
+          <Notice tone="warning">
             No arrival times are left on this day. Contact Renit from your profile and we will set one with the shop.
           </Notice>
         ) : (
-          <View
-            accessibilityRole="radiogroup"
-            style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: space.sm }}
-          >
-            {windows.map((slot: TimeWindow) => {
-              const selected = slot.start === picked;
-              return (
-                <TouchableOpacity
-                  key={slot.start}
+          <View accessibilityRole="radiogroup" style={{ flexDirection: "row", flexWrap: "wrap", columnGap: 12, rowGap: 8 }}>
+            {windows.map((slot: TimeWindow) => (
+              // The kit Chip is the frame's Window (40 high, r12); the hitSlop makes the 44pt target. Given the column's
+              // width, its label starts at the frame's x17 (2089:34317; ENG-432's align="start"). Under 155 (360 dp) the
+              // 16 before it would shrink "11:00 am – 12:00 pm", so the chip stays centred with no side padding. A night
+              // slot says whose night it is in the one label, which may wrap: it keeps the padding.
+              <View key={slot.start} style={{ width: column, opacity: waiting ? 0.5 : 1 }}>
+                <Chip
+                  width={nightOf(slot.start) ? undefined : column}
+                  align={nightOf(slot.start) || column < 155 ? undefined : "start"}
+                  label={windowLabel(slot)}
+                  selected={slot.start === picked}
                   accessibilityRole="radio"
-                  accessibilityState={{ selected, disabled: waiting }}
-                  accessibilityLabel={windowLabel(slot)}
-                  activeOpacity={0.7}
-                  disabled={waiting}
-                  onPress={() => {
-                    // A new slot has its own "from" time: the customer ticks again for it.
-                    if (slot.start !== picked) setEarlyOk(false);
-                    setPicked(slot.start);
-                    setError(null);
-                  }}
-                  style={{
-                    width: "48.5%",
-                    minHeight: MIN_TOUCH_TARGET + 8,
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    gap: 4,
-                    paddingHorizontal: space.sm,
-                    borderRadius: radius.button,
-                    borderWidth: selected ? 2 : 1,
-                    borderColor: selected ? color.brand : color.inputLine,
-                    backgroundColor: selected ? color.brandPanel : color.surface,
-                    opacity: waiting ? 0.5 : 1,
-                  }}
-                >
-                  {selected ? <CheckIcon size={16} color={color.brandText} /> : null}
-                  <View style={{ flexShrink: 1, alignItems: "center" }}>
-                    <Text
-                      fontSize="text-sm"
-                      fontWeight={selected ? "font-bold" : "font-normal"}
-                      numberOfLines={1}
-                      adjustsFontSizeToFit
-                      // Bounded beside the tick: Android only shrinks text to fit a width it is held to.
-                      style={{ flexShrink: 1 }}
-                    >
-                      {windowTime(slot)}
-                    </Text>
-                    {nightOf(slot.start) ? (
-                      <Text fontSize="text-xs" tone="dim" numberOfLines={1}>
-                        {nightOf(slot.start)}
-                      </Text>
-                    ) : null}
-                  </View>
-                </TouchableOpacity>
-              );
-            })}
+                  accessibilityState={{ checked: slot.start === picked, disabled: waiting }}
+                  hitSlop={{ top: 2, bottom: 2 }}
+                  onPress={
+                    waiting
+                      ? undefined
+                      : () => {
+                          // A new slot has its own "from" time: the customer ticks again for it.
+                          if (slot.start !== picked) setEarlyOk(false);
+                          setPicked(slot.start);
+                          setError(null);
+                        }
+                  }
+                />
+              </View>
+            ))}
           </View>
         )}
 
@@ -215,18 +191,21 @@ export default function ArrivalWindowScreen() {
                   ? "Renit books the courier partner's rider for this window. You can ask Renit to change it until it's packed."
                   : "This tells the shop when to arrive. You can ask to change it later."}
         </Notice>
-      </ScrollView>
 
-      <BottomBar>
         {early ? (
-          <View style={{ flexDirection: "row", alignItems: "flex-start", gap: space.sm }}>
+          // 2089:34379 "Early tick": in the body under the notice; the bar keeps the error and the button.
+          // A 24 box with the text 12 right of it (x36), both at the row's top. The kit CheckBox's 44 target centres the
+          // box 10 down and ends 10 past it: the row starts 10 higher, the text 10 lower, and 2 after the target.
+          <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 2, marginTop: -10 }}>
             <CheckBox
+              size={24}
+              offLine="brandPanelLine"
               checked={earlyOk}
               onPress={() => setEarlyOk(!earlyOk)}
               accessibilityLabel="OK if it arrives early"
             />
-            <View style={{ flex: 1, gap: 2 }}>
-              <Text fontSize="text-md" fontWeight="font-bold" onPress={() => setEarlyOk(!earlyOk)}>
+            <View style={{ flex: 1, gap: 2, paddingTop: 10 }}>
+              <Text fontSize="text-md" fontWeight="font-semibold" onPress={() => setEarlyOk(!earlyOk)}>
                 OK if it arrives early?
               </Text>
               <Text fontSize="text-sm" tone="body">
@@ -235,6 +214,9 @@ export default function ArrivalWindowScreen() {
             </View>
           </View>
         ) : null}
+      </ScrollView>
+
+      <BottomBar>
         {error ? (
           <Text fontSize="text-sm" tone="danger" accessibilityRole="alert">
             {error}

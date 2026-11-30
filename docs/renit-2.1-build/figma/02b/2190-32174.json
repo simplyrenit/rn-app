@@ -1,0 +1,826 @@
+{
+ "nodes": [
+  {
+   "id": "2190:32174",
+   "name": "your-name · account exists",
+   "type": "FRAME",
+   "x": 3140,
+   "y": 140,
+   "width": 390,
+   "height": 844,
+   "fill": "#FFFFFF",
+   "children": [
+    {
+     "id": "2190:32175",
+     "name": "Status Bar",
+     "type": "FRAME",
+     "x": 0,
+     "y": 0,
+     "width": 390,
+     "height": 54,
+     "fill": null,
+     "children": [
+      {
+       "id": "2190:32176",
+       "name": "Time",
+       "type": "FRAME",
+       "x": 0,
+       "y": 0,
+       "width": 136.95,
+       "height": 54,
+       "fill": null,
+       "children": [
+        {
+         "id": "2190:32177",
+         "name": "Time",
+         "type": "TEXT",
+         "x": 50.61,
+         "y": 18.34,
+         "width": 37,
+         "height": 22,
+         "fill": "#000000",
+         "characters": "9:41",
+         "fontSize": 17,
+         "fontName": "mixed",
+         "lineHeight": {
+          "unit": "PIXELS",
+          "value": 22
+         },
+         "letterSpacing": {
+          "unit": "PIXELS",
+          "value": 0
+         },
+         "fills": [
+          {
+           "type": "SOLID",
+           "color": "#000000",
+           "opacity": 1
+          }
+         ],
+         "children": []
+        }
+       ]
+      },
+      {
+       "id": "2190:32178",
+       "name": "Levels",
+       "type": "FRAME",
+       "x": 248.09,
+       "y": 0,
+       "width": 141.91,
+       "height": 54,
+       "fill": null,
+       "children": [
+        {
+         "id": "2190:32179",
+         "name": "Battery",
+         "type": "GROUP",
+         "x": 82,
+         "y": 23,
+         "width": 27.33,
+         "height": 13,
+         "fill": null,
+         "children": [
+          {
+           "id": "2190:32180",
+           "name": "Border",
+           "type": "RECTANGLE",
+           "x": 82,
+           "y": 23,
+           "width": 25,
+           "height": 13,
+           "fill": null,
+           "children": []
+          },
+          {
+           "id": "2190:32181",
+           "name": "Cap",
+           "type": "VECTOR",
+           "x": 108,
+           "y": 27.78,
+           "width": 1.33,
+           "height": 4.08,
+           "fill": "#000000",
+           "children": []
+          },
+          {
+           "id": "2190:32182",
+           "name": "Capacity",
+           "type": "RECTANGLE",
+           "x": 84,
+           "y": 25,
+           "width": 21,
+           "height": 9,
+           "fill": "#000000",
+           "children": []
+          }
+         ]
+        },
+        {
+         "id": "2190:32183",
+         "name": "Wifi",
+         "type": "VECTOR",
+         "x": 57.7,
+         "y": 23.64,
+         "width": 17.14,
+         "height": 12.33,
+         "fill": "#000000",
+         "children": []
+        },
+        {
+         "id": "2190:32184",
+         "name": "Cellular Connection",
+         "type": "VECTOR",
+         "x": 31,
+         "y": 23.54,
+         "width": 19.2,
+         "height": 12.23,
+         "fill": "#000000",
+         "children": []
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "2190:32185",
+     "name": "Top bar",
+     "type": "INSTANCE",
+     "x": 0,
+     "y": 54,
+     "width": 390,
+     "height": 56,
+     "fill": null,
+     "layout": {
+      "mode": "HORIZONTAL",
+      "paddingTop": 0,
+      "paddingRight": 16,
+      "paddingBottom": 0,
+      "paddingLeft": 16,
+      "itemSpacing": 12,
+      "primaryAxisAlignItems": "MIN",
+      "counterAxisAlignItems": "CENTER"
+     },
+     "mainComponent": {
+      "name": "Type=Back only",
+      "componentSetName": "Top bar"
+     },
+     "componentProperties": {
+      "Show trailing#2071:5": {
+       "type": "BOOLEAN",
+       "value": false
+      },
+      "Title#2071:4": {
+       "type": "TEXT",
+       "value": "Booking details"
+      },
+      "Type": {
+       "type": "VARIANT",
+       "value": "Back only"
+      }
+     },
+     "children": []
+    },
+    {
+     "id": "2190:32186",
+     "name": "Content",
+     "type": "FRAME",
+     "x": 24,
+     "y": 86,
+     "width": 342,
+     "height": 366,
+     "fill": null,
+     "layout": {
+      "mode": "VERTICAL",
+      "paddingTop": 0,
+      "paddingRight": 0,
+      "paddingBottom": 0,
+      "paddingLeft": 0,
+      "itemSpacing": 24,
+      "primaryAxisAlignItems": "MIN",
+      "counterAxisAlignItems": "MIN"
+     },
+     "children": [
+      {
+       "id": "2190:32187",
+       "name": "Title",
+       "type": "FRAME",
+       "x": 0,
+       "y": 0,
+       "width": 342,
+       "height": 28,
+       "fill": null,
+       "layout": {
+        "mode": "VERTICAL",
+        "paddingTop": 0,
+        "paddingRight": 0,
+        "paddingBottom": 0,
+        "paddingLeft": 0,
+        "itemSpacing": 4,
+        "primaryAxisAlignItems": "MIN",
+        "counterAxisAlignItems": "MIN"
+       },
+       "children": [
+        {
+         "id": "2190:32188",
+         "name": "What's your name?",
+         "type": "TEXT",
+         "x": 0,
+         "y": 0,
+         "width": 342,
+         "height": 28,
+         "fill": "#000000",
+         "characters": "What's your name?",
+         "fontSize": 20,
+         "fontName": {
+          "family": "Plus Jakarta Sans",
+          "style": "Bold"
+         },
+         "lineHeight": {
+          "unit": "PIXELS",
+          "value": 28
+         },
+         "letterSpacing": {
+          "unit": "PERCENT",
+          "value": 0
+         },
+         "fills": [
+          {
+           "type": "SOLID",
+           "color": "#000000",
+           "opacity": 1
+          }
+         ],
+         "children": []
+        }
+       ]
+      },
+      {
+       "id": "2190:32189",
+       "name": "NEW · hint",
+       "type": "TEXT",
+       "x": 0,
+       "y": 52,
+       "width": 342,
+       "height": 20,
+       "fill": "#000000",
+       "characters": "Shops see this on your bookings.",
+       "fontSize": 14,
+       "fontName": {
+        "family": "Plus Jakarta Sans",
+        "style": "Regular"
+       },
+       "lineHeight": {
+        "unit": "PIXELS",
+        "value": 20
+       },
+       "letterSpacing": {
+        "unit": "PERCENT",
+        "value": 0
+       },
+       "fills": [
+        {
+         "type": "SOLID",
+         "color": "#000000",
+         "opacity": 0.7
+        }
+       ],
+       "children": []
+      },
+      {
+       "id": "2190:32190",
+       "name": "Form field · First name",
+       "type": "INSTANCE",
+       "x": 0,
+       "y": 96,
+       "width": 342,
+       "height": 76,
+       "fill": null,
+       "layout": {
+        "mode": "VERTICAL",
+        "paddingTop": 0,
+        "paddingRight": 0,
+        "paddingBottom": 0,
+        "paddingLeft": 0,
+        "itemSpacing": 8,
+        "primaryAxisAlignItems": "MIN",
+        "counterAxisAlignItems": "MIN"
+       },
+       "mainComponent": {
+        "name": "State=Filled",
+        "componentSetName": "Form field"
+       },
+       "componentProperties": {
+        "Error#2073:59": {
+         "type": "TEXT",
+         "value": "Enter a valid mobile number with country code, for example +919876543210."
+        },
+        "Show helper#2073:58": {
+         "type": "BOOLEAN",
+         "value": false
+        },
+        "Helper#2073:57": {
+         "type": "TEXT",
+         "value": "As on your PAN card"
+        },
+        "Label#2073:55": {
+         "type": "TEXT",
+         "value": "First name"
+        },
+        "State": {
+         "type": "VARIANT",
+         "value": "Filled"
+        }
+       },
+       "children": [
+        {
+         "id": "I2190:32190;2073:14398",
+         "name": "Label",
+         "type": "TEXT",
+         "x": 0,
+         "y": 0,
+         "width": 70,
+         "height": 20,
+         "fill": "#000000",
+         "characters": "First name",
+         "fontSize": 14,
+         "fontName": {
+          "family": "Plus Jakarta Sans",
+          "style": "SemiBold"
+         },
+         "lineHeight": {
+          "unit": "PIXELS",
+          "value": 20
+         },
+         "letterSpacing": {
+          "unit": "PERCENT",
+          "value": 0
+         },
+         "fills": [
+          {
+           "type": "SOLID",
+           "color": "#000000",
+           "opacity": 1
+          }
+         ],
+         "children": []
+        },
+        {
+         "id": "I2190:32190;2073:14399",
+         "name": "Input",
+         "type": "FRAME",
+         "x": 0,
+         "y": 28,
+         "width": 342,
+         "height": 48,
+         "fill": "#FFFFFF",
+         "layout": {
+          "mode": "HORIZONTAL",
+          "paddingTop": 0,
+          "paddingRight": 16,
+          "paddingBottom": 0,
+          "paddingLeft": 16,
+          "itemSpacing": 0,
+          "primaryAxisAlignItems": "MIN",
+          "counterAxisAlignItems": "CENTER"
+         },
+         "children": [
+          {
+           "id": "I2190:32190;2073:14400",
+           "name": "Value",
+           "type": "TEXT",
+           "x": 17,
+           "y": 12,
+           "width": 308,
+           "height": 24,
+           "fill": "#000000",
+           "characters": "Asha",
+           "fontSize": 16,
+           "fontName": {
+            "family": "Plus Jakarta Sans",
+            "style": "Regular"
+           },
+           "lineHeight": {
+            "unit": "PIXELS",
+            "value": 24
+           },
+           "letterSpacing": {
+            "unit": "PERCENT",
+            "value": 0
+           },
+           "fills": [
+            {
+             "type": "SOLID",
+             "color": "#000000",
+             "opacity": 1
+            }
+           ],
+           "children": []
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "2190:32191",
+       "name": "Form field · Last name",
+       "type": "INSTANCE",
+       "x": 0,
+       "y": 196,
+       "width": 342,
+       "height": 76,
+       "fill": null,
+       "layout": {
+        "mode": "VERTICAL",
+        "paddingTop": 0,
+        "paddingRight": 0,
+        "paddingBottom": 0,
+        "paddingLeft": 0,
+        "itemSpacing": 8,
+        "primaryAxisAlignItems": "MIN",
+        "counterAxisAlignItems": "MIN"
+       },
+       "mainComponent": {
+        "name": "State=Filled",
+        "componentSetName": "Form field"
+       },
+       "componentProperties": {
+        "Error#2073:59": {
+         "type": "TEXT",
+         "value": "Enter your full name as on your PAN"
+        },
+        "Show helper#2073:58": {
+         "type": "BOOLEAN",
+         "value": false
+        },
+        "Helper#2073:57": {
+         "type": "TEXT",
+         "value": "As on your PAN card"
+        },
+        "Label#2073:55": {
+         "type": "TEXT",
+         "value": "Last name"
+        },
+        "State": {
+         "type": "VARIANT",
+         "value": "Filled"
+        }
+       },
+       "children": [
+        {
+         "id": "I2190:32191;2073:14398",
+         "name": "Label",
+         "type": "TEXT",
+         "x": 0,
+         "y": 0,
+         "width": 69,
+         "height": 20,
+         "fill": "#000000",
+         "characters": "Last name",
+         "fontSize": 14,
+         "fontName": {
+          "family": "Plus Jakarta Sans",
+          "style": "SemiBold"
+         },
+         "lineHeight": {
+          "unit": "PIXELS",
+          "value": 20
+         },
+         "letterSpacing": {
+          "unit": "PERCENT",
+          "value": 0
+         },
+         "fills": [
+          {
+           "type": "SOLID",
+           "color": "#000000",
+           "opacity": 1
+          }
+         ],
+         "children": []
+        },
+        {
+         "id": "I2190:32191;2073:14399",
+         "name": "Input",
+         "type": "FRAME",
+         "x": 0,
+         "y": 28,
+         "width": 342,
+         "height": 48,
+         "fill": "#FFFFFF",
+         "layout": {
+          "mode": "HORIZONTAL",
+          "paddingTop": 0,
+          "paddingRight": 16,
+          "paddingBottom": 0,
+          "paddingLeft": 16,
+          "itemSpacing": 0,
+          "primaryAxisAlignItems": "MIN",
+          "counterAxisAlignItems": "CENTER"
+         },
+         "children": [
+          {
+           "id": "I2190:32191;2073:14400",
+           "name": "Value",
+           "type": "TEXT",
+           "x": 17,
+           "y": 12,
+           "width": 308,
+           "height": 24,
+           "fill": "#000000",
+           "characters": "Kapoor",
+           "fontSize": 16,
+           "fontName": {
+            "family": "Plus Jakarta Sans",
+            "style": "Regular"
+           },
+           "lineHeight": {
+            "unit": "PIXELS",
+            "value": 24
+           },
+           "letterSpacing": {
+            "unit": "PERCENT",
+            "value": 0
+           },
+           "fills": [
+            {
+             "type": "SOLID",
+             "color": "#000000",
+             "opacity": 1
+            }
+           ],
+           "children": []
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "2190:32193",
+       "name": "NEW · Sign-up error",
+       "type": "FRAME",
+       "x": 0,
+       "y": 296,
+       "width": 342,
+       "height": 70,
+       "fill": null,
+       "layout": {
+        "mode": "VERTICAL",
+        "paddingTop": 2,
+        "paddingRight": 0,
+        "paddingBottom": 0,
+        "paddingLeft": 0,
+        "itemSpacing": 16,
+        "primaryAxisAlignItems": "MIN",
+        "counterAxisAlignItems": "MIN"
+       },
+       "children": [
+        {
+         "id": "2190:32194",
+         "name": "NEW · Field error",
+         "type": "TEXT",
+         "x": 0,
+         "y": 2,
+         "width": 342,
+         "height": 32,
+         "fill": "#D92D20",
+         "characters": "This account already exists. Sign in the way you first did, with Google or Apple.",
+         "fontSize": 12,
+         "fontName": {
+          "family": "Plus Jakarta Sans",
+          "style": "Medium"
+         },
+         "lineHeight": {
+          "unit": "PIXELS",
+          "value": 16
+         },
+         "letterSpacing": {
+          "unit": "PERCENT",
+          "value": 0
+         },
+         "fills": [
+          {
+           "type": "SOLID",
+           "color": "#D92D20",
+           "opacity": 1
+          }
+         ],
+         "children": []
+        },
+        {
+         "id": "2190:32195",
+         "name": "NEW · Start again",
+         "type": "TEXT",
+         "x": 0,
+         "y": 50,
+         "width": 74,
+         "height": 20,
+         "fill": "#635BE8",
+         "characters": "Start again",
+         "fontSize": 14,
+         "fontName": {
+          "family": "Plus Jakarta Sans",
+          "style": "SemiBold"
+         },
+         "lineHeight": {
+          "unit": "PIXELS",
+          "value": 20
+         },
+         "letterSpacing": {
+          "unit": "PERCENT",
+          "value": 0
+         },
+         "fills": [
+          {
+           "type": "SOLID",
+           "color": "#635BE8",
+           "opacity": 1
+          }
+         ],
+         "children": []
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "2190:32192",
+     "name": "Bottom bar",
+     "type": "INSTANCE",
+     "x": 0,
+     "y": 738,
+     "width": 390,
+     "height": 106,
+     "fill": "#FFFFFF",
+     "layout": {
+      "mode": "VERTICAL",
+      "paddingTop": 0,
+      "paddingRight": 0,
+      "paddingBottom": 0,
+      "paddingLeft": 0,
+      "itemSpacing": 0,
+      "primaryAxisAlignItems": "MIN",
+      "counterAxisAlignItems": "MIN"
+     },
+     "mainComponent": {
+      "name": "Layout=Full CTA",
+      "componentSetName": "Bottom bar"
+     },
+     "componentProperties": {
+      "Sub-line#2071:14": {
+       "type": "TEXT",
+       "value": "Deposit ₹2,000"
+      },
+      "Unit#2071:13": {
+       "type": "TEXT",
+       "value": "/day"
+      },
+      "Show sub-line#2071:15": {
+       "type": "BOOLEAN",
+       "value": true
+      },
+      "Value#2071:12": {
+       "type": "TEXT",
+       "value": "₹1,200"
+      },
+      "Layout": {
+       "type": "VARIANT",
+       "value": "Full CTA"
+      }
+     },
+     "children": [
+      {
+       "id": "I2190:32192;2071:14440",
+       "name": "Content",
+       "type": "FRAME",
+       "x": 0,
+       "y": 1,
+       "width": 390,
+       "height": 84,
+       "fill": null,
+       "layout": {
+        "mode": "HORIZONTAL",
+        "paddingTop": 16,
+        "paddingRight": 24,
+        "paddingBottom": 16,
+        "paddingLeft": 24,
+        "itemSpacing": 12,
+        "primaryAxisAlignItems": "MIN",
+        "counterAxisAlignItems": "CENTER"
+       },
+       "children": [
+        {
+         "id": "I2190:32192;2071:14441",
+         "name": "Primary button",
+         "type": "INSTANCE",
+         "x": 24,
+         "y": 16,
+         "width": 342,
+         "height": 52,
+         "fill": "#635BE8",
+         "layout": {
+          "mode": "HORIZONTAL",
+          "paddingTop": 0,
+          "paddingRight": 0,
+          "paddingBottom": 0,
+          "paddingLeft": 0,
+          "itemSpacing": 4,
+          "primaryAxisAlignItems": "CENTER",
+          "counterAxisAlignItems": "CENTER"
+         },
+         "mainComponent": {
+          "name": "Type=Primary",
+          "componentSetName": "Button"
+         },
+         "componentProperties": {
+          "Left Icon#309:6": {
+           "type": "INSTANCE_SWAP",
+           "value": "1:131"
+          },
+          "Right Icon#309:5": {
+           "type": "INSTANCE_SWAP",
+           "value": "1:129"
+          },
+          "Label#309:8": {
+           "type": "TEXT",
+           "value": "Continue"
+          },
+          "Show Left Icon#309:4": {
+           "type": "BOOLEAN",
+           "value": false
+          },
+          "Show Right Icon#309:7": {
+           "type": "BOOLEAN",
+           "value": false
+          },
+          "Type": {
+           "type": "VARIANT",
+           "value": "Primary"
+          }
+         },
+         "children": [
+          {
+           "id": "I2190:32192;2071:14441;309:676",
+           "name": "Label",
+           "type": "TEXT",
+           "x": 135,
+           "y": 14,
+           "width": 72,
+           "height": 24,
+           "fill": "#FFFFFF",
+           "characters": "Continue",
+           "fontSize": 16,
+           "fontName": {
+            "family": "Plus Jakarta Sans",
+            "style": "SemiBold"
+           },
+           "lineHeight": {
+            "unit": "PIXELS",
+            "value": 24
+           },
+           "letterSpacing": {
+            "unit": "PERCENT",
+            "value": 0
+           },
+           "fills": [
+            {
+             "type": "SOLID",
+             "color": "#FFFFFF",
+             "opacity": 1
+            }
+           ],
+           "children": []
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "I2190:32192;2071:14447",
+       "name": "Home Indicator",
+       "type": "FRAME",
+       "x": 0,
+       "y": 85,
+       "width": 390,
+       "height": 21,
+       "fill": null,
+       "children": [
+        {
+         "id": "I2190:32192;2071:14448",
+         "name": "Home Indicator",
+         "type": "RECTANGLE",
+         "x": 128,
+         "y": 8,
+         "width": 134,
+         "height": 5,
+         "fill": "#000000",
+         "children": []
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

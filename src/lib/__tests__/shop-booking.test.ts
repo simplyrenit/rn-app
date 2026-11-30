@@ -16,6 +16,7 @@ import {
   ownRequest,
   shopActionErrorText,
   shopPill,
+  windowSheetHeight,
   shopTimeline,
 } from "../shop-booking";
 
@@ -109,10 +110,27 @@ describe("the Bookings tabs", () => {
 
 describe("a booking's stage in a word", () => {
   it("names each stage", () => {
-    expect(shopPill(booking({ stage: "ready" }))).toEqual({ label: "Ready", tone: "brand" });
+    expect(shopPill(booking({ stage: "ready" }))).toEqual({ label: "Ready", tone: "success" });
     expect(shopPill(booking({ stage: "confirmed" })).label).toBe("Confirmed");
     expect(shopPill(booking({ stage: "out" })).label).toBe("Out");
     expect(shopPill(booking({ stage: "closed" })).label).toBe("Closed");
+  });
+
+  it("takes each tone from the 08 frames' pills (b3-09)", () => {
+    const tone = (over: Partial<BookingShop>) => shopPill(booking(over)).tone;
+    expect(tone({ stage: "ringing" })).toBe("warning");
+    expect(tone({ stage: "accepted" })).toBe("info");
+    expect(tone({ stage: "confirmed" })).toBe("info");
+    expect(tone({ stage: "ready" })).toBe("success");
+    expect(tone({ stage: "out" })).toBe("info");
+    expect(tone({ stage: "returned" })).toBe("success");
+    expect(tone({ exit: "refused" })).toBe("neutral");
+    expect(tone({ exit: "no_answer" })).toBe("neutral");
+    expect(tone({ exit: "cancelled_by_owner", exit_reason: "owner" })).toBe("neutral");
+    expect(tone({ exit: "cancelled_by_customer" })).toBe("neutral");
+    expect(tone({ exit: "lapsed_unpaid" })).toBe("neutral");
+    // No frame shows it; it keeps its danger tone.
+    expect(tone({ exit: "no_show", exit_reason: "owner" })).toBe("danger");
   });
 
   it("an ending wins over the stage it kept", () => {
@@ -142,8 +160,8 @@ describe("a card on the list", () => {
 
   it("says what the shop does next", () => {
     const today = booking({ stage: "ready", window: { start: "2026-10-13T04:30:00Z", end: "2026-10-13T05:30:00Z" } });
-    expect(cardNote(today, NOW)).toBe("Collects today, 10:00 – 11:00 am");
-    expect(cardNote(booking({ stage: "ready" }), NOW)).toBe("Collects Sat 24 Oct, 10:00 – 11:00 am");
+    expect(cardNote(today, NOW)).toBe("Collects today, 10:00\u00A0– 11:00\u00A0am");
+    expect(cardNote(booking({ stage: "ready" }), NOW)).toBe("Collects Sat 24 Oct, 10:00\u00A0– 11:00\u00A0am");
     expect(cardNote(booking({ stage: "confirmed", window: null }), NOW)).toBe("Waiting for the customer to pick an arrival time");
     expect(cardNote(booking({ stage: "accepted" }), NOW)).toBe("Waiting for the customer to pay the rent");
     expect(cardNote(booking({ stage: "out", return_by: "2026-10-13T14:30:00Z" }), NOW)).toBe("Back by 8:00 pm");
@@ -199,7 +217,7 @@ describe("a booking's timeline", () => {
       { label: "Booked", when: "Mon 12 Oct, 9:41 am", state: "done" },
       { label: "Accepted", when: "Mon 12 Oct, 9:43 am on the dashboard (Chrome on Windows)", state: "done" },
       { label: "Rent paid", when: "Mon 12 Oct, 9:52 am", state: "done" },
-      { label: "Arrival window picked", when: "Sat 24 Oct, 10:00 – 11:00 am", state: "done" },
+      { label: "Arrival window picked", when: "Sat 24 Oct, 10:00\u00A0– 11:00\u00A0am", state: "done" },
     ]);
     expect(rows.slice(4)).toEqual([
       { label: "Deposit", when: "due Fri 23 Oct", state: "next" },
@@ -427,7 +445,7 @@ describe("the time-change request", () => {
   it("the customer's request can be answered by the shop", () => {
     expect(customerRequest(booking({ window_request: request, can: ["answer_window_change"] }))).toEqual({
       title: "Aarav asked to move the arrival time",
-      body: "New time: Sat 24 Oct, 12:00 – 1:00 pm. The time stays as it is unless you accept.",
+      body: "New time: Sat 24 Oct, 12:00\u00A0– 1:00\u00A0pm. The time stays as it is unless you accept.",
       ended: false,
     });
   });
@@ -449,7 +467,7 @@ describe("the time-change request", () => {
   });
 
   it("the shop's own request says it is waiting", () => {
-    expect(ownRequest(booking({ window_request: { ...request, by: "owner" } }))).toMatch(/You asked to move it to Sat 24 Oct, 12:00 – 1:00 pm/);
+    expect(ownRequest(booking({ window_request: { ...request, by: "owner" } }))).toMatch(/You asked to move it to Sat 24 Oct, 12:00\u00A0– 1:00\u00A0pm/);
     expect(ownRequest(booking({ window_request: request }))).toBeNull();
   });
 });
@@ -504,5 +522,12 @@ describe("keeping the chosen chip in view (test run: the default chip sat half o
 
   it("does nothing before the row has a width", () => {
     expect(revealChipAt(third, 0, 20, 24)).toBe(20);
+  });
+});
+
+describe("the window-change sheet's height", () => {
+  it("is the frames' 517 and 299 without the 21pt home-indicator strip", () => {
+    expect(windowSheetHeight(4)).toBe(517 - 21);
+    expect(windowSheetHeight(0)).toBe(299 - 21);
   });
 });

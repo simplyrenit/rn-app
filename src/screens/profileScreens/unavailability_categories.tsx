@@ -1,6 +1,5 @@
 import { NonScrollableContainer } from "@/components/core/non-scrollable-container";
-import { Text } from "@/components/core";
-import { EditStepHeader } from "@/components/post/edit-step-header";
+import { SubpageHeader, Text } from "@/components/core";
 import { TaxonomyList } from "@/components/post/taxonomy-list";
 import { useGlobalContext } from "@/context/global-context";
 import { SCREEN_GUTTER } from "@/lib/design-tokens";
@@ -27,9 +26,10 @@ export default function UnavailabilityCategories() {
   return (
     <NonScrollableContainer>
       <View style={{ flex: 1 }}>
-        <EditStepHeader title="Request an item" />
+        <SubpageHeader title="Request an item" />
         <View style={{ paddingHorizontal: SCREEN_GUTTER, paddingVertical: 12 }}>
-          <Text fontSize="text-base" fontWeight="font-bold">
+          {/* The frame's step title is Bold 16/24 (2097:32382, 32606), a step below the header's 18. */}
+          <Text fontSize="text-md" fontWeight="font-bold" lineHeight={24}>
             Choose a category
           </Text>
         </View>
@@ -37,6 +37,8 @@ export default function UnavailabilityCategories() {
         <TaxonomyList
           items={categories}
           onSelect={onPress}
+          variant="screen"
+          searchGlyph={24}
           preferRemoteIcon={false}
           // What choosing the row on the sub-category step does.
           onSearchSelect={(cat, sub) =>

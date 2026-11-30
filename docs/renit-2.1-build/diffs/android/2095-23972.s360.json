@@ -1,0 +1,14 @@
+{
+ "ref": "../figma/09/2095-23972.png",
+ "app": "android-2095-23972.s360.png",
+ "platform": "android",
+ "mismatch_pct": 1.988,
+ "threshold_pct": 2.0,
+ "pass": true,
+ "compared_px": [
+  1170,
+  744
+ ],
+ "app_scaled_height": 744,
+ "uncovered_rows": 0
+}

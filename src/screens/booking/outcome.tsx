@@ -7,10 +7,13 @@ import {
 import { useCart } from "@/backend/cart";
 import { GetHelp } from "@/components/booking/get-help";
 import { StillInCart } from "@/components/booking/items";
-import { Notice, Panel, Pill, TextButton, Thumb } from "@/components/booking/parts";
+import { Notice, Panel, TextButton, Thumb } from "@/components/booking/parts";
 import { PaymentsList } from "@/components/booking/payments-list";
 import { useReadAt } from "@/components/booking/use-read-at";
 import { Button, Skeleton, Text } from "@/components/core";
+// By path: tests mock the barrel, and these kit pieces are not in their mocks.
+import { SectionHeader } from "@/components/core/section-header";
+import { StatusPill } from "@/components/core/status-pill";
 import { aUnitLabel, plansOf, smallestPlan } from "@/lib/plans";
 import { apiError } from "@/lib/api-error";
 import {
@@ -24,45 +27,60 @@ import {
 } from "@/lib/booking";
 import { exitLine, isBasket, ownerCancelCopy, rentPaid, restOf } from "@/lib/booking-lines";
 import { addFailure } from "@/lib/cart";
-import { SCREEN_GUTTER, MIN_TOUCH_TARGET, radius, space } from "@/lib/design-tokens";
+import { SCREEN_GUTTER, radius, space } from "@/lib/design-tokens";
 import { useDistanceTo } from "@/lib/distance";
 import { useTheme } from "@/lib/theme";
 import { toast } from "@/lib/toast";
 import { BackendProduct, useTypedNavigation } from "@/lib/types";
+import { useRoute } from "@react-navigation/native";
 import React, { useRef, useState } from "react";
 import { ScrollView, TouchableOpacity, View } from "react-native";
-import { CalendarIcon, ClockIcon } from "react-native-heroicons/outline";
-import { ChevronRightIcon } from "react-native-heroicons/mini";
+import { CalendarIcon, ChevronRightIcon, ClockIcon } from "react-native-heroicons/outline";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useQuery, useQueryClient } from "react-query";
 
-/** The same item from another owner: who, how far, its smallest plan's price (ENG-281), and "Ask this owner". */
+/**
+ * The same item from another owner: who, how far, its smallest plan's price (ENG-281), and "Ask this owner". 2089:32732
+ * "Other owner": no card around it (REVIEW b3-02), 16 above and below. The price is the code's `aUnitLabel`
+ * ("₹600 a day"; the frame writes "₹600/day").
+ */
 function OtherOwner({ product, onAsk }: { product: BackendProduct; onAsk: () => void }) {
   const otherPlan = smallestPlan(plansOf(product));
   const distance = useDistanceTo(product.coordinates);
   return (
-    <Panel style={{ padding: space.md, gap: space.md }}>
-      <View style={{ flexDirection: "row", gap: space.md }}>
+    <View style={{ paddingVertical: 16, gap: 16 }}>
+      <View style={{ flexDirection: "row", gap: 12 }}>
         <Thumb uri={product.cover_image} />
         <View style={{ flex: 1, gap: 2 }}>
-          <Text fontSize="text-md" fontWeight="font-bold" numberOfLines={2}>
+          <Text fontSize="text-md" fontWeight="font-semibold" numberOfLines={2}>
             {product.title}
           </Text>
-          <Text fontSize="text-sm" tone="body">
+          <Text fontSize="text-sm" lineHeight={20} tone="body">
             {[shopNameOf(product), distance].filter(Boolean).join(" · ")}
           </Text>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: space.sm, flexWrap: "wrap" }}>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
             <Text fontSize="text-md" fontWeight="font-bold">
               {otherPlan ? aUnitLabel(otherPlan) : `${money(product.rate)} a day`}
             </Text>
-            {product.live_booking ? <Pill label="Live booking" tone="success" /> : null}
+            {product.live_booking ? <StatusPill label="Live booking" tone="success" /> : null}
           </View>
         </View>
       </View>
-      <Button variant="outline" onPress={onAsk} accessibilityLabel={`Ask ${shopNameOf(product)}`}>
+      <Button variant="outline" size="compact" onPress={onAsk} accessibilityLabel={`Ask ${shopNameOf(product)}`}>
         Ask this owner
       </Button>
-    </Panel>
+    </View>
+  );
+}
+
+/** A section of the outcome: the kit Section header 8 below its top and 12 above what it introduces (2089:32732). */
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <View style={{ paddingTop: 8, gap: 12 }}>
+      {/* "Other dates for this {title}" is one line at 390 (2089:32732) and wraps at 360 dp rather than being cut. */}
+      <SectionHeader title={title} gutter={false} flush titleLines={2} />
+      {children}
+    </View>
   );
 }
 
@@ -84,6 +102,14 @@ export function Outcome({ booking }: { booking: BookingCustomer }) {
   const copy = { ...outcomeCopy(booking), ...ownerCancelCopy(booking) };
   const Icon = copy.icon === "clock" ? ClockIcon : CalendarIcon;
   const basket = isBasket(booking);
+  // Dev builds only (a design fixture's crop of the long page, 05 2089:32732): where to scroll once laid out. A release
+  // build constant-folds `__DEV__` and never reads it.
+  const route = useRoute();
+  const scrollY = __DEV__ ? (route.params as { design?: { scrollY?: number } } | undefined)?.design?.scrollY : undefined;
+  const scroll = useRef<ScrollView>(null);
+  const seedScroll = scrollY
+    ? () => requestAnimationFrame(() => scroll.current?.scrollTo({ y: scrollY, animated: false }))
+    : undefined;
 
   const options = useQuery<Alternatives>(["booking-alternatives", booking.number], () =>
     fetchAlternatives(booking.number)
@@ -184,22 +210,26 @@ export function Outcome({ booking }: { booking: BookingCustomer }) {
 
   return (
     <ScrollView
+      ref={scroll}
       showsVerticalScrollIndicator={false}
+      // Next frame, and again on layout (see confirming.tsx).
+      onContentSizeChange={seedScroll}
+      onLayout={seedScroll}
       contentContainerStyle={{
         paddingHorizontal: SCREEN_GUTTER,
-        paddingTop: space.md,
-        paddingBottom: insets.bottom + space.lg,
-        gap: space.lg,
+        paddingTop: 16,
+        paddingBottom: insets.bottom + 24,
+        gap: 24,
       }}
     >
-      <View style={{ alignItems: "center", gap: space.md }}>
+      <View style={{ alignItems: "center", gap: 12 }}>
         {/* Calm on purpose: a grey disc, no red. A refusal is about the dates, not the customer. */}
         <View
           style={{
             width: 72,
             height: 72,
             borderRadius: radius.full,
-            backgroundColor: color.surfaceRaised,
+            backgroundColor: color.surfaceMuted,
             alignItems: "center",
             justifyContent: "center",
           }}
@@ -209,16 +239,16 @@ export function Outcome({ booking }: { booking: BookingCustomer }) {
         <Text role="screenTitle" accessibilityRole="header" style={{ textAlign: "center" }}>
           {copy.title}
         </Text>
-        <Text fontSize="text-md" tone="body" style={{ textAlign: "center" }}>
+        <Text fontSize="text-sm" lineHeight={20} tone="body" style={{ textAlign: "center" }}>
           {copy.body}
         </Text>
       </View>
 
-      <Panel style={{ padding: space.md, gap: space.xs }}>
-        <Text fontSize="text-md" fontWeight="font-bold">
+      <Panel style={{ padding: 16, gap: 4 }}>
+        <Text fontSize="text-md" fontWeight="font-semibold">
           {amountCard.title}
         </Text>
-        <Text fontSize="text-sm" tone="body">
+        <Text fontSize="text-sm" lineHeight={20} tone="body">
           {amountCard.body}
         </Text>
       </Panel>
@@ -263,10 +293,7 @@ export function Outcome({ booking }: { booking: BookingCustomer }) {
       ) : (
         <>
           {dates.length > 0 ? (
-            <View style={{ gap: space.sm }}>
-              <Text role="sectionTitle" accessibilityRole="header">
-                {`Other dates for this ${booking.product.title}`}
-              </Text>
+            <Section title={`Other dates for this ${booking.product.title}`}>
               {dates.map((range) => {
                 const label = rangeLabel(range.first_day, range.last_day);
                 return (
@@ -277,33 +304,30 @@ export function Outcome({ booking }: { booking: BookingCustomer }) {
                     activeOpacity={0.7}
                     onPress={() => ask(sameItem, range.first_day, range.last_day)}
                     style={{
-                      minHeight: MIN_TOUCH_TARGET + 4,
                       flexDirection: "row",
                       alignItems: "center",
-                      gap: space.sm,
-                      paddingHorizontal: space.md,
-                      borderRadius: radius.button,
+                      gap: 8,
+                      paddingVertical: 14,
+                      paddingHorizontal: 16,
+                      borderRadius: 12,
                       borderWidth: 1,
-                      borderColor: color.inputLine,
+                      borderColor: color.line,
                       backgroundColor: color.surface,
                     }}
                   >
                     <CalendarIcon size={20} color={color.brandText} />
-                    <Text fontSize="text-md" fontWeight="font-bold" style={{ flex: 1 }}>
+                    <Text fontSize="text-md" fontWeight="font-semibold" style={{ flex: 1 }}>
                       {label}
                     </Text>
-                    <ChevronRightIcon size={20} color={color.text} />
+                    <ChevronRightIcon size={20} color={color.textDim} />
                   </TouchableOpacity>
                 );
               })}
-            </View>
+            </Section>
           ) : null}
 
           {owners.length > 0 ? (
-            <View style={{ gap: space.sm }}>
-              <Text role="sectionTitle" accessibilityRole="header">
-                The same item from other owners
-              </Text>
+            <Section title="The same item from other owners">
               {owners.map((product) => (
                 <OtherOwner
                   key={product.name}
@@ -322,7 +346,7 @@ export function Outcome({ booking }: { booking: BookingCustomer }) {
                   }
                 />
               ))}
-            </View>
+            </Section>
           ) : null}
         </>
       )}
@@ -338,9 +362,7 @@ export function Outcome({ booking }: { booking: BookingCustomer }) {
         />
       ) : null}
 
-      <Panel>
-        <GetHelp booking={booking} />
-      </Panel>
+      <GetHelp booking={booking} layout="list" />
     </ScrollView>
   );
 }

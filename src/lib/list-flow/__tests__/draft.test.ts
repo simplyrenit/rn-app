@@ -714,3 +714,79 @@ describe("quantity and worth (ENG-155)", () => {
     expect(isDraftWorthResuming(apply(fresh(), { type: "editField", field: "worth", value: "100" }))).toBe(true);
   });
 });
+
+describe("what comes with it (ENG-454)", () => {
+  const ps5 = { id: 42, parent: "Gaming", title: "Consoles" };
+  const items = { included_items: ["Console", "2 controllers"], handover_only_items: ["Batteries"] };
+  const setItems: DraftAction = { type: "setItems", value: items };
+
+  it("goes when the owner picks another sub-category, and stays when the same one is picked again", () => {
+    const d = apply(fresh(), { type: "editField", field: "category", value: ps5 }, setItems);
+    expect(d.items).toEqual(items);
+    expect(apply(d, { type: "editField", field: "category", value: ps5 }).items).toEqual(items);
+    expect(apply(d, { type: "editField", field: "title", value: "PS5" }).items).toEqual(items);
+    const camera = apply(d, { type: "editField", field: "category", value: { id: 9, parent: "Photo", title: "Cameras" } });
+    expect(camera.items).toBeNull();
+  });
+
+  it("goes when a run names another sub-category, not when the owner confirms the model's", () => {
+    const ai = { parent: "Gaming", title: "Consoles" };
+    let d = apply(fresh(), filled("category", ai), setItems);
+    // Picking the model's category from the sheet only adds the id.
+    d = apply(d, { type: "editField", field: "category", value: { id: 42, ...ai } });
+    expect(d.items).toEqual(items);
+    // A run on changed photos clears the model's category, and the new run names another one.
+    d = apply(d, { type: "runStarted" }, { type: "serverRunCounted", clearStaleAi: true });
+    expect(d.items).toBeNull();
+    d = apply(d, setItems, filled("category", { parent: "Photo", title: "Cameras" }));
+    expect(d.fields.category.value).toEqual({ parent: "Photo", title: "Cameras" });
+    expect(d.items).toBeNull();
+  });
+});
+
+
+describe("category suggestions (ENG-468)", () => {
+  const sculptures = { id: 226, parent: "Art, Décor & Hobby", title: "Sculptures", slug: "sculptures" };
+  const mandap = { id: 301, parent: "Events & Celebrations", title: "Mandap & Ceremony Decor" };
+  const unsure = (suggestions: unknown): DraftAction => ({
+    type: "mergeAi",
+    event: { field: "category", status: "blank", value: null, confidence: 0.5, suggestions },
+  });
+
+  it("keeps a blank category's guesses, shaped like the category, at most 3", () => {
+    const other = (id: number) => ({ id, parent: "Art, Décor & Hobby", title: `Other ${id}` });
+    const d = apply(fresh(), unsure([sculptures, "junk", { parent: "x" }, mandap, other(1), other(2)]));
+    expect(d.categorySuggestions).toEqual([
+      { id: 226, parent: "Art, Décor & Hobby", title: "Sculptures" },
+      { id: 301, parent: "Events & Celebrations", title: "Mandap & Ceremony Decor" },
+      other(1),
+    ]);
+    expect(d.fields.category).toMatchObject({ value: null, source: "empty" });
+  });
+
+  it("takes none from an older server or a field that is already set", () => {
+    expect(apply(fresh(), unsure(undefined)).categorySuggestions).toEqual([]);
+    const set = apply(fresh(), filled("category", sculptures), unsure([mandap]));
+    expect(set.categorySuggestions).toBeUndefined();
+  });
+
+  it("go with the photos they were read from", () => {
+    const d = apply(
+      fresh(),
+      { type: "addPhoto", photo: photo("bust") },
+      { type: "runStarted" },
+      { type: "serverRunCounted", clearStaleAi: true },
+      unsure([sculptures]),
+      { type: "removePhoto", id: "bust" },
+      { type: "addPhoto", photo: photo("lamp") },
+      { type: "runStarted" },
+      { type: "serverRunCounted", clearStaleAi: true }
+    );
+    expect(d.categorySuggestions).toEqual([]);
+  });
+
+  it("survive a resume", () => {
+    const d = apply(fresh(), unsure([mandap]));
+    expect(hydrateDraft(serializeDraft(d), NOW)?.categorySuggestions).toEqual([mandap]);
+  });
+});

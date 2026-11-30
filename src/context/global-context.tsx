@@ -1,5 +1,6 @@
 import { forgetDates } from "@/lib/cart";
-import { cancelMyDetailsRequest, fetchMyDetailsRequest } from "@/lib/my-details";
+import type { DesignSession } from "@/dev/design-fixtures/session";
+import { MyDetailsResponse, cancelMyDetailsRequest, fetchMyDetailsRequest } from "@/lib/my-details";
 import {
   getAuthTokens,
   getHasSeenWelcome,
@@ -31,6 +32,7 @@ import React, {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useState,
 } from "react";
 import { AppState, useColorScheme } from "react-native";
@@ -93,6 +95,28 @@ interface UserDetails {
   billing_as_business: boolean;
 }
 
+function toUserDetails(details: MyDetailsResponse): UserDetails {
+  return {
+    username: details.username,
+    firebase_uid: details.firebase_uid,
+    name: `${details.first_name} ${details.last_name}`,
+    email: details.email,
+    phone: details.phone || "",
+    image: details.image?.image_url || "",
+    business_name: details.business_name,
+    account_type: details.account_type,
+    merchant_approval_status: details.merchant_approval_status,
+    business_verified: details.business_verified === true,
+    bills_to_business: details.bills_to_business === true,
+    billing_as_business: details.billing_as_business === true,
+  };
+}
+
+// Dev builds only (ENG-424): a design fixture's signed-in session. Behind `__DEV__` so release bundles drop the
+// require; there it is always null.
+const designSessionNow = (): DesignSession | null =>
+  __DEV__ ? require("@/dev/design-fixtures/session").designSession() : null;
+
 /** How long a signed-in boot waits for the account's details before showing the app anyway. */
 export const BOOT_DETAILS_WAIT_MS = 4000;
 
@@ -111,11 +135,28 @@ export const GlobalProvider: React.FC<{ children: React.ReactNode }> = ({
   const [categories, setCategories] = useState<Category[]>([]);
   const [userDetails, setUserDetails] = useState<UserDetails | null>(null);
   const [userDetailsFailed, setUserDetailsFailed] = useState(false);
+  const [designSession, setDesignSession] = useState<DesignSession | null>(null);
+  useEffect(
+    () => (__DEV__ ? require("@/dev/design-fixtures/session").subscribeDesignSession(setDesignSession) : undefined),
+    []
+  );
+  // Any fixture or DevKit on (ENG-440-B): drawn light, see appliedTheme.
+  const [designLight, setDesignLight] = useState(false);
+  useEffect(
+    () => (__DEV__ ? require("@/dev/design-fixtures/session").subscribeDesignLight(setDesignLight) : undefined),
+    []
+  );
 
   const [userData, setUserData] = useState<UserData | null>(null);
   const queryClient = useQueryClient();
 
   const logout = useCallback(async (reason?: SignOutReason) => {
+    // A design session (dev only) shows a fixture user over the device's real one: signing out here would end the
+    // real user's QA session with their stored token and wipe it from the device. Always null in release.
+    if (designSessionNow()) {
+      console.warn("[design-fixture] logout ignored in a design session");
+      return;
+    }
     cancelMyDetailsRequest();
     // First, while the token is still in place: ends this phone's session so it
     // stops ringing (ENG-146). If the call cannot reach the server the tokens are
@@ -174,6 +215,9 @@ export const GlobalProvider: React.FC<{ children: React.ReactNode }> = ({
   }, [authTokens?.access_token, isAuthenticated]);
 
   const fetchUserDetails = async () => {
+    // A design session shows the fixture's user over the real state, which must come back untouched when it ends:
+    // a fetch now would write the fixture's user (or its refusal) into it. Read at call time, as callers hold old closures.
+    if (designSessionNow()) return;
     if (!isAuthenticated || !authTokens?.access_token) {
       setUserDetails(null);
       setUserDetailsFailed(false);
@@ -183,20 +227,7 @@ export const GlobalProvider: React.FC<{ children: React.ReactNode }> = ({
     setUserDetailsFailed(false);
     try {
       const details = await getMyDetails();
-      setUserDetails({
-        username: details.username,
-        firebase_uid: details.firebase_uid,
-        name: `${details.first_name} ${details.last_name}`,
-        email: details.email,
-        phone: details.phone || "",
-        image: details.image?.image_url || "",
-        business_name: details.business_name,
-        account_type: details.account_type,
-        merchant_approval_status: details.merchant_approval_status,
-        business_verified: details.business_verified === true,
-        bills_to_business: details.bills_to_business === true,
-        billing_as_business: details.billing_as_business === true,
-      });
+      setUserDetails(toUserDetails(details));
     } catch (error) {
       if (axios.isAxiosError(error) && error.response?.status === 401) {
         await logout("server_ended");
@@ -247,7 +278,9 @@ export const GlobalProvider: React.FC<{ children: React.ReactNode }> = ({
     getStoredTheme();
   }, []);
 
-  const appliedTheme = theme === "device" ? systemColorScheme : theme;
+  // A design session, any other fixture and DevKit (dev only) draw light, as every Figma frame does, so a phone whose
+  // system is dark (Night mode auto after sunset) diffs without its settings being touched. Both null/false in release.
+  const appliedTheme = designSession || designLight ? "light" : theme === "device" ? systemColorScheme : theme;
   const updateTheme = async (newTheme: string) => {
     setTheme(newTheme);
     await AsyncStorage.setItem("themePreference", newTheme);
@@ -294,20 +327,7 @@ export const GlobalProvider: React.FC<{ children: React.ReactNode }> = ({
             if (!currentTokens) return;
             setAuthTokensState(currentTokens);
             axiosInstance.defaults.headers.Authorization = `Bearer ${currentTokens.access_token}`;
-            setUserDetails({
-              username: details.username,
-              firebase_uid: details.firebase_uid,
-              name: `${details.first_name} ${details.last_name}`,
-              email: details.email,
-              phone: details.phone || "",
-              image: details.image?.image_url || "",
-              business_name: details.business_name,
-              account_type: details.account_type,
-              merchant_approval_status: details.merchant_approval_status,
-              business_verified: details.business_verified === true,
-              bills_to_business: details.bills_to_business === true,
-              billing_as_business: details.billing_as_business === true,
-            });
+            setUserDetails(toUserDetails(details));
             setIsAuthenticated(true);
             authenticateFirebase(currentTokens.access_token).catch((error) =>
               console.warn("Unable to authenticate Firebase:", error)
@@ -392,6 +412,8 @@ export const GlobalProvider: React.FC<{ children: React.ReactNode }> = ({
     loadUserDataFromStorage();
   }, []);
 
+  const designDetails = useMemo(() => (designSession ? toUserDetails(designSession.user) : null), [designSession]);
+
   const value: GlobalContextType = {
     authTokens,
     setAuthTokens,
@@ -415,6 +437,14 @@ export const GlobalProvider: React.FC<{ children: React.ReactNode }> = ({
     fetchUserDetails,
     userDetailsFailed,
     themePreference: theme,
+    // The design session only overlays what the context reports: tokens, storage, headers and the real state stay as
+    // they are, so ending it restores the previous auth state exactly. A signed-in device keeps its own tokens.
+    ...(designSession && {
+      authTokens: authTokens ?? designSession.tokens,
+      isAuthenticated: true,
+      userDetails: designDetails,
+      userDetailsFailed: false,
+    }),
   };
 
   return (

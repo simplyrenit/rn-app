@@ -1,4 +1,9 @@
-import { MIN_TOUCH_TARGET, radius } from "@/lib/design-tokens";
+import {
+  ColorTokens,
+  MIN_TOUCH_TARGET,
+  buttonShadow,
+  radius,
+} from "@/lib/design-tokens";
 import { tapFeedback } from "@/lib/haptics";
 import { useTheme } from "@/lib/theme";
 import React, { createContext, useContext } from "react";
@@ -12,8 +17,168 @@ import {
 import { Text } from "./text";
 import { usePressFeedback } from "./use-press-feedback";
 
-type ButtonVariant = "primary" | "outline" | "warning" | "ghost";
-type ButtonSize = "default" | "compact";
+/**
+ * The variant names predate the 2.1 kit and are kept so ~250 call sites still
+ * compile; each now draws a kit button:
+ *   primary → Primary, outline → Secondary (or tonal), ghost → Text,
+ *   warning → Destructive (red label on a neutral button, never filled).
+ */
+export type ButtonVariant = "primary" | "outline" | "warning" | "ghost";
+export type ButtonSize = "default" | "compact";
+/**
+ * `tonal` and `neutral` apply to `outline` only: the kit's #EDEDFC Secondary
+ * with no edge, or the white Secondary with a #E6E6E6 edge and a black 14/20
+ * label (the Home request card, 2083:15120; the sign-in and owner-profile
+ * buttons). `brand` (default), `muted` and `danger` apply to `ghost` only: a
+ * purple link, the 70% black of the Confirm sheet's Cancel, or the red
+ * "Report a problem" link (`dangerStrong`, 09 2096:26964; the same token as
+ * `booking/parts` `TextButton tone="danger"`). Any other pairing is ignored.
+ */
+export type ButtonTone = "tonal" | "neutral" | "brand" | "muted" | "danger";
+
+interface ButtonLabelStyle {
+  color: string;
+  fontSize: "text-sm" | "text-md";
+  fontWeight: "font-semibold" | "font-bold";
+  lineHeight: number;
+}
+
+/**
+ * Every number a `Button` draws, as plain data, from the 2.1 kit frames in
+ * docs/renit-2.1-build/figma/00:
+ *
+ *  - Height is a `minHeight` with no vertical padding: a one-line label at the
+ *    default text size draws exactly the kit's box — 52 default and 44 compact
+ *    for every boxed variant, Destructive included — while a large accessibility
+ *    text size or a two-line label grows the button instead of spilling out of a
+ *    fixed `height`. A Text button is the library's 44 whatever the size (Bottom
+ *    bar CTA+Text, 2109:30149). Destructive is 52 like its neighbours because
+ *    several screens set it beside a 52 Secondary; the 56 of Sheet · Confirm
+ *    destructive (2110:30387) is ConfirmSheet's own, passed through `style`.
+ *  - Primary is r11 and the other boxes r12, as the kit draws them side by side.
+ *  - Labels: Primary 16/24 SemiBold (14/20 compact); Secondary and Destructive
+ *    14/21 (the library's 150%); tonal 14/20 (Empty state, 2074:14392) and
+ *    neutral 14/20 black (Home request card, 2083:15120); Text and Destructive
+ *    Bold, the rest SemiBold.
+ *  - Disabled: only Primary changes fill — to #CAC8F7 with its white label, as
+ *    SPEC asks. In dark that fill is #292929, where a full-white label reads as
+ *    live, so the dark label drops to `textDim`. The others keep their box and
+ *    drop the label to `textDim`, so a dead outline does not turn into a
+ *    lavender bar that reads as tonal.
+ */
+export function resolveButtonStyle(
+  {
+    variant,
+    size,
+    tone,
+    blocked,
+    labelWeight,
+  }: { variant: ButtonVariant; size: ButtonSize; tone?: ButtonTone; blocked: boolean; labelWeight?: "semibold" },
+  color: ColorTokens,
+  isDark: boolean
+): { container: ViewStyle; label: ButtonLabelStyle } {
+  const compact = size === "compact";
+  const ring = isDark ? buttonShadow.dark : buttonShadow.light;
+  const base: ViewStyle = {
+    minHeight: compact ? 44 : 52,
+    paddingHorizontal: 20, // the hugging kit button (Empty state Action)
+    borderRadius: radius.button,
+    alignItems: "center",
+    justifyContent: "center",
+    flexDirection: "row",
+  };
+  const secondaryLabel: ButtonLabelStyle = {
+    color: blocked ? color.textDim : color.brandText,
+    fontSize: "text-sm",
+    fontWeight: "font-semibold",
+    lineHeight: 21,
+  };
+
+  switch (variant) {
+    case "outline":
+      if (tone === "neutral")
+        return {
+          container: {
+            ...base,
+            ...ring,
+            backgroundColor: color.surface,
+            borderWidth: 1,
+            borderColor: color.line,
+          },
+          label: {
+            ...secondaryLabel,
+            color: blocked ? color.textDim : color.text,
+            lineHeight: 20,
+          },
+        };
+      return tone === "tonal"
+        ? {
+            container: { ...base, ...ring, backgroundColor: color.brandPanel },
+            label: { ...secondaryLabel, lineHeight: 20 },
+          }
+        : {
+            container: {
+              ...base,
+              ...ring,
+              backgroundColor: color.surface,
+              borderWidth: 1,
+              borderColor: color.brandPanelLine,
+            },
+            label: secondaryLabel,
+          };
+    case "warning":
+      return {
+        container: {
+          ...base,
+          ...ring,
+          backgroundColor: color.surface,
+          borderWidth: 1,
+          borderColor: color.line,
+        },
+        label: {
+          ...secondaryLabel,
+          color: blocked ? color.textDim : color.dangerStrong,
+          fontWeight: labelWeight === "semibold" ? "font-semibold" : "font-bold",
+        },
+      };
+    case "ghost":
+      return {
+        // The library Text button hugs its label: no box, no inset, 44 tall.
+        container: {
+          ...base,
+          minHeight: MIN_TOUCH_TARGET,
+          paddingHorizontal: 0,
+          backgroundColor: "transparent",
+        },
+        label: {
+          ...secondaryLabel,
+          color: blocked
+            ? color.textDim
+            : tone === "muted"
+            ? color.textBody
+            : tone === "danger"
+            ? color.dangerStrong
+            : color.brandText,
+          fontWeight: "font-bold",
+        },
+      };
+    case "primary":
+    default:
+      return {
+        container: {
+          ...base,
+          borderRadius: radius.buttonPrimary,
+          backgroundColor: blocked ? color.brandPanelLine : color.brand,
+        },
+        label: {
+          color: blocked && isDark ? color.textDim : color.onBrand,
+          fontSize: compact ? "text-sm" : "text-md",
+          fontWeight: "font-semibold",
+          lineHeight: compact ? 20 : 24,
+        },
+      };
+  }
+}
 
 /**
  * The foreground colour a live `Button` has already resolved for its own
@@ -30,6 +195,8 @@ interface Props extends React.ComponentProps<typeof TouchableOpacity> {
   children: React.ReactNode;
   variant?: ButtonVariant;
   size?: ButtonSize;
+  /** See `ButtonTone`: `tonal` | `neutral` for `outline`, `brand` | `muted` | `danger` for `ghost`. */
+  tone?: ButtonTone;
   /**
    * Shows a spinner beside the label and blocks further presses. Use this for
    * anything that makes a network call — an un-disabled button with a spinner
@@ -38,6 +205,11 @@ interface Props extends React.ComponentProps<typeof TouchableOpacity> {
   loading?: boolean;
   /** Suppress the light impact fired on press. */
   haptic?: boolean;
+  /**
+   * `warning` only: the Destructive label in SemiBold instead of Bold (12 2096:29570, the device row's compact
+   * "Sign out"). Ignored by the other variants.
+   */
+  labelWeight?: "semibold";
 }
 
 /**
@@ -58,9 +230,11 @@ export function Button({
   style,
   variant = "primary",
   size = "default",
+  tone,
   disabled,
   loading = false,
   haptic = true,
+  labelWeight,
   onPress,
   onPressIn,
   onPressOut,
@@ -71,73 +245,14 @@ export function Button({
   const isBlocked = Boolean(disabled) || loading;
   const feedback = usePressFeedback({ disabled: isBlocked });
 
-  const container: ViewStyle = (() => {
-    const base: ViewStyle = {
-      minHeight: size === "compact" ? 36 : MIN_TOUCH_TARGET,
-      paddingHorizontal: 16,
-      paddingVertical: size === "compact" ? 6 : 11,
-      borderRadius: radius.button,
-      alignItems: "center",
-      justifyContent: "center",
-      flexDirection: "row",
-    };
-
-    // One disabled treatment for the whole app: a neutral fill, never the brand
-    // held at reduced opacity.
-    //
-    // The previous version composited the brand at 40% and left the label pure
-    // white, which measured 1.82:1 — and, worse for the customer, still read as
-    // a live button, so people tapped it and nothing happened. It also meant a
-    // disabled button on a transparent parent let the page show straight
-    // through it; that is what made the date picker's Confirm unreadable.
-    if (isBlocked) {
-      return {
-        ...base,
-        backgroundColor: color.surfaceRaised,
-        borderWidth: 1,
-        borderColor: color.line,
-      };
-    }
-
-    switch (variant) {
-      case "outline":
-        return {
-          ...base,
-          backgroundColor: color.surface,
-          borderWidth: 1,
-          borderColor: color.inputLine,
-        };
-      case "warning":
-        return { ...base, backgroundColor: color.danger };
-      case "ghost":
-        return { ...base, backgroundColor: "transparent" };
-      case "primary":
-      default:
-        return { ...base, backgroundColor: color.brand };
-    }
-  })();
-
-  // 4.53:1 on the light disabled fill, 4.12:1 on the dark one — and at 16pt
-  // bold both clear the 3:1 large-text threshold comfortably.
-  //
-  // `warning` cannot share `primary`'s `onBrand` label: `danger` is a deep red
-  // on light (#B3261E) and a light salmon on dark (#EB6F62). White clears AA
-  // on the first (6.6:1) and fails it on the second (3.0:1). There is no
-  // `onDanger` token yet — design-tokens.ts is frozen this phase — so this
-  // derives the label from the two tokens that already exist: dark canvas
-  // reads at 6.3:1 on the salmon fill, which is the same derivation
-  // `unavailability-editor.tsx` already uses for the calendar's danger marks,
-  // now shared here instead of staying a second, undiscoverable answer to the
-  // same problem.
-  const labelColor = isBlocked
-    ? color.textDim
-    : variant === "warning"
-    ? isDark
-      ? color.canvas
-      : color.onBrand
-    : variant === "primary"
-    ? color.onBrand
-    : color.text;
+  // A loading button is blocked too, so it shows the disabled look while the
+  // request runs — the same treatment, so a spinner never sits on a live control.
+  const { container, label } = resolveButtonStyle(
+    { variant, size, tone, blocked: isBlocked, labelWeight },
+    color,
+    isDark
+  );
+  const labelColor = label.color;
 
   const handlePress = (event: GestureResponderEvent) => {
     if (isBlocked) return;
@@ -183,8 +298,9 @@ export function Button({
       )}
       {isTextChild ? (
         <Text
-          fontWeight="font-bold"
-          fontSize="text-md"
+          fontWeight={label.fontWeight}
+          fontSize={label.fontSize}
+          lineHeight={label.lineHeight}
           style={{ color: labelColor, textAlign: "center" }}
         >
           {children}
@@ -225,10 +341,16 @@ export function Button({
  * `Button` rather than inside one). That path cannot know about `disabled`,
  * so it does not attempt to.
  */
-export function useButtonLabelColor(variant: ButtonVariant = "primary") {
+export function useButtonLabelColor(
+  variant: ButtonVariant = "primary",
+  tone?: ButtonTone
+) {
   const { color, isDark } = useTheme();
   const fromButton = useContext(ButtonForegroundContext);
   if (fromButton !== null) return fromButton;
-  if (variant === "warning") return isDark ? color.canvas : color.onBrand;
-  return variant === "primary" ? color.onBrand : color.text;
+  return resolveButtonStyle(
+    { variant, size: "default", tone, blocked: false },
+    color,
+    isDark
+  ).label.color;
 }

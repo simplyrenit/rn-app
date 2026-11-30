@@ -1,6 +1,10 @@
 import { fetchHelp, helpQueryKey, sendHelp, useHelp } from "@/backend/help";
 import { Pill } from "@/components/booking/parts";
-import { Button, Text } from "@/components/core";
+import { Text } from "@/components/core";
+// By path, not the barrel: tests mock the barrel, and ListRow is not in their mocks.
+import { ListRow } from "@/components/core/list-row";
+import { SheetFooter } from "@/components/core/sheet-footer";
+import { SheetHeader } from "@/components/core/sheet-header";
 import CustomBottomSheetModal from "@/components/core/custom-bottom-sheet-modal";
 import { useFieldSurfaceStyle } from "@/components/core/field";
 import { LinkRow } from "@/components/handover/parts";
@@ -23,9 +27,8 @@ import {
 } from "@/lib/help";
 import { useTheme } from "@/lib/theme";
 import { BottomSheetModal, BottomSheetTextInput } from "@gorhom/bottom-sheet";
-import React, { forwardRef, useImperativeHandle, useRef, useState } from "react";
+import React, { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { Platform, TextInput, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useQueryClient } from "react-query";
 
 interface HelpBooking {
@@ -34,7 +37,8 @@ interface HelpBooking {
 }
 
 interface SheetHandle {
-  present: () => void;
+  /** `sent`: open on "Request sent" (a design fixture's seed, set after the reset; the real send would be refused). */
+  present: (opts?: { sent?: boolean }) => void;
 }
 
 /**
@@ -71,7 +75,16 @@ function NoteBox({
       maxFontSizeMultiplier={1.4}
       style={[
         surface,
-        { minHeight: 110, color: color.text, fontFamily: fontFamily.regular, fontSize: 16, textAlignVertical: "top" },
+        // 06 2089:36633 "Note box": 110 high, padded 12/16 inside its edge, the words 16/24.
+        {
+          minHeight: 110,
+          paddingVertical: 12 - (Number(surface.borderWidth ?? 1) - 1),
+          color: color.text,
+          fontFamily: fontFamily.regular,
+          fontSize: 16,
+          lineHeight: 24,
+          textAlignVertical: "top",
+        },
       ]}
     />
   );
@@ -111,7 +124,6 @@ function RequestCard({ request }: { request: HelpRequest }) {
  */
 const GetHelpSheet = forwardRef<SheetHandle, { number: string }>(({ number }, ref) => {
   const { isDark } = useTheme();
-  const insets = useSafeAreaInsets();
   const queryClient = useQueryClient();
   const sheet = useRef<BottomSheetModal>(null);
   const busy = useRef(false);
@@ -125,9 +137,9 @@ const GetHelpSheet = forwardRef<SheetHandle, { number: string }>(({ number }, re
   useImperativeHandle(
     ref,
     () => ({
-      present: () => {
+      present: (opts) => {
         // A sheet opened again is a new request; the desk's list is read afresh.
-        setSent(false);
+        setSent(Boolean(opts?.sent));
         setError(null);
         void queryClient.invalidateQueries(helpQueryKey(number));
         sheet.current?.present();
@@ -190,49 +202,40 @@ const GetHelpSheet = forwardRef<SheetHandle, { number: string }>(({ number }, re
 
   return (
     <CustomBottomSheetModal ref={sheet} isDark={isDark} snapPoints={["80%"]} frame>
-      <View
-        style={{
-          paddingHorizontal: SCREEN_GUTTER,
-          paddingTop: space.sm,
-          paddingBottom: insets.bottom + space.md,
-          gap: space.md,
-        }}
-      >
-        <View style={{ gap: 2 }}>
-          <Text role="sectionTitle" accessibilityRole="header">
-            Get help
-          </Text>
-          <Text fontSize="text-sm" tone="body">
-            {`About booking ${number}`}
-          </Text>
-        </View>
+      {/* 06 2089:36633 / 36742: the kit Sheet header, content padded 8/24/24 with 16 between, and the footer held to the
+          sheet's foot by the space between (the frame's "Flex space"). */}
+      <SheetHeader title="Get help" grabber={false} />
+      <View style={{ paddingTop: 8, paddingHorizontal: SCREEN_GUTTER, paddingBottom: 24, gap: 16 }}>
+        <Text fontSize="text-sm" lineHeight={20} tone="body">
+          {`About booking ${number}`}
+        </Text>
 
         {hours ? (
           <View style={{ flexDirection: "row", alignItems: "center", gap: space.sm }}>
-            <Text fontSize="text-md" fontWeight="font-bold" style={{ flex: 1 }}>
+            <Text fontSize="text-md" lineHeight={24} fontWeight="font-semibold" style={{ flex: 1 }}>
               {hours}
             </Text>
             {state ? <Pill label={state} tone={answer?.desk?.is_open_now ? "success" : "neutral"} /> : null}
           </View>
         ) : query.isError ? (
-          <Text fontSize="text-sm" tone="body">
+          <Text fontSize="text-sm" lineHeight={20} tone="body">
             {"We couldn't read the desk's hours. You can still send your request."}
           </Text>
         ) : null}
 
         {done ? (
           <View accessibilityLiveRegion="polite" style={{ gap: space.xs }}>
-            <Text fontSize="text-lg" fontWeight="font-bold" tone="success">
+            <Text fontSize="text-base" lineHeight={24} fontWeight="font-bold" tone="success">
               {done.title}
             </Text>
-            <Text fontSize="text-md" tone="body">
+            <Text fontSize="text-sm" lineHeight={20} tone="body">
               {done.body}
             </Text>
           </View>
         ) : (
           <>
             {waiting ? <RequestCard request={waiting} /> : null}
-            <Text fontSize="text-md" tone="body">
+            <Text fontSize="text-sm" lineHeight={20} tone="body">
               {waiting
                 ? "Need to add something? Send another note. There is no chat: the desk answers by phone."
                 : "Tell Renit's desk what you need. There is no chat: the desk answers by phone."}
@@ -245,22 +248,16 @@ const GetHelpSheet = forwardRef<SheetHandle, { number: string }>(({ number }, re
             ) : null}
           </>
         )}
-
-        <View style={{ gap: space.sm }}>
-          {done ? (
-            <Button onPress={() => sheet.current?.dismiss()}>Done</Button>
-          ) : (
-            <>
-              <Button loading={sending} disabled={sending || hold !== null} onPress={() => void send()}>
-                Send request
-              </Button>
-              <Button variant="ghost" disabled={sending} onPress={() => sheet.current?.dismiss()}>
-                Close
-              </Button>
-            </>
-          )}
-        </View>
       </View>
+      <View style={{ flex: 1 }} />
+      <SheetFooter
+        primary={
+          done
+            ? { label: "Done", onPress: () => sheet.current?.dismiss() }
+            : { label: "Send request", loading: sending, disabled: sending || hold !== null, onPress: () => void send() }
+        }
+        secondary={done ? undefined : { label: "Close", disabled: sending, onPress: () => sheet.current?.dismiss() }}
+      />
     </CustomBottomSheetModal>
   );
 });
@@ -271,32 +268,72 @@ const GetHelpSheet = forwardRef<SheetHandle, { number: string }>(({ number }, re
  * its hours shown"). It is a row for a card of rows: wrap it in a `Panel`, or put
  * it among the rows of one (`first={false}`). It shows only where the server's
  * `can` list offers `get_help`, so it never offers what the server would refuse.
+ *
+ * `layout="list"` (ENG-430, 05 2089:24809 and every 05 booking stage): the kit two-line List row, full bleed and with
+ * no card around it. It sits straight in a screen's gutter-padded column and undoes the gutter itself, so when the
+ * row is not offered nothing is left behind.
+ *
+ * ENG-440, both for `layout="list"` only: `padded` hugs the row to its text with 12 above and below (09's 390×70 rows,
+ * 2094:23133 "List row · Get help" p12/24); `inset` keeps the row inside the gutter with no side padding (08's 342×72
+ * row, 2093:21769 "List row · Get help" p0).
  */
 export function GetHelp({
   booking,
   first = true,
   title,
   danger = false,
+  layout = "row",
+  padded = false,
+  inset = false,
+  seed,
 }: {
   booking: HelpBooking;
   first?: boolean;
   /** Another way into the same sheet: the shop's "End the rental early" (ENG-282, D16), in red, without the hours line. */
   title?: string;
   danger?: boolean;
+  layout?: "row" | "list";
+  padded?: boolean;
+  inset?: boolean;
+  /**
+   * Dev only (a design fixture's `design.help`, 06 2089:36633 / 36742): open the sheet once after mount, on "Request
+   * sent" for `"sent"`. The screen reads its route and passes it, so this row never needs a navigator.
+   */
+  seed?: "open" | "sent";
 }) {
   const sheet = useRef<SheetHandle>(null);
   const offered = booking.can.includes("get_help");
   const query = useHelp(booking.number, offered);
+  const seeded = __DEV__ && offered ? seed : undefined;
+  useEffect(() => {
+    if (!seeded) return;
+    // The repo's seeded-sheet delay: the modal host is mounted by then.
+    const timer = setTimeout(() => sheet.current?.present({ sent: seeded === "sent" }), 300);
+    return () => clearTimeout(timer);
+  }, [seeded]);
   if (!offered) return null;
+  const label = title ?? "Get help";
+  const sub = title ? null : helpRowSub(query.data, booking.number);
+  const open = () => sheet.current?.present();
   return (
     <>
-      <LinkRow
-        title={title ?? "Get help"}
-        sub={title ? null : helpRowSub(query.data, booking.number)}
-        first={first}
-        danger={danger}
-        onPress={() => sheet.current?.present()}
-      />
+      {layout === "list" ? (
+        <View style={{ marginHorizontal: inset ? 0 : -SCREEN_GUTTER }}>
+          <ListRow
+            label={label}
+            subLabel={sub ?? undefined}
+            // An open request's line carries the desk's hours and wraps, as LinkRow's does.
+            subLines={3}
+            tone={danger ? "danger" : "default"}
+            onPress={open}
+            accessibilityLabel={sub ? `${label}. ${sub}` : label}
+            padded={padded}
+            flush={inset}
+          />
+        </View>
+      ) : (
+        <LinkRow title={label} sub={sub} first={first} danger={danger} onPress={open} />
+      )}
       <GetHelpSheet ref={sheet} number={booking.number} />
     </>
   );

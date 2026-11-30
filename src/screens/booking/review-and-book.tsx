@@ -13,7 +13,7 @@ import {
   Panel,
   SummaryCard,
 } from "@/components/booking/parts";
-import { Button, SubpageHeader, Text } from "@/components/core";
+import { Button, SectionHeader, SubpageHeader, Text } from "@/components/core";
 import { AppSwitch } from "@/components/core/switch";
 import { RentalTermsTick } from "@/components/terms/owner-terms-tick";
 import { NonScrollableContainer } from "@/components/core/non-scrollable-container";
@@ -135,6 +135,15 @@ export default function ReviewAndBookScreen() {
   );
   const extending = params.extends ?? null;
   const quoteQuery = useQuote(input);
+  // ENG-430 design seed (dev builds only; a release build folds `__DEV__` to false and never reads it): `ticked` ticks the
+  // box for the first quote's terms, as a tap would (2089:26998, 27091, 27349); `scrollY` scrolls the body to that offset
+  // for the long frames' crops. Without it nothing changes.
+  const design = __DEV__ ? (params as { design?: { ticked?: true; scrollY?: number } } | undefined)?.design : undefined;
+  const scroll = useRef<ScrollView>(null);
+  const seedScroll =
+    design?.scrollY !== undefined
+      ? () => requestAnimationFrame(() => scroll.current?.scrollTo({ y: design.scrollY, animated: false }))
+      : undefined;
   // The customer's own ID check (ENG-351): what the ID card says, and where its button leads.
   const { data: kyc, isFetching: kycFetching } = useKycStatus();
   // Book Now's one item on the card's quote reads its reasons as the quote's own, as for `product` (D41).
@@ -152,6 +161,10 @@ export default function ReviewAndBookScreen() {
   const clientKey = useRef<string | null>(null);
   // The terms version the box was ticked for (ENG-175); null while it is empty.
   const [tickedFor, setTickedFor] = useState<string | null>(null);
+  const seedTerms = design?.ticked ? quoteQuery.data?.terms?.version : undefined;
+  useEffect(() => {
+    if (seedTerms) setTickedFor((was) => was ?? seedTerms);
+  }, [seedTerms]);
   // Book now answered `id_check_needed` (ENG-176): the level it named. The quote usually says so first.
   const [idRefused, setIdRefused] = useState<string | null>(null);
   // Book now answered `driving_licence_needed` (ENG-448): the classes it named, any one of which would do.
@@ -397,8 +410,13 @@ export default function ReviewAndBookScreen() {
     <NonScrollableContainer>
       {header}
       <ScrollView
+        ref={scroll}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingHorizontal: SCREEN_GUTTER, paddingVertical: space.md, gap: space.md }}
+        // The frames' body: 16 over the first card, 24 under the last, 24 between blocks.
+        contentContainerStyle={{ paddingHorizontal: SCREEN_GUTTER, paddingTop: 16, paddingBottom: 24, gap: 24 }}
+        // Next frame, and again on layout: the bar below can mount after the first layout (see confirming.tsx).
+        onContentSizeChange={seedScroll}
+        onLayout={seedScroll}
       >
         {refusalCopy ? (
           <Notice tone="warning" icon="warning" title={refusalCopy.title}>
@@ -407,8 +425,9 @@ export default function ReviewAndBookScreen() {
         ) : null}
 
         {notice ? (
-          <Notice tone="warning" icon="clock">
-            <Text fontSize="text-sm" fontWeight="font-bold" tone="warning">
+          // 2089:27264: the kit warning glyph; the lead is SemiBold in the body's 70%.
+          <Notice tone="warning">
+            <Text fontSize="text-sm" fontWeight="font-semibold" tone="body">
               {notice.lead}
             </Text>
             {` ${notice.rest}`}
@@ -417,8 +436,10 @@ export default function ReviewAndBookScreen() {
 
         {card ? (
           // CT-22: the shop once, the dates, then a row per item.
-          <Panel style={{ padding: space.md, gap: space.xs }}>
+          // 2089:27349 "Shop panel": 16/16/8/16, 8 between the head, the rule and the lines.
+          <Panel style={{ paddingTop: 16, paddingHorizontal: 16, paddingBottom: 8, gap: 8 }}>
             <ShopHead
+              variant="review"
               name={shop}
               delivers={quote.delivery_mode === "owner_delivery"}
               handover={
@@ -428,7 +449,7 @@ export default function ReviewAndBookScreen() {
               }
               dates={`${rangeLabel(quote.first_day, quote.last_day, true)} · ${daysLabel(quote.days)}`}
             />
-            <View style={{ height: 1, backgroundColor: color.line, marginVertical: space.xs }} />
+            <View style={{ height: 1, backgroundColor: color.line }} />
             {items.map((item) => {
               const line = lineOf(item.name);
               const code = lineBlock(line);
@@ -446,6 +467,8 @@ export default function ReviewAndBookScreen() {
               return (
                 <LineRow
                   key={item.name}
+                  variant="review"
+                  blocked={Boolean(code)}
                   title={item.title}
                   image={item.cover_image}
                   meta={line ? `${money(line.rate)} a day · ${daysLabel(quote.days)}` : daysLabel(quote.days)}
@@ -477,14 +500,15 @@ export default function ReviewAndBookScreen() {
           </Text>
         ) : null}
 
-        <Panel style={{ padding: space.md, gap: space.sm }}>
+        <Panel style={{ padding: 16, gap: 12 }}>
           {(card ? cardPriceLines(quote, items.length) : priceLines(quote, Boolean(params.extends))).map((line, index) => (
             <React.Fragment key={line.label}>
               {/* CT-23a: the rent before a price change, struck beside the new one. */}
               {card && index === 0 && wasAmount(was?.rent, quote.rent) ? (
-                <MoneyLine {...line} struck={wasAmount(was?.rent, quote.rent)} amountTone="default" />
+                <MoneyLine {...line} struck={wasAmount(was?.rent, quote.rent)} amountTone={line.amountTone ?? "default"} />
               ) : (
-                <MoneyLine {...line} />
+                // The frames draw the fee's ₹0 black beside the struck ₹59, not as a green saving (2089:27091).
+                <MoneyLine {...line} amountTone={line.amountTone ?? "default"} />
               )}
               {/* Under the rent, as the design draws it (ENG-281): how the plan's price came to the day rate. */}
               {index === 0 && rateLine(quote) ? (
@@ -494,97 +518,103 @@ export default function ReviewAndBookScreen() {
               ) : null}
             </React.Fragment>
           ))}
-          <View style={{ height: 1, backgroundColor: color.line }} />
           <MoneyLine
             label={card ? "Total" : totalLabel(quote)}
             amount={money(quote.total)}
             struck={card ? wasAmount(was?.total, quote.total) : undefined}
             amountTone={card ? "default" : undefined}
-            bold
+            total
           />
           {/* ENG-282: billed a month at a time, so the total is not what is paid at the start. */}
           {monthlyLine(quote) ? (
-            <Text fontSize="text-sm" fontWeight="font-bold" tone="brand">
+            <Text fontSize="text-sm" fontWeight="font-semibold" tone="brand">
               {monthlyLine(quote)}
             </Text>
           ) : null}
         </Panel>
 
-        <Text role="sectionTitle" accessibilityRole="header" style={{ marginTop: space.sm }}>
-          What you pay, and when
-        </Text>
-        <Panel>
-          {paySteps(quote, moved, undefined, words)
-            // An extension's deposit is the first booking's, carried on: there is no deposit step.
-            .filter((step) => !extending || step.title !== "Deposit")
-            // CT-23a: a step whose amount moved at Book now says what it was.
-            .map((step) =>
-              card && was
-                ? {
-                    ...step,
-                    was: step.title === "Deposit"
-                      ? wasAmount(was.deposit.amount, quote.deposit.amount)
-                      : step.title !== "Now"
-                        ? wasAmount(was.pay_after_accept, quote.pay_after_accept)
-                        : undefined,
-                  }
-                : step
-            )
-            .map((step, index) => (
-            <View
-              key={step.title}
-              accessible
-              accessibilityLabel={`${step.title}: ${step.amount}. ${step.sub}`}
-              style={{
-                flexDirection: "row",
-                alignItems: "center",
-                gap: space.md,
-                padding: space.md,
-                borderTopWidth: index === 0 ? 0 : 1,
-                borderTopColor: color.line,
-              }}
-            >
+        {card && blocked.length ? (
+          // CT-23b: the item in the way, named; its own row says why. 2089:27469 draws it in the body, under the prices.
+          <Text fontSize="text-sm" tone="warning" accessibilityRole="alert" style={{ textAlign: "center" }}>
+            {blockedNote(blockedItems, true)}
+          </Text>
+        ) : null}
+
+        <View style={{ paddingTop: 8, gap: 12 }}>
+          <SectionHeader title="What you pay, and when" gutter={false} flush />
+          <Panel>
+            {paySteps(quote, moved, undefined, words)
+              // An extension's deposit is the first booking's, carried on: there is no deposit step.
+              .filter((step) => !extending || step.title !== "Deposit")
+              // CT-23a: a step whose amount moved at Book now says what it was.
+              .map((step) =>
+                card && was
+                  ? {
+                      ...step,
+                      was: step.title === "Deposit"
+                        ? wasAmount(was.deposit.amount, quote.deposit.amount)
+                        : step.title !== "Now"
+                          ? wasAmount(was.pay_after_accept, quote.pay_after_accept)
+                          : undefined,
+                    }
+                  : step
+              )
+              .map((step, index) => (
               <View
+                key={step.title}
+                accessible
+                accessibilityLabel={`${step.title}: ${step.amount}. ${step.sub}`}
                 style={{
-                  width: 28,
-                  height: 28,
-                  borderRadius: radius.full,
+                  flexDirection: "row",
                   alignItems: "center",
-                  justifyContent: "center",
-                  backgroundColor: color.brandPanel,
+                  gap: 12,
+                  padding: 16,
+                  borderTopWidth: index === 0 ? 0 : 1,
+                  borderTopColor: color.line,
                 }}
               >
-                <Text fontSize="text-sm" fontWeight="font-bold" tone="brand">
-                  {index + 1}
-                </Text>
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text fontSize="text-md" fontWeight="font-bold">
-                  {step.title}
-                </Text>
-                <Text fontSize="text-sm" tone="body">
-                  {step.sub}
-                </Text>
-              </View>
-              {step.was ? (
-                <View style={{ alignItems: "flex-end" }}>
-                  <Text fontSize="text-md" fontWeight="font-bold">
+                <View
+                  style={{
+                    width: 28,
+                    height: 28,
+                    borderRadius: radius.full,
+                    alignItems: "center",
+                    justifyContent: "center",
+                    backgroundColor: color.brandPanel,
+                  }}
+                >
+                  <Text fontSize="text-sm" fontWeight="font-bold" tone="brand">
+                    {index + 1}
+                  </Text>
+                </View>
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Text fontSize="text-md" fontWeight="font-semibold">
+                    {step.title}
+                  </Text>
+                  <Text fontSize="text-sm" tone="body">
+                    {step.sub}
+                  </Text>
+                </View>
+                {step.was ? (
+                  <View style={{ alignItems: "flex-end" }}>
+                    <Text fontSize="text-md" fontWeight="font-semibold">
+                      {step.amount}
+                    </Text>
+                    <Text fontSize="text-xs" tone="body">{`(was ${step.was})`}</Text>
+                  </View>
+                ) : (
+                  <Text fontSize="text-md" fontWeight="font-semibold">
                     {step.amount}
                   </Text>
-                  <Text fontSize="text-xs" tone="body">{`(was ${step.was})`}</Text>
-                </View>
-              ) : (
-                <Text fontSize="text-md" fontWeight="font-bold">
-                  {step.amount}
-                </Text>
-              )}
-            </View>
-          ))}
-        </Panel>
+                )}
+              </View>
+            ))}
+          </Panel>
+        </View>
 
         {/* A card's steps already say it all (FIXES B2 row 12). */}
         {extending || card ? null : (
-          <Text fontSize="text-sm" fontWeight="font-bold">
+          <Text fontSize="text-sm" fontWeight="font-semibold">
             {totalLine(quote, moved)}
           </Text>
         )}
@@ -601,7 +631,7 @@ export default function ReviewAndBookScreen() {
           </Notice>
         ) : null}
 
-        <View style={{ gap: space.xs }}>
+        <View style={{ gap: 8 }}>
           {(extending ? extensionLines(quote.pay_now) : plainLines(quote, moved, words)).map((line) => (
             <Text key={line} fontSize="text-sm" tone="body">
               {line}
@@ -610,25 +640,26 @@ export default function ReviewAndBookScreen() {
         </View>
 
         {idCheck?.state === "needed" ? (
-          <Panel style={{ padding: space.md, gap: space.sm }}>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: space.sm }}>
+          // 2089:27180 "ID check card": no border and no fill (REVIEW b3-02), 16 above and below, 12 between.
+          <View style={{ paddingVertical: 16, gap: 12 }}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
               <IdentificationIcon size={24} color={color.brandText} />
-              <Text fontSize="text-md" fontWeight="font-bold" style={{ flex: 1 }}>
+              <Text fontSize="text-md" fontWeight="font-semibold" style={{ flex: 1 }}>
                 {idCheck.title}
               </Text>
             </View>
             <Text fontSize="text-sm" tone="body">
               {idCheck.body}
             </Text>
-            <Button variant="outline" onPress={openIdCheck}>
+            <Button variant="outline" size="compact" onPress={openIdCheck}>
               {idCheck.action}
             </Button>
-          </Panel>
+          </View>
         ) : idCheck ? (
           <View style={{ gap: 2 }}>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: space.sm }}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
               <CheckBadgeIcon size={20} color={color.success} />
-              <Text fontSize="text-sm" fontWeight="font-bold" tone="success">
+              <Text fontSize="text-sm" fontWeight="font-semibold" tone="success">
                 {idCheck.title}
               </Text>
             </View>
@@ -641,10 +672,12 @@ export default function ReviewAndBookScreen() {
         ) : null}
 
         {dlCard ? (
-          <Panel style={{ padding: space.md, gap: space.sm }}>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: space.sm }}>
+          // ENG-448 has no 2.1 frame: drawn as 2089:27180's ID check card (no border or fill, 16 above and below, 12
+          // between), with its compact outline button.
+          <View style={{ paddingVertical: 16, gap: 12 }}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
               <IdentificationIcon size={24} color={color.brandText} />
-              <Text fontSize="text-md" fontWeight="font-bold" style={{ flex: 1 }}>
+              <Text fontSize="text-md" fontWeight="font-semibold" style={{ flex: 1 }}>
                 {dlCard.title}
               </Text>
             </View>
@@ -654,6 +687,7 @@ export default function ReviewAndBookScreen() {
             {dlCard.action ? (
               <Button
                 variant="outline"
+                size="compact"
                 // The licence is matched against the ID check: without a valid one, that comes first.
                 onPress={() =>
                   kycVerified(kyc)
@@ -664,7 +698,7 @@ export default function ReviewAndBookScreen() {
                 {dlCard.action}
               </Button>
             ) : null}
-          </Panel>
+          </View>
         ) : null}
 
         {/* An item whose handover needs the ID match: the customer is told to bring an ID, with or without a check above. Not for an extension: the item is already with them. */}
@@ -738,11 +772,15 @@ export default function ReviewAndBookScreen() {
         ) : null}
 
         {terms ? (
-          <RentalTermsTick
-            checked={ticked}
-            onChange={(next) => setTickedFor(next ? terms.version : null)}
-            onOpenTerms={() => void Linking.openURL(terms.url).catch(() => navigation.navigate("Terms"))}
-          />
+          // 2089:26998 "Rental terms tick": a 24 row. The box's 44 target spills 10 into the body's gap either side.
+          <View style={{ marginVertical: -10 }}>
+            <RentalTermsTick
+              size={24}
+              checked={ticked}
+              onChange={(next) => setTickedFor(next ? terms.version : null)}
+              onOpenTerms={() => void Linking.openURL(terms.url).catch(() => navigation.navigate("Terms"))}
+            />
+          </View>
         ) : null}
 
         {/* Delivery gone: the bottom bar already says why, once. A card's refusal is said at the top. */}
@@ -778,12 +816,8 @@ export default function ReviewAndBookScreen() {
       </ScrollView>
 
       <BottomBar>
-        {card && blocked.length ? (
-          // CT-23b: the item in the way, named; its own row says why.
-          <Text fontSize="text-sm" tone="warning" accessibilityRole="alert" style={{ textAlign: "center" }}>
-            {blockedNote(blockedItems, true)}
-          </Text>
-        ) : card && bookError && !deliveryGone && !refusalCopy ? (
+        {/* A blocked item's note is in the body (above); the bar then holds only the fix. */}
+        {card && blocked.length ? null : card && bookError && !deliveryGone && !refusalCopy ? (
           <Text fontSize="text-sm" tone="warning" accessibilityRole="alert" style={{ textAlign: "center" }}>
             {bookError}
           </Text>

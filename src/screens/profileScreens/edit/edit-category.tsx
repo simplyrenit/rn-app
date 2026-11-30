@@ -1,5 +1,5 @@
 import { NonScrollableContainer } from "@/components/core/non-scrollable-container";
-import { EditStepHeader } from "@/components/post/edit-step-header";
+import { SubpageHeader } from "@/components/core";
 import { TaxonomyList, taxonomyPathKey } from "@/components/post/taxonomy-list";
 import { useSaveSubcategory } from "./edit-sub-categories";
 import { useGlobalContext } from "@/context/global-context";
@@ -18,10 +18,10 @@ export default function EditCategory() {
   const navigation = useTypedNavigation();
 
   const route = useRoute<RouteProps<"EditCategory">>();
-  const { name, categoryId, pending } = route.params;
+  const { name, categoryId, pending, liveItems } = route.params;
   // A search result is a sub-category, so choosing one saves here rather than
   // pushing the sub-category screen.
-  const { save, saving } = useSaveSubcategory(name, categoryId, pending);
+  const { save, saving } = useSaveSubcategory(name, categoryId, pending, liveItems);
 
   const onSelect = (cat: Category) => {
     navigation.navigate("EditSubCategories", {
@@ -30,17 +30,21 @@ export default function EditCategory() {
       subcategories: cat.subcategories,
       categoryId,
       pending,
+      liveItems,
     });
   };
 
   return (
     <NonScrollableContainer>
       <View style={{ flex: 1 }}>
-        <EditStepHeader title="Edit Category" />
+        <SubpageHeader title="Edit category" />
 
+        {/* 2095:23112 Search: 8 above the field (TaxonomyList's screen variant owns the 8 below it). */}
+        <View style={{ height: 8 }} />
         <TaxonomyList
           items={categories}
           onSelect={onSelect}
+          variant="screen"
           // The icon column was reserved and left empty here, while the same
           // taxonomy carried photographs on Home and identical cubes in the
           // listing flow. One glyph family, everywhere.

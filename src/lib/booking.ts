@@ -2097,12 +2097,19 @@ export function payRentErrorText(error: ApiError | null): string {
 
 // ---- The arrival window (BK-07) ------------------------------------------------------------------
 
-/** "10:00 – 11:00 am", and "11:00 am – 12:00 pm" when the hour crosses noon. */
+/**
+ * "10:00 – 11:00 am", and "11:00 am – 12:00 pm" when the hour crosses noon. Each time is tied to its am/pm and the dash
+ * to the time before it with U+00A0, so a narrow chip or banner can break the range only after the dash, never inside a
+ * time (ENG-440: "12:00 / pm" at 360 dp, 2089:34317, 33282). The whole range is not made unbreakable: at 360 dp that
+ * would turn a wrap into a mid-word break.
+ */
 export function windowTime(window: TimeWindow): string {
   const [start, startHalf] = clock(window.start).split(" ");
   const [end, endHalf] = clock(window.end).split(" ");
   if (!start || !end) return "";
-  return startHalf === endHalf ? `${start} – ${end} ${endHalf}` : `${start} ${startHalf} – ${end} ${endHalf}`;
+  return startHalf === endHalf
+    ? `${start}\u00A0– ${end}\u00A0${endHalf}`
+    : `${start}\u00A0${startHalf}\u00A0– ${end}\u00A0${endHalf}`;
 }
 
 /**
@@ -2598,7 +2605,8 @@ export function stagePill(
     case "cancelled_by_owner":
       return { label: "Cancelled by owner", tone: "neutral" };
     case "lapsed_unpaid":
-      return { label: "Lapsed", tone: "warning" };
+      // Neutral, as the other closed exits (06 2089:30215, REVIEW b3-09 semantic tones).
+      return { label: "Lapsed", tone: "neutral" };
     case "no_show":
       // Whose no-show it was matters: the shop not coming is not a mark beside the customer's name.
       return booking.exit_reason === "owner"
@@ -2614,7 +2622,8 @@ export function stagePill(
       if (booking.ring_state === "waiting_to_open") return { label: "Asked at opening", tone: "warning" };
       return { label: "Asking the owner", tone: "warning" };
     case "accepted":
-      return { label: "Accepted", tone: "brand" };
+      // The shop said yes: success, as Ready (06 2089:30076, REVIEW b3-09).
+      return { label: "Accepted", tone: "success" };
     case "confirmed":
       return { label: "Confirmed", tone: "brand" };
     case "ready":

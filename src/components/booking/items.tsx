@@ -27,6 +27,7 @@ export function ItemRow({
   chip,
   right,
   first = true,
+  compact = false,
   children,
 }: {
   title: string;
@@ -39,10 +40,60 @@ export function ItemRow({
   right?: React.ReactNode;
   /** The first row of a list has no hairline above it. */
   first?: boolean;
+  /**
+   * ENG-431, opt-in (the default draws 05 32732 `StillInCart` and 07): the 2.1 "Item row" (06 2089:33177 "Shop answer",
+   * 35964 "Items"). A centred row padded 12, a bare 48 r8 photo, 12 between; the title SemiBold 14/20 over `meta` 12/16 at
+   * 60%, then `children` 8 under the title; `amount` and `deposit` right-aligned in their own column (SemiBold 14/20 over
+   * 12/16 at 60%); `right` last. `chip` sits on its own line under the row, 12 above the next hairline. `struck`: the photo
+   * at 50%, the title at 70% and the amount at 60%, both crossed out; the deposit is not.
+   */
+  compact?: boolean;
   children?: React.ReactNode;
 }) {
   const { color } = useTheme();
   const strike = struck ? ({ textDecorationLine: "line-through" } as const) : undefined;
+  if (compact) {
+    return (
+      <View style={{ borderTopWidth: first ? 0 : 1, borderTopColor: color.line, paddingBottom: chip ? 12 : 0 }}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12 }}>
+          <View style={{ opacity: struck ? 0.5 : 1 }}>
+            <Thumb uri={image} size={48} />
+          </View>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text fontSize="text-sm" lineHeight={20} fontWeight="font-semibold" tone={struck ? "body" : "default"} style={strike}>
+              {title}
+            </Text>
+            {meta ? (
+              <Text fontSize="text-xs" lineHeight={16} tone="dim">
+                {meta}
+              </Text>
+            ) : null}
+            {children ? <View style={{ marginTop: 6 }}>{children}</View> : null}
+          </View>
+          {amount || deposit ? (
+            <View style={{ alignItems: "flex-end", gap: 2 }}>
+              {amount ? (
+                <Text fontSize="text-sm" lineHeight={20} fontWeight="font-semibold" tone={struck ? "dim" : "default"} style={strike}>
+                  {amount}
+                </Text>
+              ) : null}
+              {deposit ? (
+                <Text fontSize="text-xs" lineHeight={16} tone="dim">
+                  {deposit}
+                </Text>
+              ) : null}
+            </View>
+          ) : null}
+          {right}
+        </View>
+        {chip ? (
+          <View style={{ flexDirection: "row" }}>
+            <Pill label={chip.label} tone={chip.tone} />
+          </View>
+        ) : null}
+      </View>
+    );
+  }
   return (
     <View style={{ gap: space.sm, paddingVertical: space.md, borderTopWidth: first ? 0 : 1, borderTopColor: color.line }}>
       <View style={{ flexDirection: "row", gap: space.md }}>
@@ -136,9 +187,20 @@ function useCartNames(): Set<string> {
 }
 
 /** An item the shop left out (G12): dim, struck, its chip, and whether it is still in the cart. */
-function LeftOutRow({ line, first, inCart }: { line: BookingLine; first: boolean; inCart: boolean }) {
+function LeftOutRow({
+  line,
+  first,
+  inCart,
+  compact = false,
+}: {
+  line: BookingLine;
+  first: boolean;
+  inCart: boolean;
+  compact?: boolean;
+}) {
   return (
     <ItemRow
+      compact={compact}
       first={first}
       struck
       title={line.product.title}
@@ -243,10 +305,12 @@ export function ShopAnswer({ booking }: { booking: BookingCustomer }) {
   const cartNames = useCartNames();
   const live = liveLines(booking);
   return (
-    <Panel style={{ paddingHorizontal: space.md }}>
+    // 06 2089:33177 "Shop answer": a 16-padded card of 2.1 Item rows with hairlines inset 16.
+    <Panel style={{ paddingHorizontal: 16 }}>
       {live.map((line, index) => (
         <ItemRow
           key={line.id}
+          compact
           first={index === 0}
           title={line.product.title}
           image={line.product.cover_image}
@@ -256,7 +320,7 @@ export function ShopAnswer({ booking }: { booking: BookingCustomer }) {
         />
       ))}
       {leftOutLines(booking).map((line) => (
-        <LeftOutRow key={line.id} line={line} first={false} inCart={cartNames.has(line.product.name ?? "")} />
+        <LeftOutRow key={line.id} compact line={line} first={false} inCart={cartNames.has(line.product.name ?? "")} />
       ))}
     </Panel>
   );

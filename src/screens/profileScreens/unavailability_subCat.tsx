@@ -1,6 +1,5 @@
 import { NonScrollableContainer } from "@/components/core/non-scrollable-container";
-import { Text } from "@/components/core";
-import { EditStepHeader } from "@/components/post/edit-step-header";
+import { SubpageHeader, Text } from "@/components/core";
 import { TaxonomyList } from "@/components/post/taxonomy-list";
 import { categoryDisplayName } from "@/lib/category-icons";
 import { SCREEN_GUTTER } from "@/lib/design-tokens";
@@ -31,9 +30,10 @@ export default function UnavailabilitySubCatScreen() {
   return (
     <NonScrollableContainer>
       <View style={{ flex: 1 }}>
-        <EditStepHeader title="Request an item" />
+        <SubpageHeader title="Request an item" />
         <View style={{ paddingHorizontal: SCREEN_GUTTER, paddingVertical: 12 }}>
-          <Text fontSize="text-base" fontWeight="font-bold">
+          {/* The frame's step title is Bold 16/24 (2097:32382, 32606), a step below the header's 18. */}
+          <Text fontSize="text-md" fontWeight="font-bold" lineHeight={24}>
             Choose a SubCategory
           </Text>
         </View>
@@ -41,8 +41,11 @@ export default function UnavailabilitySubCatScreen() {
         <TaxonomyList
           items={subcategories}
           onSelect={onPress}
+          variant="screen"
           contextLabel={categoryDisplayName(category)}
           onContextPress={() => navigation.goBack()}
+          // 2097:32606 draws the sub-category rows without the parent's glyph (REVIEW b1-01).
+          hideIcon
         />
       </View>
     </NonScrollableContainer>

@@ -1,0 +1,16 @@
+{
+ "ref": "../figma/05/2089-30670.png",
+ "app": "android-phone-2089-30670.png",
+ "platform": "android",
+ "mismatch_pct": 2.051,
+ "threshold_pct": 2.0,
+ "pass": false,
+ "compared_px": [
+  1170,
+  2299
+ ],
+ "app_scaled_height": 2299,
+ "uncovered_rows": 0,
+ "split_bottom_pt": 85.0,
+ "seam_hidden_rows": 8
+}

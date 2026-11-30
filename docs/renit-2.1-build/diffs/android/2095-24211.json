@@ -1,0 +1,16 @@
+{
+ "ref": "../figma/11/2095-24211.png",
+ "app": "android-emu-2095-24211.png",
+ "platform": "android",
+ "mismatch_pct": 0.308,
+ "threshold_pct": 2.0,
+ "pass": true,
+ "compared_px": [
+  1170,
+  2370
+ ],
+ "app_scaled_height": 2460,
+ "uncovered_rows": 0,
+ "split_bottom_pt": 366.0,
+ "seam_hidden_rows": 0
+}

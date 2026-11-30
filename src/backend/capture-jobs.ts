@@ -120,10 +120,16 @@ export function useCaptureDrafts(): CaptureDraft[] {
   return useSyncExternalStore(captureQueue.subscribe, captureQueue.getDrafts);
 }
 
-/** The record this phone holds for one booking, moment and side, if any. */
+// Dev only (ENG-434): a design fixture's seeded records. The release bundle folds `__DEV__` to false and drops the require.
+const designDrafts: (() => CaptureDraft[]) | null = __DEV__ ? require("@/dev/design-fixtures/drafts").designDrafts : null;
+
+/**
+ * The record this phone holds for one booking, moment and side, if any. In a dev build a design fixture's seeded record
+ * answers when the queue has none; it is read only here, so it never reaches the queue, the phone's storage or an upload.
+ */
 export function useCaptureDraft(number: string, moment: Moment, side: Side): CaptureDraft | null {
   const id = captureId(number, moment, side);
-  return useCaptureDrafts().find((draft) => draft.id === id) ?? null;
+  return useCaptureDrafts().find((draft) => draft.id === id) ?? designDrafts?.().find((draft) => draft.id === id) ?? null;
 }
 
 /** How often waiting uploads are tried again while the app is in front. */

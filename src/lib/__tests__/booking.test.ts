@@ -375,10 +375,10 @@ describe("the product page", () => {
   };
 
   it("states the handover hours in one line", () => {
-    expect(handoverLine(shop.hours)).toBe("Handover 10 am – 8 pm");
-    expect(handoverLine({ ...shop.hours, sun: null })).toBe("Handover 10 am – 8 pm · Mon – Sat");
+    expect(handoverLine(shop.hours)).toBe("Handover 10\u00A0am\u00A0– 8\u00A0pm");
+    expect(handoverLine({ ...shop.hours, sun: null })).toBe("Handover 10\u00A0am\u00A0– 8\u00A0pm · Mon – Sat");
     expect(handoverLine({ ...shop.hours, sat: { open: "10:00", close: "21:00" }, sun: null })).toBe(
-      "Handover Mon – Fri 10 am – 8 pm, Sat 10 am – 9 pm"
+      "Handover Mon – Fri 10\u00A0am\u00A0– 8\u00A0pm, Sat 10\u00A0am\u00A0– 9\u00A0pm"
     );
     expect(handoverLine({})).toBeNull();
     // A shop open all day (stored "00:00" to "23:59") says so (test run D-13).
@@ -386,7 +386,7 @@ describe("the product page", () => {
     const week = { mon: allDay, tue: allDay, wed: allDay, thu: allDay, fri: allDay, sat: allDay, sun: allDay };
     expect(handoverLine(week)).toBe("Handover all day");
     expect(handoverLine({ ...week, sun: null })).toBe("Handover all day · Mon – Sat");
-    expect(handoverLine({ ...week, sat: { open: "10:00", close: "14:00" }, sun: null })).toBe("Handover Mon – Fri all day, Sat 10 am – 2 pm");
+    expect(handoverLine({ ...week, sat: { open: "10:00", close: "14:00" }, sun: null })).toBe("Handover Mon – Fri all day, Sat 10\u00A0am\u00A0– 2\u00A0pm");
     expect(handoverLine(week)).not.toMatch(/11:59/);
   });
 
@@ -1529,32 +1529,32 @@ describe("the arrival window", () => {
   const ten = { start: "2026-10-24T04:30:00Z", end: "2026-10-24T05:30:00Z" };
 
   it("writes a window as the frame does", () => {
-    expect(windowLabel(ten)).toBe("10:00 – 11:00 am");
-    expect(windowLabel({ start: "2026-10-24T05:30:00Z", end: "2026-10-24T06:30:00Z" })).toBe("11:00 am – 12:00 pm");
-    expect(windowLabel({ start: "2026-10-24T13:30:00Z", end: "2026-10-24T14:30:00Z" })).toBe("7:00 – 8:00 pm");
-    expect(windowSummary(ten)).toBe("Sat 24 Oct, 10:00 – 11:00 am");
+    expect(windowLabel(ten)).toBe("10:00\u00A0– 11:00\u00A0am");
+    expect(windowLabel({ start: "2026-10-24T05:30:00Z", end: "2026-10-24T06:30:00Z" })).toBe("11:00\u00A0am\u00A0– 12:00\u00A0pm");
+    expect(windowLabel({ start: "2026-10-24T13:30:00Z", end: "2026-10-24T14:30:00Z" })).toBe("7:00\u00A0– 8:00\u00A0pm");
+    expect(windowSummary(ten)).toBe("Sat 24 Oct, 10:00\u00A0– 11:00\u00A0am");
   });
 
   it("names the night a slot before 4 am belongs to (ENG-408)", () => {
     // Sat 24 Oct, 2:00 am India time is Friday night to people.
     const two = { start: "2026-10-23T20:30:00Z", end: "2026-10-23T21:30:00Z" };
     expect(nightOf(two.start)).toBe("Fri night");
-    expect(windowLabel(two)).toBe("2:00 – 3:00 am · Fri night");
-    expect(windowTime(two)).toBe("2:00 – 3:00 am");
-    expect(windowSummary(two)).toBe("Sat 24 Oct, 2:00 – 3:00 am · Fri night");
+    expect(windowLabel(two)).toBe("2:00\u00A0– 3:00\u00A0am · Fri night");
+    expect(windowTime(two)).toBe("2:00\u00A0– 3:00\u00A0am");
+    expect(windowSummary(two)).toBe("Sat 24 Oct, 2:00\u00A0– 3:00\u00A0am · Fri night");
     // 00:00 India is 18:30 UTC the day before; 04:00 India is no longer night.
     expect(nightOf("2026-10-23T18:30:00Z")).toBe("Fri night");
     expect(nightOf("2026-10-23T22:29:00Z")).toBe("Fri night");
     expect(nightOf("2026-10-23T22:30:00Z")).toBeNull();
-    expect(windowLabel({ start: "2026-10-24T17:30:00Z", end: "2026-10-24T18:30:00Z" })).toBe("11:00 pm – 12:00 am");
+    expect(windowLabel({ start: "2026-10-24T17:30:00Z", end: "2026-10-24T18:30:00Z" })).toBe("11:00\u00A0pm\u00A0– 12:00\u00A0am");
   });
 
   it("says when the rider may come early (ENG-408)", () => {
     expect(arrivalWhen({ window: ten, courier: { early_from: "2026-10-24T02:30:00Z" } })).toBe(
-      "Sat 24 Oct, 10:00 – 11:00 am · may come from 8:00 am"
+      "Sat 24 Oct, 10:00\u00A0– 11:00\u00A0am · may come from 8:00 am"
     );
-    expect(arrivalWhen({ window: ten, courier: { early_from: null } })).toBe("Sat 24 Oct, 10:00 – 11:00 am");
-    expect(arrivalWhen({ window: ten })).toBe("Sat 24 Oct, 10:00 – 11:00 am");
+    expect(arrivalWhen({ window: ten, courier: { early_from: null } })).toBe("Sat 24 Oct, 10:00\u00A0– 11:00\u00A0am");
+    expect(arrivalWhen({ window: ten })).toBe("Sat 24 Oct, 10:00\u00A0– 11:00\u00A0am");
   });
 
   it("heads the picker with the day and the shop's hours on it", () => {
@@ -1579,7 +1579,7 @@ describe("the arrival window", () => {
     });
     expect(windowRequestCopy(asked)).toEqual({
       title: "The shop asked to move your arrival",
-      body: "New time: Sat 24 Oct, 12:00 – 1:00 pm. Your time stays as it is unless you accept.",
+      body: "New time: Sat 24 Oct, 12:00\u00A0– 1:00\u00A0pm. Your time stays as it is unless you accept.",
       canAnswer: true,
     });
   });
@@ -1613,10 +1613,10 @@ describe("the booking screen", () => {
     expect(bookingBanner(booking())).toEqual({
       tone: "success",
       title: "Booking confirmed",
-      sub: "Collect Sat 24 Oct, 10:00 – 11:00 am",
+      sub: "Collect Sat 24 Oct, 10:00\u00A0– 11:00\u00A0am",
     });
     expect(bookingBanner(booking({ window: null })).sub).toBe("Pick your arrival window.");
-    expect(bookingBanner(booking({ delivery_mode: "owner_delivery" })).sub).toBe("Arrives Sat 24 Oct, 10:00 – 11:00 am");
+    expect(bookingBanner(booking({ delivery_mode: "owner_delivery" })).sub).toBe("Arrives Sat 24 Oct, 10:00\u00A0– 11:00\u00A0am");
   });
 
   it("follows the later stages", () => {
@@ -1681,7 +1681,7 @@ describe("the booking screen", () => {
       { label: "Booked", when: "9:41 am", state: "done" },
       { label: "The owner accepted", when: "9:43 am", state: "done" },
       { label: "Rent paid", when: "9:52 am", state: "done" },
-      { label: "Arrival window picked", when: "Sat 24 Oct, 10:00 – 11:00 am", state: "done" },
+      { label: "Arrival window picked", when: "Sat 24 Oct, 10:00\u00A0– 11:00\u00A0am", state: "done" },
       { label: "Deposit ₹3,000", when: "due Sat 24 Oct, 8:00 am", state: "next" },
       { label: "Collect it", when: "Sat 24 Oct", state: "todo" },
       { label: "Return by", when: "Mon 26 Oct, 8:00 pm", state: "todo" },
@@ -1878,7 +1878,7 @@ describe("the Rentals tab", () => {
     expect(stagePill(ringing("calling")).label).toBe("Asking the owner");
     expect(stagePill(ringing("awaiting_payment"))).toEqual({ label: "Not sent yet", tone: "neutral" });
     expect(stagePill(ringing("waiting_to_open")).label).toBe("Asked at opening");
-    expect(stagePill(booking({ stage: "accepted" }))).toEqual({ label: "Accepted", tone: "brand" });
+    expect(stagePill(booking({ stage: "accepted" }))).toEqual({ label: "Accepted", tone: "success" });
     expect(stagePill(booking())).toEqual({ label: "Confirmed", tone: "brand" });
     expect(stagePill(booking({ stage: "ready" }))).toEqual({ label: "Ready", tone: "success" });
     expect(stagePill(booking({ stage: "out" })).label).toBe("Active");
@@ -1891,7 +1891,7 @@ describe("the Rentals tab", () => {
     expect(stagePill(ringing("ringing", { exit: "no_answer" })).label).toBe("No answer");
     expect(stagePill(booking({ exit: "cancelled_by_customer" })).label).toBe("Cancelled");
     expect(stagePill(booking({ exit: "cancelled_by_owner" })).label).toBe("Cancelled by owner");
-    expect(stagePill(booking({ stage: "accepted", exit: "lapsed_unpaid" })).label).toBe("Lapsed");
+    expect(stagePill(booking({ stage: "accepted", exit: "lapsed_unpaid" }))).toEqual({ label: "Lapsed", tone: "neutral" });
     expect(stagePill(booking({ stage: "ready", exit: "no_show", exit_reason: "customer" })).label).toBe("No-show");
   });
 
@@ -1910,7 +1910,7 @@ describe("the Rentals tab", () => {
     // BK-12: the deposit, once the window is picked.
     expect(rentalNextLine(booking(), NOW)).toBe("Deposit ₹3,000 due Sat 24 Oct, 8:00 am");
     expect(rentalNextLine(booking({ window: null }), NOW)).toBe("Pick your arrival window");
-    expect(rentalNextLine(booking({}, { deposit_state: "paid" }), NOW)).toBe("Collect Sat 24 Oct, 10:00 – 11:00 am");
+    expect(rentalNextLine(booking({}, { deposit_state: "paid" }), NOW)).toBe("Collect Sat 24 Oct, 10:00\u00A0– 11:00\u00A0am");
   });
 
   it("says the next thing at every other stage", () => {
@@ -1929,7 +1929,7 @@ describe("the Rentals tab", () => {
       )
     ).toBe("Pay ₹1,731 by 10:13 am");
     expect(rentalNextLine(booking({ stage: "ready" }, { deposit_state: "paid" }), NOW)).toBe(
-      "Collect Sat 24 Oct, 10:00 – 11:00 am"
+      "Collect Sat 24 Oct, 10:00\u00A0– 11:00\u00A0am"
     );
     expect(rentalNextLine(booking({ stage: "out" }), NOW)).toBe("Return by Mon 26 Oct, 8:00 pm");
     expect(rentalNextLine(booking({ stage: "closed" }), NOW)).toBeNull();
@@ -2222,13 +2222,13 @@ describe("the Renit courier, customer side (unified delivery B1)", () => {
     expect(bookingHow(delivered("shop"))).toBe("Delivery to Home");
     expect(bookingHow(delivered())).toBe("Delivery to Home");
 
-    expect(bookingBanner(delivered("renit")).sub).toBe("Renit courier partner brings it Sat 24 Oct, 10:00 – 11:00 am");
-    expect(bookingBanner(delivered()).sub).toBe("Arrives Sat 24 Oct, 10:00 – 11:00 am");
+    expect(bookingBanner(delivered("renit")).sub).toBe("Renit courier partner brings it Sat 24 Oct, 10:00\u00A0– 11:00\u00A0am");
+    expect(bookingBanner(delivered()).sub).toBe("Arrives Sat 24 Oct, 10:00\u00A0– 11:00\u00A0am");
     expect(bookingBanner(delivered("shop"))).toEqual(bookingBanner(delivered()));
 
     const paid = { deposit_state: "paid" };
-    expect(rentalNextLine(delivered("renit", {}, paid), NOW)).toBe("Renit courier partner brings it Sat 24 Oct, 10:00 – 11:00 am");
-    expect(rentalNextLine(delivered(undefined, {}, paid), NOW)).toBe("Arrives Sat 24 Oct, 10:00 – 11:00 am");
+    expect(rentalNextLine(delivered("renit", {}, paid), NOW)).toBe("Renit courier partner brings it Sat 24 Oct, 10:00\u00A0– 11:00\u00A0am");
+    expect(rentalNextLine(delivered(undefined, {}, paid), NOW)).toBe("Arrives Sat 24 Oct, 10:00\u00A0– 11:00\u00A0am");
 
     const label = (b: BookingCustomer) => timelineRows(b, NOW).map((row) => row.label);
     expect(label(delivered("renit", {}, paid))).toContain("Renit courier partner brings it");

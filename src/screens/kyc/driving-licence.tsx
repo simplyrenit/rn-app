@@ -1,8 +1,10 @@
 import { useKycStatus, useSubmitDrivingLicence } from "@/backend/kyc";
-import { Button, EmptyState, SubpageHeader, Text, TextField } from "@/components/core";
+import { BottomBar, Button, EmptyState, SubpageHeader, Text, TextField } from "@/components/core";
 import { CheckBox } from "@/components/core/checkbox";
+import { Notice } from "@/components/booking/parts";
+import { KycChip } from "@/components/kyc/kyc-chip";
 import { NonScrollableContainer } from "@/components/core/non-scrollable-container";
-import { SCREEN_GUTTER, space } from "@/lib/design-tokens";
+import { SCREEN_GUTTER, density } from "@/lib/design-tokens";
 import {
   DL_ERROR,
   DL_PATTERN,
@@ -23,7 +25,6 @@ import { StackActions, useRoute } from "@react-navigation/native";
 import React, { useRef, useState } from "react";
 import { useQueryClient } from "react-query";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const DL_INPUT = {
   autoCapitalize: "characters",
@@ -45,7 +46,6 @@ const DL_INPUT = {
 export default function KycDrivingLicenceScreen() {
   const navigation = useTypedNavigation();
   const route = useRoute<RouteProps<"KycDrivingLicence">>();
-  const insets = useSafeAreaInsets();
   const { data: status } = useKycStatus();
   const submitDl = useSubmitDrivingLicence();
   const queryClient = useQueryClient();
@@ -164,26 +164,43 @@ export default function KycDrivingLicenceScreen() {
 
   if (shown !== undefined) {
     const result = dlResult(shown);
+    // ENG-448 has no 2.1 frame: drawn as kyc-status 2089:31007 (verified) / 31055 (rejected): the 56 chip with its 28
+    // icon, the 20/28 title 16 under it and the 14/20 body 8 under that, and the action as the bar's primary.
+    const chip =
+      shown?.state === "awaiting_review"
+        ? ({ icon: "clock", tone: "info" } as const)
+        : result.ok
+          ? ({ icon: "shield-solid", tone: "brand" } as const)
+          : ({ icon: "exclamation", tone: "warning" } as const);
     const done = fromBooking ? "Back to your booking" : "Done";
     return (
       <NonScrollableContainer>
         {header}
-        <EmptyState
-          variant={result.ok ? "empty" : "error"}
-          title={result.title}
-          body={result.body}
-          actionLabel={result.renew ? "Check again" : result.ok ? done : "Try again"}
-          // Try again or Check again (ENG-470, the last 30 days): back to the form, with what was typed still in it.
-          onAction={
-            result.ok && !result.renew
-              ? () => navigation.goBack()
-              : () => {
-                  setAnswer(undefined);
-                  setForm(true);
-                }
-          }
-          secondaryActionLabel={result.renew ? done : undefined}
-          onSecondaryAction={result.renew ? () => navigation.goBack() : undefined}
+        <ScrollView contentContainerStyle={{ paddingHorizontal: SCREEN_GUTTER, paddingTop: 16, paddingBottom: 24, gap: 16 }}>
+          <KycChip icon={chip.icon} tone={chip.tone} size={56} iconSize={28} />
+          <View style={{ gap: 8 }}>
+            <Text role="screenTitle" accessibilityRole="header" accessibilityLiveRegion="polite">
+              {result.title}
+            </Text>
+            <Text tone="body" fontSize="text-sm">
+              {result.body}
+            </Text>
+          </View>
+        </ScrollView>
+        <BottomBar
+          layout={result.renew ? "cta-text" : "full-cta"}
+          primary={{
+            label: result.renew ? "Check again" : result.ok ? done : "Try again",
+            // Try again or Check again (ENG-470, the last 30 days): back to the form, with what was typed still in it.
+            onPress:
+              result.ok && !result.renew
+                ? () => navigation.goBack()
+                : () => {
+                    setAnswer(undefined);
+                    setForm(true);
+                  },
+          }}
+          secondary={result.renew ? { label: done, onPress: () => navigation.goBack() } : undefined}
         />
       </NonScrollableContainer>
     );
@@ -193,83 +210,95 @@ export default function KycDrivingLicenceScreen() {
     <NonScrollableContainer>
       {header}
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+        {/* ENG-448 has no 2.1 frame: the form is drawn as kyc-details 2089:30754, a column 24 apart (the kit TextField's
+            own 18 under itself is cancelled so the column's gap applies), and the consent as kyc-intro 2089:30670. */}
         <ScrollView
           keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{ paddingHorizontal: SCREEN_GUTTER, paddingTop: space.lg, paddingBottom: space.lg }}
+          contentContainerStyle={{ paddingHorizontal: SCREEN_GUTTER, paddingTop: 16, paddingBottom: 24, gap: 24 }}
         >
-          <Text tone="body" style={{ marginBottom: space.lg }}>
+          <Text tone="body" fontSize="text-sm">
             Renting a vehicle needs a driving licence for it. We check yours once, against your ID check.
           </Text>
-          <TextField
-            inputRef={dlInput}
-            label="Driving licence number"
-            hint="As printed on your licence"
-            required
-            value={dl}
-            // Room for a pasted number with its separators; cleanDl strips them and caps the length.
-            maxLength={24}
-            error={dlError}
-            {...DL_INPUT}
-            onChangeText={(text) => {
-              const value = cleanDl(text);
-              setDl(value);
-              if (dlError && DL_PATTERN.test(value)) setDlError(undefined);
-            }}
-            onBlur={() => {
-              if (dl && !dlOk) setDlError(DL_ERROR);
-            }}
-          />
-          <TextField
-            inputRef={dobField}
-            label="Date of birth"
-            hint="DD/MM/YYYY"
-            placeholder="DD/MM/YYYY"
-            required
-            value={dob}
-            maxLength={10}
-            keyboardType="number-pad"
-            autoComplete="off"
-            importantForAutofill="no"
-            error={dobError}
-            onChangeText={(text) => {
-              const value = dobInput(text);
-              setDob(value);
-              if (dobError && dobIso(value)) setDobError(undefined);
-            }}
-            onBlur={() => {
-              if (dob && !iso) setDobError(DOB_ERROR);
-            }}
-          />
-          <View style={{ flexDirection: "row", alignItems: "flex-start", gap: space.sm }}>
-            <CheckBox checked={agreed} onPress={() => setAgreed((value) => !value)} accessibilityLabel={KYC_DL_CONSENT_LINE} />
-            {/* The box carries the label for screen readers; this is the same sentence for the eye. */}
-            <Text
-              tone="body"
-              style={{ flex: 1, paddingTop: 10 }}
-              accessibilityElementsHidden
-              importantForAccessibility="no"
-              onPress={() => setAgreed((value) => !value)}
-            >
-              {KYC_DL_CONSENT_LINE}
+          <View style={{ marginBottom: -density.fieldGap }}>
+            <TextField
+              inputRef={dlInput}
+              label="Driving licence number"
+              hint="As printed on your licence"
+              required
+              value={dl}
+              // Room for a pasted number with its separators; cleanDl strips them and caps the length.
+              maxLength={24}
+              error={dlError}
+              {...DL_INPUT}
+              onChangeText={(text) => {
+                const value = cleanDl(text);
+                setDl(value);
+                if (dlError && DL_PATTERN.test(value)) setDlError(undefined);
+              }}
+              onBlur={() => {
+                if (dl && !dlOk) setDlError(DL_ERROR);
+              }}
+            />
+          </View>
+          <View style={{ marginBottom: -density.fieldGap }}>
+            <TextField
+              inputRef={dobField}
+              label="Date of birth"
+              hint="DD/MM/YYYY"
+              placeholder="DD/MM/YYYY"
+              required
+              value={dob}
+              maxLength={10}
+              keyboardType="number-pad"
+              autoComplete="off"
+              importantForAutofill="no"
+              error={dobError}
+              onChangeText={(text) => {
+                const value = dobInput(text);
+                setDob(value);
+                if (dobError && dobIso(value)) setDobError(undefined);
+              }}
+              onBlur={() => {
+                if (dob && !iso) setDobError(DOB_ERROR);
+              }}
+            />
+          </View>
+          <View style={{ gap: 8 }}>
+            {/* 30670 "Consent tick": a 24 box, the sentence 12 right of it and level with its top. The 44 target centres
+                the box 10 down and ends 10 past it: the row starts 10 higher, the sentence 10 lower, 2 after the target. */}
+            <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 2, marginTop: -10 }}>
+              <CheckBox
+                size={24}
+                offLine="brandPanelLine"
+                checked={agreed}
+                onPress={() => setAgreed((value) => !value)}
+                accessibilityLabel={KYC_DL_CONSENT_LINE}
+              />
+              {/* The box carries the label for screen readers; this is the same sentence for the eye. */}
+              <Text
+                tone="body"
+                fontSize="text-sm"
+                style={{ flex: 1, paddingTop: 10 }}
+                accessibilityElementsHidden
+                importantForAccessibility="no"
+                onPress={() => setAgreed((value) => !value)}
+              >
+                {KYC_DL_CONSENT_LINE}
+              </Text>
+            </View>
+            <Text tone="dim" fontSize="text-xs">
+              Version {KYC_DL_CONSENT_VERSION}
             </Text>
           </View>
-          <Text tone="dim" fontSize="text-xs" style={{ marginTop: space.sm }}>
-            Version {KYC_DL_CONSENT_VERSION}
-          </Text>
         </ScrollView>
 
-        <View
-          style={{
-            paddingHorizontal: SCREEN_GUTTER,
-            paddingTop: space.sm,
-            paddingBottom: Math.max(insets.bottom + space.sm, space.md),
-            gap: space.sm,
-          }}
-        >
+        {/* The kit bar in children mode: the button keeps its holder (a `BarAction` can't, see below), as kyc/details. */}
+        <BottomBar>
+          {/* Notice sets no live region, so the wrapper keeps every submit failure announced as the old Text did. */}
           {banner ? (
-            <Text tone="warning" fontSize="text-sm" accessibilityLiveRegion="polite">
-              {banner}
-            </Text>
+            <View accessibilityLiveRegion="polite">
+              <Notice tone="warning">{banner}</Notice>
+            </View>
           ) : null}
           {/* A tap on the greyed button lands here and says what is missing instead of doing nothing (ENG-280). */}
           <Pressable onPress={submit} disabled={ready || busy} accessible={false} focusable={false}>
@@ -277,7 +306,7 @@ export default function KycDrivingLicenceScreen() {
               {busy ? "Checking your licence…" : "Verify driving licence"}
             </Button>
           </Pressable>
-        </View>
+        </BottomBar>
       </KeyboardAvoidingView>
     </NonScrollableContainer>
   );
